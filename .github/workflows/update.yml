@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Download the whole year from Garmin instead of only the last 14 days"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +43,9 @@ jobs:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
           # Optional: Hevy PRO key for strength workouts. Leave the secret unset to skip Hevy.
           HEVY_API_KEY: ${{ secrets.HEVY_API_KEY }}
+          # Lets the fetcher read the last published data.enc so it only has to download the recent days.
+          DASHBOARD_PASSPHRASE: ${{ secrets.DASHBOARD_PASSPHRASE }}
+          FULL_FETCH: ${{ inputs.full && '1' || '0' }}
         run: python fetch/fetch_garmin.py
 
       - name: Encrypt data

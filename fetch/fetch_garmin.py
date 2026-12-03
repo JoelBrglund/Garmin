@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import time
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -25,6 +26,7 @@ except ImportError:
 
 from garmin_personal_api import GarminPersonalApiClient, HttpError, PersonalApiAuthenticator
 
+import encrypt
 import fetch_hevy
 
 REPO = Path(__file__).resolve().parents[1]
@@ -32,6 +34,14 @@ LOCAL_KEY_FILE = REPO.parent / "Garmin API.env"
 OUT_FILE = REPO / "data" / "data.json"
 HISTORY_DAYS = int(os.environ.get("HISTORY_DAYS", "365"))
 MAX_ACTIVITIES = 1000
+
+# Incremental update: instead of downloading all HISTORY_DAYS from Garmin every time, re-download only the
+# last INCREMENTAL_DAYS (Garmin revises recent days, e.g. sleep scores) and keep the older days from the
+# previously published data. A full download still happens when there is no usable previous data, when the
+# gap since the last run is too big, every FULL_REFRESH_DAYS days as a safety net, or with FULL_FETCH=1.
+INCREMENTAL_DAYS = int(os.environ.get("INCREMENTAL_DAYS", "14"))
+FULL_REFRESH_DAYS = int(os.environ.get("FULL_REFRESH_DAYS", "7"))
+PREVIOUS_DATA_URL = os.environ.get("PREVIOUS_DATA_URL", "https://joelbrglund.github.io/Garmin/data.enc")
 
 # Activity fields that are not needed on the dashboard (personal info and location).
 ACTIVITY_SKIP = ("owner", "startLatitude", "startLongitude", "endLatitude", "endLongitude",
@@ -208,6 +218,47 @@ def activity_row(a: dict) -> dict:
     return row
 
 
+def load_previous() -> dict | None:
+    """The data from the last run: the local data/data.json, else the published data.enc (decrypted).
+
+    Returns None when neither is available or readable; the caller then does a full download.
+    Prints only the kind of problem, never any content.
+    """
+    try:
+        if OUT_FILE.exists():
+            return json.loads(OUT_FILE.read_text(encoding="utf-8"))
+        passphrase = os.environ.get("DASHBOARD_PASSPHRASE", "")
+        if not passphrase or not PREVIOUS_DATA_URL:
+            return None
+        req = urllib.request.Request(f"{PREVIOUS_DATA_URL}?t={int(time.time())}", headers={"Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            blob = json.loads(resp.read().decode("utf-8"))
+        return json.loads(encrypt.decrypt(blob, passphrase))
+    except Exception as e:  # Any problem just means: do a full download.
+        print(f"Previous data not usable ({type(e).__name__}); doing a full download.", file=sys.stderr)
+        return None
+
+
+def full_fetch_reason(prev: dict | None, today: date) -> str | None:
+    """Why a full download is needed, or None when an incremental update is safe."""
+    if os.environ.get("FULL_FETCH") == "1":
+        return "requested"
+    if not prev or not prev.get("days") or not isinstance(prev.get("activities"), list):
+        return "no previous data"
+    if int(prev.get("historyDays") or 0) < HISTORY_DAYS:
+        return "history length changed"
+    try:
+        last_full = date.fromisoformat(prev["fullAt"])
+        last_run = datetime.fromisoformat(prev["generatedAt"]).date()
+    except (KeyError, ValueError, TypeError):
+        return "previous data has no timestamps"
+    if (today - last_full).days >= FULL_REFRESH_DAYS:
+        return "weekly safety refresh"
+    if (today - last_run).days > INCREMENTAL_DAYS - 3:  # keep an overlap so no day falls into a gap
+        return "gap since the last run"
+    return None
+
+
 def main() -> None:
     key = load_api_key()
     with PersonalApiAuthenticator() as auth:
@@ -227,7 +278,14 @@ def main() -> None:
         profile = safe("profile", c.get_user_profile_settings, {}) or {}
         tz = ZoneInfo(profile.get("timeZone") or "UTC")
         today = datetime.now(tz).date()
-        start = today - timedelta(days=HISTORY_DAYS - 1)
+        history_start = today - timedelta(days=HISTORY_DAYS - 1)
+
+        prev = load_previous()
+        reason = full_fetch_reason(prev, today)
+        incremental = reason is None
+        start = max(history_start, today - timedelta(days=INCREMENTAL_DAYS - 1)) if incremental else history_start
+        print(f"Garmin download: incremental, last {(today - start).days + 1} days" if incremental
+              else f"Garmin download: full, {HISTORY_DAYS} days ({reason})")
 
         days: dict[str, dict] = {}
         for a, b in chunks(start, today, 180):
@@ -264,6 +322,16 @@ def main() -> None:
             if len(page) < 50:
                 break
 
+        if incremental:
+            # Keep older activities from the previous data; if the download failed, keep the recent ones too.
+            failed = any(e.startswith("activities") for e in errors)
+            kept = {a["activityId"]: a for a in prev["activities"]
+                    if a.get("activityId") is not None
+                    and history_start.isoformat() <= str(a.get("startTimeLocal", ""))[:10]
+                    and (failed or str(a.get("startTimeLocal", ""))[:10] < start.isoformat())}
+            kept.update({a["activityId"]: a for a in activities if a.get("activityId") is not None})
+            activities = list(kept.values()) + [a for a in activities if a.get("activityId") is None]
+
         hr_day = safe("heart rate (today)", lambda: c.get_daily_heart_rate(today), {}) or {}
         bb_day = safe("body battery (today)", lambda: c.get_daily_body_battery(today, today), []) or []
         intraday = {
@@ -285,12 +353,22 @@ def main() -> None:
         hr_zones = safe("heart rate zones", c.get_heart_rate_zones, None)
 
     # Optional: strength workouts from Hevy (skipped silently when no key is set).
-    hevy = safe("hevy", lambda: fetch_hevy.fetch(start))
+    hevy = safe("hevy", lambda: fetch_hevy.fetch(history_start))
     if hevy:
         print(f"Hevy: {len(hevy['workouts'])} workouts, {len(hevy['templates'])} exercise types")
 
+    if incremental:
+        # Older days come from the previous data; re-downloaded days are laid over them, so a data type
+        # that failed this time (see errors) keeps its previous values instead of vanishing.
+        merged = {d["date"]: d for d in prev["days"] if d.get("date", "") >= history_start.isoformat()}
+        for k, row in days.items():
+            merged[k] = {**merged.get(k, {}), **row}
+        days = merged
+
     data = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "fullAt": prev["fullAt"] if incremental else today.isoformat(),
+        "historyDays": HISTORY_DAYS,
         "timezone": str(tz),
         "units": profile.get("measurementSystem", "metric"),
         "timeFormat": "12" if "twelve" in str(g(profile, "timeFormat", "formatKey", default="")) else "24",

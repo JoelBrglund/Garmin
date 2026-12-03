@@ -44,6 +44,13 @@ def encrypt(plaintext: bytes, passphrase: str) -> dict:
     return {"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITERATIONS, "salt": b64(salt), "iv": b64(iv), "ct": b64(ciphertext)}
 
 
+def decrypt(blob: dict, passphrase: str) -> bytes:
+    """Reverse encrypt(): used by the fetcher to read the previously published data (incremental update)."""
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=base64.b64decode(blob["salt"]),
+                     iterations=int(blob["iter"])).derive(passphrase.encode("utf-8"))
+    return gzip.decompress(AESGCM(key).decrypt(base64.b64decode(blob["iv"]), base64.b64decode(blob["ct"]), None))
+
+
 def with_refresh_key(plaintext: bytes) -> bytes:
     """Add the GitHub key that lets the dashboard's refresh button start an update.
 
