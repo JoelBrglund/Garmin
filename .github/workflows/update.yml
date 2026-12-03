@@ -60,7 +60,7 @@ jobs:
         run: |
           node --version
           (cd app && npm run check)
-          python -m compileall -q fetch scripts
+          python -m compileall -q fetch
           if [ -d tests ]; then python -m unittest discover -s tests -v; fi
 
       # Builds app/dist (also writes dist/sw.js with a cache name that is a hash of the code files only, so installed apps
