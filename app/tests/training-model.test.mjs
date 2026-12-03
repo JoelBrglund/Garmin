@@ -46,6 +46,7 @@ describe("glanceTiles", () => {
     t.forEach((x) => { assert.ok(x.value && x.value !== "–", x.id); assert.ok(x.unit, x.id); });
     assert.equal(t[0].value, "51.9");
     assert.equal(t[0].trend.word, "Up 2.5");
+    assert.equal(t[0].notes.includes("Estimate"), false); // "Estimate" lives on the verdict line only
     assert.equal(t[1].notes.includes("25 m pool"), true);
     assert.equal(t[3].unit, "/100 m");
     assert.match(t[5].notes[0], /2\.6 years younger than your actual age of 34/);
@@ -79,7 +80,7 @@ describe("glanceTiles", () => {
   test("a stale value says when it is from", () => {
     const d = full();
     d.summary.fitness.vo2_run.stale = true;
-    assert.equal(glanceTiles(d)[0].notes[1], "As of 21 Nov");
+    assert.equal(glanceTiles(d)[0].notes[0], "As of 21 Nov");
   });
   test("statute units change weight and swim pace", () => {
     const d = full(); d.units = "statute"; useData(d);

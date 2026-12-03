@@ -154,20 +154,17 @@ describe("detail sheet", () => {
   });
 });
 
-describe("glance grid CSS", () => {
+describe("glance layout CSS", () => {
   const css = read("../src/tabs/training/Glance.module.css");
-  test("explicit columns by card width, and the last tile spans the rest of its row", () => {
-    assert.match(css, /@container \(min-width: 340px\)[^@]*repeat\(2,[^@]*:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
-    assert.match(css, /@container \(min-width: 560px\)[^@]*repeat\(3,[^@]*nth-child\(3n \+ 1\) \{ grid-column: 1 \/ -1; \}[^@]*nth-child\(3n \+ 2\) \{ grid-column: span 2; \}/);
-    assert.match(css, /@container \(min-width: 800px\)[^@]*repeat\(4,[^@]*nth-child\(4n \+ 1\) \{ grid-column: 1 \/ -1; \}[^@]*nth-child\(4n \+ 2\) \{ grid-column: span 3; \}[^@]*nth-child\(4n \+ 3\) \{ grid-column: span 2; \}/);
+  test("two large tiles sit side by side from 340 px and a lone one spans the row", () => {
+    assert.match(css, /@media \(min-width: 340px\)[^@]*repeat\(2,[^@]*\.tile:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
     assert.doesNotMatch(css, /auto-fit|auto-fill/);
   });
-  test("a simulated grid for 1 to 7 tiles has no hole at every column count", () => {
-    // the span the CSS gives the last tile, by column count and tile count
-    const lastSpan = (cols, n) => (cols === 2 ? (n % 2 ? 2 : 1) : cols === 3 ? (n % 3 === 1 ? 3 : n % 3 === 2 ? 2 : 1) : n % 4 === 1 ? 4 : n % 4 === 2 ? 3 : n % 4 === 3 ? 2 : 1);
-    for (const cols of [2, 3, 4]) for (let n = 1; n <= 7; n++) {
-      const before = (n - 1) % cols; // tiles already in the last row (one cell each)
-      assert.equal(before + lastSpan(cols, n), cols, `${n} tiles in ${cols} columns fill the row`);
-    }
+  test("the other figures are plain rows: no card border, fill or radius", () => {
+    const row = css.match(/\.row \{[^}]*\}/)[0];
+    assert.match(row, /border: 0/);
+    assert.match(row, /background: none/);
+    assert.doesNotMatch(row, /radius/);
+    assert.match(row, /min-height: 44px/);
   });
 });

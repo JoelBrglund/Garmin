@@ -82,7 +82,7 @@ export function glanceTiles(data) {
   const tiles = [];
   const vo2 = (id, label, m, extra, unit) => {
     if (!m || !isNum(m.value)) return;
-    tiles.push({ id, label, value: num(m.value, unit ? 2 : 1), unit: unit || "ml/kg/min", trend: trendView(m.trend, unit ? 2 : 1), notes: lines(unit ? "" : "Estimate", asOfText(m), extra), points: m.points || [] });
+    tiles.push({ id, label, value: num(m.value, unit ? 2 : 1), unit: unit || "ml/kg/min", trend: trendView(m.trend, unit ? 2 : 1), notes: lines(asOfText(m), extra), points: m.points || [] });
   };
   if (f) {
     vo2("tr-run-vo2", "Running VO2 max", f.vo2_run, "");

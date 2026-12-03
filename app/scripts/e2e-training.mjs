@@ -3,7 +3,7 @@
 //   npm run build && PYTHON=... node scripts/e2e-training.mjs [--shots DIR]
 // For each fixture variant (full, no-swims, no-weight, no-running, short-history, no-activities, bare, no-summary) and width
 // (390, 320, 1280): opens the tab, then checks no console errors, no sideways scroll (also at 200 % text), controls >= 44 px,
-// axe, and keeps a full-page screenshot. Also: the glance grid has no hole for 1 to 7 tiles, the sheet traps focus, filters work.
+// axe, and keeps a full-page screenshot. Also: the large glance tiles fill their row, the rest are plain rows, the sheet traps focus, filters work.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -90,6 +90,7 @@ async function open(variant, width, extra = {}) {
 async function covered(page) { // every row of the glance grid starts at the left edge and ends at the right edge
   return page.evaluate(() => {
     const grid = document.querySelector('[data-testid="glance-grid"]');
+    if (!grid) return [];
     const g = grid.getBoundingClientRect();
     const rows = new Map();
     [...grid.children].forEach((t) => { const b = t.getBoundingClientRect(); const k = Math.round(b.top); (rows.get(k) || rows.set(k, []).get(k)).push(b); });
@@ -114,7 +115,7 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
     const tiles = await page.locator('[data-testid="glance-tile"]').count();
     const expect = { full: 7, "no-swims": 5, "no-weight": 6, "no-running": null, "short-history": null, "no-activities": null, bare: 0, "no-summary": null }[variant];
     if (expect !== null) ok(tiles === expect, `${tag}: ${expect} glance tiles (${tiles})`);
-    if (tiles) ok((await covered(page)).length === 0, `${tag}: glance grid has no hole (${tiles} tiles)`);
+    if (await page.locator('[data-testid="glance-grid"]').count()) ok((await covered(page)).length === 0, `${tag}: large glance tiles fill their row (${tiles} tiles)`);
     if (variant === "full") {
       ok((await page.locator('#view [data-testid="activity-row"]').count()) >= 8, `${tag}: log rows drawn`);
       ok((await page.locator("#view canvas").count()) >= 2, `${tag}: charts drawn (hours, weekly load)`);
@@ -145,15 +146,19 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
 
 /* behaviour on the full fixture */
 dataEnc = JSON.stringify(await encryptJson(variantData("full")));
-for (const width of [320, 390, 800, 1280]) { // no hole in the glance grid for 1 to 7 tiles
+for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side from 340 px, a lone one spans the row; rows have no card
   const { ctx, page } = await open("full", width);
-  const bad = [];
-  for (let n = 7; n >= 1; n--) {
-    await page.evaluate((keep) => { const g = document.querySelector('[data-testid="glance-grid"]'); while (g.children.length > keep) g.lastElementChild.remove(); }, n);
-    const b = await covered(page);
-    if (b.length) bad.push(`${n}: ${b.join(", ")}`);
-  }
-  ok(bad.length === 0, `glance grid: 1 to 7 tiles leave no hole at ${width}px${bad.length ? ` (${bad.join(" | ")})` : ""}`);
+  const lay = await page.evaluate(() => {
+    const g = document.querySelector('[data-testid="glance-grid"]');
+    const [a, b] = [...g.children].map((e) => e.getBoundingClientRect());
+    const row = document.querySelector('[data-testid="glance-list"] button');
+    const cs = getComputedStyle(row);
+    return { sideBySide: Math.abs(a.top - b.top) < 1, rowBorder: cs.borderLeftWidth, rowFill: cs.backgroundColor };
+  });
+  ok(lay.sideBySide === (width >= 340), `glance: large tiles ${width >= 340 ? "side by side" : "stacked"} at ${width}px`);
+  ok(lay.rowBorder === "0px" && lay.rowFill === "rgba(0, 0, 0, 0)", `glance: rows have no card border or fill at ${width}px`);
+  await page.evaluate(() => document.querySelector('[data-testid="glance-grid"]').lastElementChild.remove());
+  ok((await covered(page)).length === 0, `glance: a lone large tile spans the row at ${width}px`);
   await ctx.close();
 }
 {
