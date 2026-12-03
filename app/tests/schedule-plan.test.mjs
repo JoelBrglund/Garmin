@@ -166,10 +166,6 @@ describe("buildSchedule on the fixture", () => {
     const p = S.buildSchedule({ goal: "maintain" });
     assert.equal(p.minutes, p.days.reduce((s, d) => s + d.items.reduce((x, it) => x + (it.skipped ? 0 : it.minutes || 0), 0), 0));
   });
-  test("the 'why' line starts with the goal and states planned vs target", () => {
-    const p = S.buildSchedule({ goal: "improve" });
-    assert.match(p.why, /^Improve: about 547 cardio load planned against a target of 539 \(your 4-week average is 462\)\./);
-  });
   test("swims: the one with fresh legs is the harder one, the other is easy", () => {
     const p = S.buildSchedule({ goal: "maintain" });
     const swims = p.days.flatMap((d) => d.items.filter((it) => it.kind === "swim").map((it) => ({ date: d.date, ...it })));
@@ -347,7 +343,6 @@ describe("an Easy recovery verdict (replaces the old low readiness score)", () =
       assert.equal(p.readyLow, true);
       [0, 1].forEach((i) => assert.ok(!p.days[i].items.some((it) => !it.base), `${goal} day ${i}`));
       assert.ok(p.days[0].notes.includes("Recovery says take it easy, so no extra cardio today."));
-      assert.match(p.why, /Recovery says take it easy, so the next two days stay easy\./);
     }
   });
   test("the target is 10% lower, with no tempo bike and no free-day session", () => {
@@ -384,7 +379,6 @@ describe("easy week (deload) and harder bike steps", () => {
     assert.equal(normal.target, 440);                    // 400 x 1.10
     assert.equal(easy.target, Math.round(400 * SCH.deload.mult)); // 400 x 0.70 = 280
     assert.ok(Math.abs(easy.target / 400 - 0.7) < 1e-9);
-    assert.match(easy.why, /Easier week: you've had three normal weeks in a row/);
     assert.deepEqual([easy.G.addOn, easy.G.tempo, easy.G.freeDay], [SCH.goals.recover.addOn, false, false]);
     extrasOf(easy).forEach(({ it }) => { assert.ok(it.minutes >= 20 && it.minutes <= 30); assert.equal(it.optional, true); assert.notEqual(it.role, "tempo"); });
     assert.match(easy.days.flatMap((d) => d.items).find((it) => it.kind === "lift-upper").text, /Keep it lighter/);
@@ -443,7 +437,6 @@ describe("easy week (deload) and harder bike steps", () => {
     assert.equal(t.title, TEMPO[1].name);
     assert.equal(S.sessionTitle(t), "Threshold bike");
     assert.match(t.text, /^\d+ min easy, 3 × \d+ min hard but steady \(zone 4/);
-    assert.match(p.why, /the bike session is now "Threshold bike" \(step 2 of 4\)/);
     assert.ok(p.planned <= p.ceiling);
   });
   test("the step never goes past the number of steps in TEMPO", () => {

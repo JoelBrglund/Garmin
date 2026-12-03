@@ -34,7 +34,6 @@ test("muscle groups map to listed groups; focus targets are ranges", () => {
 });
 test("the plan's session kinds each have a label, colour token and duration (icons come from icons.js, not emoji)", () => {
   Object.entries(C.SCH.kinds).forEach(([k, v]) => { assert.ok(v.label && /^--act-/.test(v.color) && !("icon" in v), k); assert.ok(C.SCH.minutes[k] > 0, k); });
-  Object.keys(C.SCH.goals).forEach((g) => assert.ok(C.SCH.text[g], g));
 });
 test("config.js holds plain data only: importing it needs no DOM or storage", () => {
   assert.equal(typeof document, "undefined");

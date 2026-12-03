@@ -34,7 +34,6 @@ export function Fitness({ data, folds, tileIds }) {
               <Chart label={`Running VO2 max, last ${rangeName}`} dates={fs.run.dates} unit="ml/kg/min" digits={1}
                 series={[{ label: "Each run", values: fs.run.raw, color: "--muted", mode: "dots" }, { label: "Smoothed", values: fs.run.line, color: "--s1" }]} empty={`No runs in the last ${rangeName}.`} />
             </WhenOpen>
-            <p class="note">Worked out from your running pace and heart rate, the way Garmin does it. Each dot is one run. The line is the median of your last 3 runs. Higher means fitter. The figure beside the title is the median of the last 6 weeks.</p>
           </Fold>
         )}
         {has("swimVo2", "tr-swim-vo2") && (
@@ -43,7 +42,6 @@ export function Fitness({ data, folds, tileIds }) {
               <Chart label={`Swim VO2 max, last ${rangeName}`} dates={fs.swimVo2.dates} digits={1}
                 series={fs.swimVo2.pools.map((p, i) => ({ label: p.label, values: p.line, color: i % 2 ? "--s2" : "--s1", connect: true }))} empty={`No swims in the last ${rangeName}.`} />
             </WhenOpen>
-            <p class="note">Swim speed at a given effort, scaled to the running number. Each point is the median of your last 5 swims in that pool. Drill and technique swims are left out. Read it as up, down or flat, not as a true VO2 max.</p>
           </Fold>
         )}
         {has("eff", "tr-eff") && (
@@ -52,7 +50,6 @@ export function Fitness({ data, folds, tileIds }) {
               <Chart label={`Running efficiency, last ${rangeName}`} dates={fs.eff.dates} unit="m/beat" digits={2}
                 series={[{ label: "Each run", values: fs.eff.raw, color: "--muted", mode: "dots" }, { label: "Smoothed", values: fs.eff.line, color: "--s1" }]} empty={`No runs in the last ${rangeName}.`} />
             </WhenOpen>
-            <p class="note">Metres you cover per heartbeat. A higher number at the same effort means you run more efficiently. The line is the median of your last 3 runs. The figure beside the title is the median of the last 6 weeks.</p>
           </Fold>
         )}
         {has("swimPace", "tr-swim-pace") && (
@@ -61,7 +58,6 @@ export function Fitness({ data, folds, tileIds }) {
               <Chart label={`Swim pace per swim, last ${rangeName}. Faster is higher.`} dates={fs.swimPace.dates} invert fmt={pace} axisFmt={pace}
                 series={[{ label: `Pace ${swimUnit()}`, values: fs.swimPace.values, color: "--s1", connect: true }]} empty={`No swims in the last ${rangeName}.`} />
             </WhenOpen>
-            <p class="note">Average pace while swimming {swimUnit()}. The axis runs downwards, so a faster swim sits higher.</p>
           </Fold>
         )}
         {folds.swolf && (
@@ -70,13 +66,11 @@ export function Fitness({ data, folds, tileIds }) {
               <Chart label={`SWOLF per swim, last ${rangeName}. Lower is better, shown higher.`} dates={fs.swolf.dates} invert
                 series={[{ label: "SWOLF", values: fs.swolf.values, color: "--s3", connect: true }]} empty={`No swims in the last ${rangeName}.`} />
             </WhenOpen>
-            <p class="note">Strokes plus seconds per length. Lower means more efficient technique, so a better swim sits higher on the chart.</p>
           </Fold>
         )}
         {folds.age && (
           <Fold id="tr-age" title="Fitness age" value={`${num(f.fitness_age.fitness_age, 1)} years`}>
             <Rows items={ageRows(f.fitness_age).map(([label, value]) => ({ label, value }))} />
-            <p class="note">Garmin works out your fitness age from your vigorous activity, resting heart rate and body mass index.</p>
           </Fold>
         )}
         {has("weight", "tr-weight") && (

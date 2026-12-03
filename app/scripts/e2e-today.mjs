@@ -124,7 +124,7 @@ for (const v of variants) {
 if (variants.includes("full")) {
   const { ctx, page } = await open("full", 390);
   const text = await viewText(page);
-  ok(/\bGo\b/.test(text) && /Recovery looks normal: train as planned\./.test(text), "full: verdict word and sentence");
+  ok(/\bGo\b/.test(text) && /Recovery looks normal. Train as planned\./.test(text), "full: verdict word and sentence");
   ok(/HRV, 3-night average/.test(text) && /Resting heart rate/.test(text) && /Sleep/.test(text) && /Training load/.test(text), "full: four readings");
   ok(/In range/.test(text) && /Usual/.test(text), "full: status words");
   ok(/Your range 44 to 66 ms/.test(text), "full: HRV range as plain text");
@@ -134,8 +134,6 @@ if (variants.includes("full")) {
   await page.locator("summary", { hasText: "Show numbers" }).first().click();
   ok((await page.locator("table tbody tr").count()) >= 14, "full: Show numbers lists the 14 days");
   ok(/This week/.test(text) && /Last week/.test(text), "full: week against week");
-  await page.locator("summary", { hasText: "How this is worked out" }).click();
-  ok(/own recent normal/.test(await viewText(page)), "full: fold opens");
   await page.screenshot({ path: path.join(SHOTS, "full-390-open.png"), fullPage: true });
   // day picker
   const before = await page.locator("[aria-label='Previous day']").isEnabled();

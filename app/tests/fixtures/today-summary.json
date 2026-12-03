@@ -46,7 +46,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 "recovery_days": [
@@ -95,7 +95,7 @@
 "verdict": {
 "rule": "rhr",
 "level": "steady",
-"text": "Resting HR is higher than usual: keep today controlled."
+"text": "Resting heart rate is higher than usual. Keep today controlled."
 }
 },
 {
@@ -143,7 +143,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -191,7 +191,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -239,7 +239,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -287,7 +287,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -335,7 +335,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -383,7 +383,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -431,7 +431,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -479,7 +479,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -527,7 +527,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -575,7 +575,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -623,7 +623,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -671,7 +671,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -719,7 +719,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -767,7 +767,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -815,7 +815,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -863,7 +863,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -911,7 +911,7 @@
 "verdict": {
 "rule": "rhr_sleep",
 "level": "easy",
-"text": "Resting HR is up and you slept poorly: take it easy."
+"text": "Resting heart rate is up and you slept poorly. Take it easy."
 }
 },
 {
@@ -959,7 +959,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -1007,7 +1007,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -1055,7 +1055,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -1103,7 +1103,7 @@
 "verdict": {
 "rule": "load_heavy",
 "level": "steady",
-"text": "Recent training has been heavier than usual: do not add more."
+"text": "Recent training was heavier than usual. Do not add more."
 }
 },
 {
@@ -1151,7 +1151,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -1199,7 +1199,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -1247,7 +1247,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 },
 {
@@ -1295,7 +1295,7 @@
 "verdict": {
 "rule": "fresh",
 "level": "go",
-"text": "Recovered and training has been light: a good day for a hard session."
+"text": "You are recovered and training was light. Good day for a hard session."
 }
 },
 {
@@ -1343,7 +1343,7 @@
 "verdict": {
 "rule": "fresh",
 "level": "go",
-"text": "Recovered and training has been light: a good day for a hard session."
+"text": "You are recovered and training was light. Good day for a hard session."
 }
 },
 {
@@ -1391,7 +1391,7 @@
 "verdict": {
 "rule": "fresh",
 "level": "go",
-"text": "Recovered and training has been light: a good day for a hard session."
+"text": "You are recovered and training was light. Good day for a hard session."
 }
 },
 {
@@ -1439,7 +1439,7 @@
 "verdict": {
 "rule": "sleep",
 "level": "steady",
-"text": "You slept poorly: keep today controlled."
+"text": "You slept poorly. Keep today controlled."
 }
 },
 {
@@ -1487,7 +1487,7 @@
 "verdict": {
 "rule": "normal",
 "level": "go",
-"text": "Recovery looks normal: train as planned."
+"text": "Recovery looks normal. Train as planned."
 }
 }
 ],

@@ -302,18 +302,6 @@ function planWarnings(days, today) {
   return warnings;
 }
 
-// The "how the plan is made" sentence under the plan.
-function whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level }) {
-  const why = [`${G.label}: about ${planned} cardio load planned against a target of ${Math.round(target)} (your 4-week average is ${Math.round(ts.chronic)}).`];
-  if (planned > target * 1.03) why.push(`Each extra session starts at its shortest length, so the week lands a little above the target but under the safe limit of ${Math.round(ceiling)}.`);
-  if (readyLow) why.push("Recovery says take it easy, so the next two days stay easy.");
-  if (ts.ratio > 1.5) why.push("Recent load is high, so the plan eases off.");
-  if (ts.ratio !== null && ts.ratio < 0.8) why.push("Recent load is low, so the plan builds back gradually.");
-  if (deload) why.push("Easier week: you've had three normal weeks in a row, so this one is about 70% with lighter lifts and short optional cardio.");
-  if (tempoItem && level > 1) why.push(`Weekly volume is maxed out, so the bike session is now "${TEMPO[level - 1].name}" (step ${level} of ${TEMPO.length}).`);
-  return why.join(" ");
-}
-
 export function buildSchedule(opts = {}) {
   const st = opts.state || schedState(), today = opts.today || localToday();
   const goal = opts.goal || st.goal;
@@ -332,14 +320,13 @@ export function buildSchedule(opts = {}) {
   addShortestExtras(ctx, extraCardioSlots(days), runCap);
   lengthenExtras(ctx, runCap);
   addFreeDaySession(ctx);
-  const { tempoItem, level, capped } = progressBike(ctx, runCap);
+  const { level, capped } = progressBike(ctx, runCap);
   finishDays(days, G);
   const warnings = planWarnings(days, today);
 
   const planned = Math.round(planTotal(ctx));
   const minutes = days.reduce((s, d) => s + d.items.filter((it) => !it.skipped && it.minutes).reduce((x, it) => x + it.minutes, 0), 0);
-  const why = whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level });
-  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, why, ts, verdict, readyLow, qDate, today };
+  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, ts, verdict, readyLow, qDate, today };
 }
 
 // A goal to suggest from the training numbers (planInputs().train) and the recovery verdict level.

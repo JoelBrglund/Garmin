@@ -106,11 +106,6 @@ export const SCH = {
   // Climbing length is chosen per session on the Schedule page (90-240 min in 15 min steps); 105 is the default.
   climbRange: { min: 90, max: 240, step: 15 },
   minutes: { "lift-upper": 60, "lift-lower": 60, climb: 105, swim: 60, bike: 45, run: 30 },
-  text: {
-    improve: "Build fitness: a little more cardio than usual, with extra aerobic work after lifting and climbing and one tempo bike.",
-    maintain: "Hold your level: your usual load, with easy extra cardio after lifting and climbing and no extra hard work.",
-    recover: "Ease off: about 70% of your usual load, with short optional easy cardio and lighter lifts.",
-  },
   kinds: {
     "lift-upper": { label: "Upper lift", color: "--act-strength" },
     "lift-lower": { label: "Lower lift", color: "--act-strength" },

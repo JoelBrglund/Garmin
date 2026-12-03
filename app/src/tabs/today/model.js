@@ -84,7 +84,7 @@ function loadReading(l) {
   const has = nz(l.ratio);
   return reading("load", "Training load, last 10 days", has ? num(l.ratio, 2) : "–", has ? "× usual" : "", has ? l.status : null,
     has ? { pct: trackPosition(l.ratio, LOAD_BAND.low, LOAD_BAND.high) } : null,
-    [!has ? "Not enough training history yet." : null, has ? `Usual range ${LOAD_BAND.low} to ${LOAD_BAND.high}, from your last 28 days` : null]);
+    [!has ? "Not enough training history yet." : null, has ? `Usual range ${LOAD_BAND.low} to ${LOAD_BAND.high}` : null]);
 }
 
 /** The four readings of one recovery object (any part may be null). */

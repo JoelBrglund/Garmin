@@ -142,26 +142,25 @@ export const NEEDS_HISTORY = "Needs 4 weeks of data for a range.";
 
 /** Plain-English lines. Every string on the tab that depends on data is made here (and tested). */
 export function hrvCopy(h) {
-  if (h.focus === null) return { headline: "No HRV reading for this night.", detail: "HRV comes from the watch while you sleep. Wear it overnight to get one." };
+  if (h.focus === null) return { headline: "No HRV reading for this night.", detail: "" };
   const who = h.focusIsAvg ? "Your 3-night average" : "Last night's reading";
   if (!h.low) return { headline: `${who} is ${Math.round(h.focus)} ms.`, detail: NEEDS_HISTORY };
   const range = `${Math.round(h.low)} to ${Math.round(h.high)} ms`;
-  const by = h.source === "garmin" ? "Garmin sets this range for you." : "This range comes from your own last six weeks.";
   const k = STATUS_HRV[h.status];
-  if (k === "below") return { headline: `${who} is below your usual range of ${range}.`, detail: `A low reading can follow hard training, a short night, illness or stress. ${by}` };
-  if (k === "above") return { headline: `${who} is above your usual range of ${range}.`, detail: `A high reading is usually a sign you are well recovered. ${by}` };
-  if (k === "within") return { headline: `${who} is within your usual range of ${range}.`, detail: by };
-  return { headline: `Your usual range is ${range}.`, detail: by };
+  if (k === "below") return { headline: `${who} is below your usual range of ${range}.`, detail: "" };
+  if (k === "above") return { headline: `${who} is above your usual range of ${range}.`, detail: "" };
+  if (k === "within") return { headline: `${who} is within your usual range of ${range}.`, detail: "" };
+  return { headline: `Your usual range is ${range}.`, detail: "" };
 }
 
 export function rhrCopy(r) {
   if (r.today === null) return { headline: "No resting heart rate for this day.", detail: "" };
   if (!r.low) return { headline: `Resting heart rate is ${Math.round(r.today)} bpm.`, detail: NEEDS_HISTORY };
   const range = `${Math.round(r.low)} to ${Math.round(r.high)} bpm`;
-  const diff = r.diff === null ? "" : r.diff === 0 ? "" : ` That is ${Math.abs(Math.round(r.diff * 10) / 10)} bpm ${r.diff > 0 ? "above" : "below"} your average.`;
-  if (r.status === "above range") return { headline: `Higher than your usual range of ${range}.`, detail: `A raised resting rate can follow hard training, poor sleep, illness or stress.${diff}` };
-  if (r.status === "below range") return { headline: `Lower than your usual range of ${range}.`, detail: `A lower resting rate usually means good recovery or fitness.${diff}` };
-  return { headline: `Within your usual range of ${range}.`, detail: diff.trim() };
+  const diff = r.diff === null || r.diff === 0 ? "" : `${Math.abs(Math.round(r.diff * 10) / 10)} bpm ${r.diff > 0 ? "above" : "below"} your average.`;
+  if (r.status === "above range") return { headline: `Higher than your usual range of ${range}.`, detail: diff };
+  if (r.status === "below range") return { headline: `Lower than your usual range of ${range}.`, detail: diff };
+  return { headline: `Within your usual range of ${range}.`, detail: diff };
 }
 
 /** Status word and colour level for the HRV and resting-HR statuses. */

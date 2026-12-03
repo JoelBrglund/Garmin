@@ -12,7 +12,7 @@ function Verdict({ v }) {
     <div class={s.verdict}>
       <StatusDot level={v.level} big>{v.label}</StatusDot>
       {v.reason && <p class={s.reason}>{v.reason}</p>}
-      {v.line && <p class="small muted">{v.line}</p>}
+      <p class="small muted">{v.line ? `Estimate. ${v.line}` : "Estimate"}</p>
     </div>
   );
 }

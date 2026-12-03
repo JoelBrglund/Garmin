@@ -3,7 +3,6 @@
 import { lazy, Suspense } from "preact/compat";
 import { Card } from "../../components/Card.jsx";
 import { DayPicker } from "../../components/DayPicker.jsx";
-import { Fold } from "../../components/Fold.jsx";
 import { fmtDay, hasDayData, localToday } from "../../lib/util.js";
 import { data, day } from "../../state/store.js";
 import { Hero } from "./Hero.jsx";
@@ -76,18 +75,6 @@ export function TodayTab() {
         </Card>
       )}
 
-      {ready && (
-        <div class={s.how}>
-          <Fold id="today-how" title="How this is worked out">
-            <p class="note">Each reading is compared with your own recent normal, not with a fixed target. The dot shows where the reading sits inside your usual range, and the bar behind it marks that range.</p>
-            <p class="note">HRV is the average of your last three nights. Garmin sets your range when it has one. If it does not, the range is your last 42 days of readings, give or take their usual spread.</p>
-            <p class="note">Resting heart rate is today's value against the last 30 days. Above the range is the warning side, because a raised pulse often means tiredness, stress or illness.</p>
-            <p class="note">Sleep is the time you slept against your sleep need. Under 85% of the need, or a sleep score under 60, counts as below range.</p>
-            <p class="note">Training load is the last 10 days of training, with recent days counting more, against your usual over 28 days. Below 0.7 is light and above 1.2 is heavy.</p>
-            <p class="note">The verdict is Easy when two readings point the same way, such as HRV below range with a raised resting heart rate, or when HRV is low after heavy training. It is Steady when one reading is off or recent training is heavy. Otherwise it is Go.</p>
-          </Fold>
-        </div>
-      )}
     </div>
   );
 }

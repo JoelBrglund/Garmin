@@ -195,7 +195,7 @@ def _add_signals(ctx, res, day, L):
                   if f(a.get("averageSwolf")) > 0 and f(a.get("poolLength")) > 0 else None)
     if sw:
         add("swolf", "SWOLF (per 25 m)", 1, judge(sw[0], sw[1], TS["swimTol"], lower_is_better=True),
-            f"{num(sw[0], 1)} now vs {num(sw[1], 1)} before (lower is better)")
+            f"{num(sw[0], 1)} now vs {num(sw[1], 1)} before")
 
     def rhr_avg(lo, hi):
         return avg([d.get("rhr") for d in in_window(day, days, lambda d: d["date"], lo, hi)])
@@ -246,17 +246,17 @@ def _classify(res, L, rec):
         set_("none", "No status", "", f"Needs at least {TS['minDays']} days of data and {TS['minWorkouts']} workouts in the last 4 weeks.")
     elif ratio > TS["over"] or (ratio > TS["overStressed"] and (hrv_low or rhr_rose)):
         set_("overreaching", "Overreaching", "critical",
-             f"This week's load is {num(ratio, 2)}× your 4-week average" + (", and your recovery markers are strained" if hrv_low or rhr_rose else "") + ". Ease off for a few days.")
+             f"Load is {num(ratio, 2)}× your 4-week average." + (" Recovery markers are strained." if hrv_low or rhr_rose else "") + " Ease off for a few days.")
     elif ratio < TS["detrain"] or (ratio < TS["recovery"] and prev_ratio is not None and prev_ratio < TS["recovery"]):
-        set_("detraining", "Detraining", "warning", f"Load has been well below your usual for a while ({num(ratio, 2)}× your 4-week average). Fitness starts to fade.")
+        set_("detraining", "Detraining", "warning", f"Load has been well below your usual ({num(ratio, 2)}× your 4-week average).")
     elif ratio < TS["recovery"]:
-        set_("recovery", "Recovery", "", f"A lighter week ({num(ratio, 2)}× your 4-week average). Your body can absorb the recent training.")
+        set_("recovery", "Recovery", "", f"A lighter week ({num(ratio, 2)}× your 4-week average).")
     elif res["trend"] is None:
-        set_("none", "No status", "", "Not enough fitness data (swims, resting HR, HRV) to judge your trend yet.")
+        set_("none", "No status", "", "Not enough fitness data to judge your trend yet.")
     elif res["trend"] == "down":
-        set_("unproductive", "Unproductive", "warning", f"Load is normal ({num(ratio, 2)}×) but {trend_text}. Check your sleep and recovery.")
+        set_("unproductive", "Unproductive", "warning", f"Load is normal ({num(ratio, 2)}×) and {trend_text}. Check your sleep and recovery.")
     elif res["trend"] == "up" and ratio <= TS["peakMax"] and not hrv_low:
-        set_("peaking", "Peaking", "good", f"Load is easy to moderate ({num(ratio, 2)}×) and {trend_text}. A good time for a hard effort.")
+        set_("peaking", "Peaking", "good", f"Load is easy to moderate ({num(ratio, 2)}×) and {trend_text}. Good time for a hard effort.")
     elif res["trend"] == "up" and ratio >= TS["productiveMin"]:
         set_("productive", "Productive", "good", f"Load is solid ({num(ratio, 2)}×) and {trend_text}. Keep the current plan.")
     else:

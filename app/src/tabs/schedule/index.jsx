@@ -1,5 +1,4 @@
-// The Schedule tab: plan summary (tiles, week strip, goal), warnings, one section per day, the last 7 days, how the plan
-// is made, and the Google Calendar card. The plan is built by lib/schedule.js; the saved edits are in lib/schedule-actions.js.
+// The Schedule tab: plan summary (tiles, week strip, goal), warnings, one section per day, the last 7 days, the reset button, and the Google Calendar card. The plan is built by lib/schedule.js; the saved edits are in lib/schedule-actions.js.
 import { useEffect } from "preact/hooks";
 import { Banner } from "../../components/Banner.jsx";
 import { Card } from "../../components/Card.jsx";
@@ -49,7 +48,6 @@ function Plan() {
           <Tile label="Training time" value={tiles.time} sub="next 7 days" />
         </div>
         <WeekStrip days={weekStrip(plan)} onJump={jump} />
-        <p class={`muted small ${s.key}`}>Bars show each day's cardio load. A ringed badge is a session you did.</p>
         <Goal goal={plan.goal} suggestedGoal={sug.goal} suggestion={suggestion(plan, sug)} />
       </Card>
 
@@ -65,7 +63,7 @@ function Plan() {
 
       <div class={s.folds}>
         <Past model={past} />
-        <How plan={plan} reason={sug.reason} />
+        <How />
         <CalendarCard />
       </div>
     </div>

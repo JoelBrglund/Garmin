@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { fixture, tinyData, useData } from "./helpers.mjs";
-import { HOW_NOTES } from "../src/tabs/training/copy.js";
 import { ageRows, fitnessFolds, fitnessSeries, glanceTiles, loadModel, ratioWord, trendView, verdictModel } from "../src/tabs/training/model.js";
 import { sparkGeometry } from "../src/tabs/training/spark.js";
 
@@ -80,7 +79,7 @@ describe("glanceTiles", () => {
   test("a stale value says when it is from", () => {
     const d = full();
     d.summary.fitness.vo2_run.stale = true;
-    assert.equal(glanceTiles(d)[0].notes[0], "As of 21 Nov");
+    assert.equal(glanceTiles(d)[0].notes[1], "As of 21 Nov");
   });
   test("statute units change weight and swim pace", () => {
     const d = full(); d.units = "statute"; useData(d);
@@ -166,7 +165,7 @@ describe("sparkGeometry", () => {
 describe("copy rules", () => {
   test("no banned punctuation or words in the written notes or generated sentences", () => {
     const l = loadModel(SUM);
-    const all = [...HOW_NOTES, verdictModel(SUM).line, ...l.focus.map((p) => p.text), ...glanceTiles(full()).flatMap((t) => [...t.notes, t.trend?.word || "", t.trend?.rest || ""])].join("\n");
+    const all = [verdictModel(SUM).line, ...l.focus.map((p) => p.text), ...glanceTiles(full()).flatMap((t) => [...t.notes, t.trend?.word || "", t.trend?.rest || ""])].join("\n");
     assert.doesNotMatch(all, /[!→·—]|not just|NaN|undefined/);
   });
 });

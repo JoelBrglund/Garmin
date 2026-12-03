@@ -18,7 +18,7 @@ class VerdictRuleTests(unittest.TestCase):
 
     def test_hrv_and_rhr(self):
         self.check("hrv_rhr", "easy", B, A, I, "usual")
-        self.assertEqual(v.verdict(B, A, I, "usual")["text"], "HRV is below your range and resting HR is up: take it easy.")
+        self.assertEqual(v.verdict(B, A, I, "usual")["text"], "HRV is below your range and resting heart rate is up. Take it easy.")
 
     def test_hrv_and_sleep(self):
         self.check("hrv_sleep", "easy", B, I, B, "usual")
@@ -70,6 +70,10 @@ class VerdictRuleTests(unittest.TestCase):
 
     def test_levels_are_known(self):
         self.assertTrue({r[2] for r in v.RULES} <= {"go", "steady", "easy"})
+
+    def test_text_follows_the_style_rules(self):
+        for r in v.RULES:
+            self.assertNotRegex(r[3], r"[:;!\u2014\u2013]|\bbut\b", r[0])
 
 
 if __name__ == "__main__":

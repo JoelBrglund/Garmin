@@ -6,13 +6,12 @@ Code: `app/src/tabs/today/`. Data: `summary` (docs/DATA.md). Checks: `app/script
 
 1. **Day picker** (previous or next day, from `summary.recovery_days`; falls back to days with data when the summary is missing).
 2. **Verdict hero** (raised card): one large word in Barlow Condensed in the level colour (Go green, Steady amber, Easy orange), the sentence from `recovery.verdict.text`, and a "See recovery" button. This is the one memorable element. Unknown or missing verdicts give "Not enough data" at a smaller size.
-3. **Readings**: HRV (3-night average, last night as a second line), resting heart rate, sleep (hours, score, need), training load ratio. Each has a big numeral and unit, a status word with a dot, a thin range track and the range as plain text. The track is a fixed scale (`TRACK` in `model.js`): the user's own range always sits at 28 to 72 percent, and the dot is the reading's position, clamped to the ends. It never reads as a score out of 100. There is no ring, gauge or composite score.
+3. **Readings**: HRV (3-night average, last night as a second line), resting heart rate, sleep (hours, score, need), training load ratio. Each has a big numeral and unit, a status word with a dot, a thin range track and the range as plain text (your own range, not an explanation of it). The track is a fixed scale (`TRACK` in `model.js`): the user's own range always sits at 28 to 72 percent, and the dot is the reading's position, clamped to the ends. It never reads as a score out of 100. There is no ring, gauge or composite score.
 4. **Today's plan** (raised card, tappable, opens Schedule): sessions from `buildSchedule` as the old Today tab did. Only shown for today or the newest day with data. The line under it follows the verdict level.
-5. **Workouts** of the selected day, or on a rest day the latest earlier workout. **This week** against last week (table, from `summary.activities`).
+5. **Workouts** of the selected day, or on a rest day the latest earlier workout. **This week** against last week (table, from `summary.activities`, no caption under it).
 6. **Last 14 days**: nightly HRV and resting heart rate with the usual range as a shaded band and dashed edges, plus "Show numbers" tables. Loaded on demand (carries uPlot).
-7. **How this is worked out** in a Fold (`today-how`).
 
-Wide layout (from 1100 px): hero and plan on the left, readings on the right, week and workouts below, trends full width. Readings use a container query: two across, four across when their box is 640 px or wider.
+Explanation text was cut on 2026-12-03 (the "How this is worked out" fold and the week caption). Wide layout (from 1100 px): hero and plan on the left, readings on the right, week and workouts below, trends full width. Readings use a container query: two across, four across when their box is 640 px or wider.
 
 ## Decisions
 
@@ -25,7 +24,7 @@ Wide layout (from 1100 px): hero and plan on the left, readings on the right, we
 
 ## Components (all Today-local)
 
-`Hero`, `Readings` (+ `RangeTrack`), `PlanCard`, `Workouts`, `Week`, `TrendCharts` (+ `TrendChart`), `model.js` (pure). Shared components used as they are: `Card`, `DayPicker`, `Fold`, `Button`, `StatusDot`, `ActivityTile`. `TrendCharts` wraps uPlot with `buildOptions` from `components/Chart.jsx` and adds the range band, because the shared `Chart` has none.
+`Hero`, `Readings` (+ `RangeTrack`), `PlanCard`, `Workouts`, `Week`, `TrendCharts` (+ `TrendChart`), `model.js` (pure). Shared components used as they are: `Card`, `DayPicker`, `Button`, `StatusDot`, `ActivityTile`. `TrendCharts` wraps uPlot with `buildOptions` from `components/Chart.jsx` and adds the range band, because the shared `Chart` has none.
 
 CSP: dynamic widths and positions use `style={{ left, width }}`, set through the DOM API (as `Meter` does). No inline style attributes in markup, no inline scripts.
 

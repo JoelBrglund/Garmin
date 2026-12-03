@@ -1,4 +1,4 @@
-// Goal choice (Improve / Maintain / Recover), the sentence for the chosen goal, and the "Switch to X" line when the
+// Goal choice (Improve / Maintain / Recover), and the "Switch to X" line when the
 // suggestion differs. A small dot on a goal marks the one suggested right now.
 import { Button } from "../../components/Button.jsx";
 import { Segmented } from "../../components/Segmented.jsx";
@@ -15,7 +15,6 @@ export function Goal({ goal, suggestedGoal, suggestion }) {
   return (
     <div class={s.goal}>
       <Segmented label="Training goal" options={options} value={goal} onChange={(v) => edit(() => setGoal(v))} />
-      <p class={`note ${s.sentence}`}>{SCH.text[goal]}</p>
       {suggestion && (
         <p class={`note ${s.suggest}`}>
           Suggested now: <b>{suggestion.label}</b>. {suggestion.reason}{" "}

@@ -4,7 +4,6 @@
 .summary { padding-bottom: 8px; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-bottom: 22px; }
 .meter { margin-top: 10px; }
-.key { margin: 12px 0 0; }
 .chip { font-size: 0.75rem; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
 .warn { display: grid; gap: 8px; }
 .days { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }

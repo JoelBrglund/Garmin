@@ -105,7 +105,7 @@ describe("verdictView", () => {
   test("the three levels, one word each", () => {
     assert.deepEqual(["go", "steady", "easy"].map((level) => verdictView({ verdict: { level, text: "t" } }).word), ["Go", "Steady", "Easy"]);
   });
-  test("keeps the data layer's sentence", () => assert.equal(verdictView(rec()).text, "Recovery looks normal: train as planned."));
+  test("keeps the data layer's sentence", () => assert.equal(verdictView(rec()).text, "Recovery looks normal. Train as planned."));
   test("unknown, missing or odd levels become a calm not-enough-data hero", () => {
     for (const r of [null, {}, { verdict: null }, { verdict: { level: "unknown", text: "Not enough recovery data yet." } }, { verdict: { level: "banana" } }]) {
       const v = verdictView(r);
