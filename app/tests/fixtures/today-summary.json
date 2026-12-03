@@ -1,0 +1,1555 @@
+{
+"as_of": "2026-12-02",
+"today": "2026-12-02",
+"recovery": {
+"date": "2026-12-02",
+"hrv": {
+"last_night": 56,
+"avg_3night": 55.7,
+"nights_used": 3,
+"weekly_avg": 57.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.2,
+"baseline_source": "garmin",
+"baseline_days": 41,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 51.6,
+"baseline_sd": 1.5,
+"baseline_low": 50.1,
+"baseline_high": 53.1,
+"baseline_days": 30,
+"diff": 1.4,
+"status": "in range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 28013,
+"need_s": 28800,
+"duration_pct_of_need": 97,
+"avg_score_3night": 76.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.09,
+"status": "usual",
+"recent_load": 252.2,
+"usual_daily_load": 91.3
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+"recovery_days": [
+{
+"date": "2026-11-03",
+"hrv": {
+"last_night": 61,
+"avg_3night": 57.7,
+"nights_used": 3,
+"weekly_avg": 61.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.0,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 54,
+"baseline_mean": 52.2,
+"baseline_sd": 1.3,
+"baseline_low": 50.8,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": 1.8,
+"status": "above range"
+},
+"sleep": {
+"score": 76,
+"quality": "FAIR",
+"duration_s": 25851,
+"need_s": 28800,
+"duration_pct_of_need": 90,
+"avg_score_3night": 78.7,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.6,
+"status": "heavy",
+"recent_load": 294.6,
+"usual_daily_load": 72.5
+},
+"verdict": {
+"rule": "rhr",
+"level": "steady",
+"text": "Resting HR is higher than usual: keep today controlled."
+}
+},
+{
+"date": "2026-11-04",
+"hrv": {
+"last_night": 60,
+"avg_3night": 59.7,
+"nights_used": 3,
+"weekly_avg": 62.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.2,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 52.3,
+"baseline_sd": 1.4,
+"baseline_low": 50.9,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 0.7,
+"status": "in range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 24627,
+"need_s": 28800,
+"duration_pct_of_need": 86,
+"avg_score_3night": 78.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.45,
+"status": "heavy",
+"recent_load": 267.7,
+"usual_daily_load": 72.5
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-05",
+"hrv": {
+"last_night": 61,
+"avg_3night": 60.7,
+"nights_used": 3,
+"weekly_avg": 58.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.3,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 52.3,
+"baseline_sd": 1.4,
+"baseline_low": 50.9,
+"baseline_high": 53.7,
+"baseline_days": 30,
+"diff": -0.3,
+"status": "in range"
+},
+"sleep": {
+"score": 90,
+"quality": "EXCELLENT",
+"duration_s": 27451,
+"need_s": 28800,
+"duration_pct_of_need": 95,
+"avg_score_3night": 81.3,
+"score_status": "above range",
+"duration_status": "in range",
+"status": "above range"
+},
+"load": {
+"ratio": 1.4,
+"status": "heavy",
+"recent_load": 260.2,
+"usual_daily_load": 73.1
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-06",
+"hrv": {
+"last_night": 63,
+"avg_3night": 61.3,
+"nights_used": 3,
+"weekly_avg": 62.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.5,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 51,
+"baseline_mean": 52.3,
+"baseline_sd": 1.4,
+"baseline_low": 50.9,
+"baseline_high": 53.7,
+"baseline_days": 30,
+"diff": -1.3,
+"status": "in range"
+},
+"sleep": {
+"score": 71,
+"quality": "FAIR",
+"duration_s": 21218,
+"need_s": 28800,
+"duration_pct_of_need": 74,
+"avg_score_3night": 79.7,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.15,
+"status": "usual",
+"recent_load": 214.7,
+"usual_daily_load": 73.4
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-07",
+"hrv": {
+"last_night": 57,
+"avg_3night": 60.3,
+"nights_used": 3,
+"weekly_avg": 59.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.7,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 51,
+"baseline_mean": 52.2,
+"baseline_sd": 1.4,
+"baseline_low": 50.9,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -1.2,
+"status": "in range"
+},
+"sleep": {
+"score": 85,
+"quality": "GOOD",
+"duration_s": 26317,
+"need_s": 28800,
+"duration_pct_of_need": 91,
+"avg_score_3night": 82.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.1,
+"status": "usual",
+"recent_load": 207.2,
+"usual_daily_load": 73.9
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-08",
+"hrv": {
+"last_night": 58,
+"avg_3night": 59.3,
+"nights_used": 3,
+"weekly_avg": 58.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.6,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 51,
+"baseline_mean": 52.2,
+"baseline_sd": 1.4,
+"baseline_low": 50.8,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -1.2,
+"status": "in range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 24903,
+"need_s": 28800,
+"duration_pct_of_need": 86,
+"avg_score_3night": 78.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.81,
+"status": "usual",
+"recent_load": 153.2,
+"usual_daily_load": 74.4
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-09",
+"hrv": {
+"last_night": null,
+"avg_3night": 57.5,
+"nights_used": 2,
+"weekly_avg": null,
+"garmin_status": null,
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.7,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 52.2,
+"baseline_sd": 1.4,
+"baseline_low": 50.8,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 0.8,
+"status": "in range"
+},
+"sleep": {
+"score": 69,
+"quality": "FAIR",
+"duration_s": 20725,
+"need_s": 28800,
+"duration_pct_of_need": 72,
+"avg_score_3night": 77.3,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 0.78,
+"status": "usual",
+"recent_load": 147.7,
+"usual_daily_load": 74.6
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-10",
+"hrv": {
+"last_night": 58,
+"avg_3night": 58.0,
+"nights_used": 2,
+"weekly_avg": 57.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.6,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 52.3,
+"baseline_sd": 1.3,
+"baseline_low": 51.0,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -0.3,
+"status": "in range"
+},
+"sleep": {
+"score": null,
+"quality": null,
+"duration_s": null,
+"need_s": null,
+"duration_pct_of_need": null,
+"avg_score_3night": 73.5,
+"score_status": null,
+"duration_status": null,
+"status": null
+},
+"load": {
+"ratio": 1.22,
+"status": "heavy",
+"recent_load": 229.5,
+"usual_daily_load": 74.3
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-11",
+"hrv": {
+"last_night": 63,
+"avg_3night": 60.5,
+"nights_used": 2,
+"weekly_avg": 61.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.0,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 52.2,
+"baseline_sd": 1.3,
+"baseline_low": 51.0,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": 0.8,
+"status": "in range"
+},
+"sleep": {
+"score": 86,
+"quality": "GOOD",
+"duration_s": 26681,
+"need_s": 28800,
+"duration_pct_of_need": 93,
+"avg_score_3night": 77.5,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.25,
+"status": "heavy",
+"recent_load": 237.4,
+"usual_daily_load": 74.5
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-12",
+"hrv": {
+"last_night": 49,
+"avg_3night": 56.7,
+"nights_used": 3,
+"weekly_avg": 48.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.2,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 52.3,
+"baseline_sd": 1.2,
+"baseline_low": 51.1,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": -0.3,
+"status": "in range"
+},
+"sleep": {
+"score": 73,
+"quality": "FAIR",
+"duration_s": 22991,
+"need_s": 28800,
+"duration_pct_of_need": 80,
+"avg_score_3night": 79.5,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.16,
+"status": "usual",
+"recent_load": 217.3,
+"usual_daily_load": 74.0
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-13",
+"hrv": {
+"last_night": 62,
+"avg_3night": 58.0,
+"nights_used": 3,
+"weekly_avg": 59.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.9,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 48,
+"baseline_mean": 52.4,
+"baseline_sd": 1.2,
+"baseline_low": 51.2,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": -4.4,
+"status": "below range"
+},
+"sleep": {
+"score": 82,
+"quality": "GOOD",
+"duration_s": 27602,
+"need_s": 28800,
+"duration_pct_of_need": 96,
+"avg_score_3night": 80.3,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.96,
+"status": "usual",
+"recent_load": 179.5,
+"usual_daily_load": 73.7
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-14",
+"hrv": {
+"last_night": 63,
+"avg_3night": 58.0,
+"nights_used": 3,
+"weekly_avg": 61.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.9,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 50,
+"baseline_mean": 52.2,
+"baseline_sd": 1.4,
+"baseline_low": 50.8,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -2.2,
+"status": "below range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 23533,
+"need_s": 28800,
+"duration_pct_of_need": 82,
+"avg_score_3night": 77.7,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 0.95,
+"status": "usual",
+"recent_load": 177.6,
+"usual_daily_load": 73.8
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-15",
+"hrv": {
+"last_night": 58,
+"avg_3night": 61.0,
+"nights_used": 3,
+"weekly_avg": 56.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.2,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 52.1,
+"baseline_sd": 1.5,
+"baseline_low": 50.7,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 0.9,
+"status": "in range"
+},
+"sleep": {
+"score": 79,
+"quality": "FAIR",
+"duration_s": 24873,
+"need_s": 28800,
+"duration_pct_of_need": 86,
+"avg_score_3night": 79.7,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.02,
+"status": "usual",
+"recent_load": 198.1,
+"usual_daily_load": 76.2
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-16",
+"hrv": {
+"last_night": 47,
+"avg_3night": 56.0,
+"nights_used": 3,
+"weekly_avg": 47.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.1,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 52.2,
+"baseline_sd": 1.5,
+"baseline_low": 50.7,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 0.8,
+"status": "in range"
+},
+"sleep": {
+"score": null,
+"quality": null,
+"duration_s": null,
+"need_s": null,
+"duration_pct_of_need": null,
+"avg_score_3night": 78.5,
+"score_status": null,
+"duration_status": null,
+"status": null
+},
+"load": {
+"ratio": 1.19,
+"status": "usual",
+"recent_load": 237.6,
+"usual_daily_load": 78.7
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-17",
+"hrv": {
+"last_night": 57,
+"avg_3night": 54.0,
+"nights_used": 3,
+"weekly_avg": 56.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.6,
+"baseline_source": "garmin",
+"baseline_days": 39,
+"status": "in range"
+},
+"resting_hr": {
+"today": 49,
+"baseline_mean": 52.2,
+"baseline_sd": 1.5,
+"baseline_low": 50.7,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -3.2,
+"status": "below range"
+},
+"sleep": {
+"score": 89,
+"quality": "GOOD",
+"duration_s": 25880,
+"need_s": 28800,
+"duration_pct_of_need": 90,
+"avg_score_3night": 84.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.5,
+"status": "heavy",
+"recent_load": 305.7,
+"usual_daily_load": 80.2
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-18",
+"hrv": {
+"last_night": 55,
+"avg_3night": 53.0,
+"nights_used": 3,
+"weekly_avg": 52.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.6,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 50,
+"baseline_mean": 52.1,
+"baseline_sd": 1.6,
+"baseline_low": 50.5,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": -2.1,
+"status": "below range"
+},
+"sleep": {
+"score": 77,
+"quality": "FAIR",
+"duration_s": 28396,
+"need_s": 28800,
+"duration_pct_of_need": 99,
+"avg_score_3night": 83.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.31,
+"status": "heavy",
+"recent_load": 278.2,
+"usual_daily_load": 83.5
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-19",
+"hrv": {
+"last_night": 67,
+"avg_3night": 59.7,
+"nights_used": 3,
+"weekly_avg": 65.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 55.9,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 52.0,
+"baseline_sd": 1.6,
+"baseline_low": 50.4,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 0.0,
+"status": "in range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 26299,
+"need_s": 28800,
+"duration_pct_of_need": 91,
+"avg_score_3night": 81.3,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.29,
+"status": "heavy",
+"recent_load": 277.5,
+"usual_daily_load": 84.6
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-20",
+"hrv": {
+"last_night": 60,
+"avg_3night": 60.7,
+"nights_used": 3,
+"weekly_avg": 62.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.2,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 54,
+"baseline_mean": 52.0,
+"baseline_sd": 1.6,
+"baseline_low": 50.4,
+"baseline_high": 53.6,
+"baseline_days": 30,
+"diff": 2.0,
+"status": "above range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 22488,
+"need_s": 28800,
+"duration_pct_of_need": 78,
+"avg_score_3night": 77.7,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.36,
+"status": "heavy",
+"recent_load": 300.3,
+"usual_daily_load": 87.0
+},
+"verdict": {
+"rule": "rhr_sleep",
+"level": "easy",
+"text": "Resting HR is up and you slept poorly: take it easy."
+}
+},
+{
+"date": "2026-11-21",
+"hrv": {
+"last_night": 45,
+"avg_3night": 57.3,
+"nights_used": 3,
+"weekly_avg": 46.0,
+"garmin_status": "UNBALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.5,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 51,
+"baseline_mean": 52.1,
+"baseline_sd": 1.7,
+"baseline_low": 50.4,
+"baseline_high": 53.7,
+"baseline_days": 30,
+"diff": -1.1,
+"status": "in range"
+},
+"sleep": {
+"score": 66,
+"quality": "FAIR",
+"duration_s": 21272,
+"need_s": 28800,
+"duration_pct_of_need": 74,
+"avg_score_3night": 74.0,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.32,
+"status": "heavy",
+"recent_load": 305.3,
+"usual_daily_load": 91.4
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-22",
+"hrv": {
+"last_night": 60,
+"avg_3night": 55.0,
+"nights_used": 3,
+"weekly_avg": 59.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.4,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 49,
+"baseline_mean": 52.1,
+"baseline_sd": 1.7,
+"baseline_low": 50.4,
+"baseline_high": 53.7,
+"baseline_days": 30,
+"diff": -3.1,
+"status": "below range"
+},
+"sleep": {
+"score": 76,
+"quality": "FAIR",
+"duration_s": 22190,
+"need_s": 28800,
+"duration_pct_of_need": 77,
+"avg_score_3night": 73.3,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.17,
+"status": "usual",
+"recent_load": 280.7,
+"usual_daily_load": 94.2
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-23",
+"hrv": {
+"last_night": 55,
+"avg_3night": 53.3,
+"nights_used": 3,
+"weekly_avg": 58.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.5,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 50,
+"baseline_mean": 52.0,
+"baseline_sd": 1.7,
+"baseline_low": 50.3,
+"baseline_high": 53.7,
+"baseline_days": 30,
+"diff": -2.0,
+"status": "below range"
+},
+"sleep": {
+"score": 84,
+"quality": "GOOD",
+"duration_s": 24461,
+"need_s": 28800,
+"duration_pct_of_need": 85,
+"avg_score_3night": 75.3,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.16,
+"status": "usual",
+"recent_load": 282.1,
+"usual_daily_load": 96.0
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-11-24",
+"hrv": {
+"last_night": 57,
+"avg_3night": 57.3,
+"nights_used": 3,
+"weekly_avg": 60.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.6,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 50,
+"baseline_mean": 51.9,
+"baseline_sd": 1.6,
+"baseline_low": 50.2,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": -1.9,
+"status": "below range"
+},
+"sleep": {
+"score": 93,
+"quality": "EXCELLENT",
+"duration_s": 29504,
+"need_s": 28800,
+"duration_pct_of_need": 102,
+"avg_score_3night": 84.3,
+"score_status": "above range",
+"duration_status": "in range",
+"status": "above range"
+},
+"load": {
+"ratio": 1.29,
+"status": "heavy",
+"recent_load": 316.6,
+"usual_daily_load": 97.0
+},
+"verdict": {
+"rule": "load_heavy",
+"level": "steady",
+"text": "Recent training has been heavier than usual: do not add more."
+}
+},
+{
+"date": "2026-11-25",
+"hrv": {
+"last_night": 58,
+"avg_3night": 56.7,
+"nights_used": 3,
+"weekly_avg": 59.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.5,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 51.8,
+"baseline_sd": 1.7,
+"baseline_low": 50.2,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": 0.2,
+"status": "in range"
+},
+"sleep": {
+"score": 81,
+"quality": "GOOD",
+"duration_s": 24728,
+"need_s": 28800,
+"duration_pct_of_need": 86,
+"avg_score_3night": 86.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.16,
+"status": "usual",
+"recent_load": 284.7,
+"usual_daily_load": 96.8
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-26",
+"hrv": {
+"last_night": 69,
+"avg_3night": 61.3,
+"nights_used": 3,
+"weekly_avg": 66.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.6,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 51.8,
+"baseline_sd": 1.7,
+"baseline_low": 50.1,
+"baseline_high": 53.5,
+"baseline_days": 30,
+"diff": 0.2,
+"status": "in range"
+},
+"sleep": {
+"score": 85,
+"quality": "GOOD",
+"duration_s": 26701,
+"need_s": 28800,
+"duration_pct_of_need": 93,
+"avg_score_3night": 86.3,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.05,
+"status": "usual",
+"recent_load": 254.4,
+"usual_daily_load": 95.5
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-27",
+"hrv": {
+"last_night": 63,
+"avg_3night": 63.3,
+"nights_used": 3,
+"weekly_avg": 61.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 56.9,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 51.8,
+"baseline_sd": 1.6,
+"baseline_low": 50.1,
+"baseline_high": 53.4,
+"baseline_days": 30,
+"diff": 0.2,
+"status": "in range"
+},
+"sleep": {
+"score": 79,
+"quality": "FAIR",
+"duration_s": 28701,
+"need_s": 28800,
+"duration_pct_of_need": 100,
+"avg_score_3night": 81.7,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.87,
+"status": "usual",
+"recent_load": 212.1,
+"usual_daily_load": 95.8
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+},
+{
+"date": "2026-11-28",
+"hrv": {
+"last_night": 63,
+"avg_3night": 65.0,
+"nights_used": 3,
+"weekly_avg": 66.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.0,
+"baseline_source": "garmin",
+"baseline_days": 40,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 51.7,
+"baseline_sd": 1.6,
+"baseline_low": 50.1,
+"baseline_high": 53.4,
+"baseline_days": 30,
+"diff": 1.3,
+"status": "in range"
+},
+"sleep": {
+"score": 71,
+"quality": "FAIR",
+"duration_s": 26304,
+"need_s": 28800,
+"duration_pct_of_need": 91,
+"avg_score_3night": 78.3,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.55,
+"status": "light",
+"recent_load": 128.6,
+"usual_daily_load": 92.7
+},
+"verdict": {
+"rule": "fresh",
+"level": "go",
+"text": "Recovered and training has been light: a good day for a hard session."
+}
+},
+{
+"date": "2026-11-29",
+"hrv": {
+"last_night": 66,
+"avg_3night": 64.0,
+"nights_used": 3,
+"weekly_avg": 66.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.1,
+"baseline_source": "garmin",
+"baseline_days": 41,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 51.7,
+"baseline_sd": 1.6,
+"baseline_low": 50.1,
+"baseline_high": 53.3,
+"baseline_days": 30,
+"diff": 0.3,
+"status": "in range"
+},
+"sleep": {
+"score": 86,
+"quality": "GOOD",
+"duration_s": 27821,
+"need_s": 28800,
+"duration_pct_of_need": 97,
+"avg_score_3night": 78.7,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.7,
+"status": "light",
+"recent_load": 163.9,
+"usual_daily_load": 92.6
+},
+"verdict": {
+"rule": "fresh",
+"level": "go",
+"text": "Recovered and training has been light: a good day for a hard session."
+}
+},
+{
+"date": "2026-11-30",
+"hrv": {
+"last_night": 58,
+"avg_3night": 62.3,
+"nights_used": 3,
+"weekly_avg": 55.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.4,
+"baseline_source": "garmin",
+"baseline_days": 41,
+"status": "in range"
+},
+"resting_hr": {
+"today": 52,
+"baseline_mean": 51.7,
+"baseline_sd": 1.6,
+"baseline_low": 50.1,
+"baseline_high": 53.3,
+"baseline_days": 30,
+"diff": 0.3,
+"status": "in range"
+},
+"sleep": {
+"score": 82,
+"quality": "GOOD",
+"duration_s": 26954,
+"need_s": 28800,
+"duration_pct_of_need": 94,
+"avg_score_3night": 79.7,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 0.66,
+"status": "light",
+"recent_load": 149.9,
+"usual_daily_load": 89.7
+},
+"verdict": {
+"rule": "fresh",
+"level": "go",
+"text": "Recovered and training has been light: a good day for a hard session."
+}
+},
+{
+"date": "2026-12-01",
+"hrv": {
+"last_night": 53,
+"avg_3night": 59.0,
+"nights_used": 3,
+"weekly_avg": 55.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.3,
+"baseline_source": "garmin",
+"baseline_days": 41,
+"status": "in range"
+},
+"resting_hr": {
+"today": 51,
+"baseline_mean": 51.6,
+"baseline_sd": 1.5,
+"baseline_low": 50.2,
+"baseline_high": 53.1,
+"baseline_days": 30,
+"diff": -0.6,
+"status": "in range"
+},
+"sleep": {
+"score": 68,
+"quality": "FAIR",
+"duration_s": 20369,
+"need_s": 28800,
+"duration_pct_of_need": 71,
+"avg_score_3night": 78.7,
+"score_status": "in range",
+"duration_status": "below range",
+"status": "below range"
+},
+"load": {
+"ratio": 1.17,
+"status": "usual",
+"recent_load": 270.6,
+"usual_daily_load": 91.3
+},
+"verdict": {
+"rule": "sleep",
+"level": "steady",
+"text": "You slept poorly: keep today controlled."
+}
+},
+{
+"date": "2026-12-02",
+"hrv": {
+"last_night": 56,
+"avg_3night": 55.7,
+"nights_used": 3,
+"weekly_avg": 57.0,
+"garmin_status": "BALANCED",
+"baseline_low": 44.0,
+"baseline_high": 66.0,
+"baseline_mean": 57.2,
+"baseline_source": "garmin",
+"baseline_days": 41,
+"status": "in range"
+},
+"resting_hr": {
+"today": 53,
+"baseline_mean": 51.6,
+"baseline_sd": 1.5,
+"baseline_low": 50.1,
+"baseline_high": 53.1,
+"baseline_days": 30,
+"diff": 1.4,
+"status": "in range"
+},
+"sleep": {
+"score": 78,
+"quality": "FAIR",
+"duration_s": 28013,
+"need_s": 28800,
+"duration_pct_of_need": 97,
+"avg_score_3night": 76.0,
+"score_status": "in range",
+"duration_status": "in range",
+"status": "in range"
+},
+"load": {
+"ratio": 1.09,
+"status": "usual",
+"recent_load": 252.2,
+"usual_daily_load": 91.3
+},
+"verdict": {
+"rule": "normal",
+"level": "go",
+"text": "Recovery looks normal: train as planned."
+}
+}
+],
+"activities": {
+"this_week": {
+"workouts": 4,
+"seconds": 16763,
+"distance_m": 2500,
+"load": 311.1,
+"by_type": {
+"bouldering": {
+"workouts": 1,
+"seconds": 5700,
+"distance_m": 0,
+"load": 88.0
+},
+"lap_swimming": {
+"workouts": 1,
+"seconds": 4422,
+"distance_m": 2500,
+"load": 132.1
+},
+"strength_training": {
+"workouts": 2,
+"seconds": 6641,
+"distance_m": 0,
+"load": 91.0
+}
+}
+},
+"last_week": {
+"workouts": 8,
+"seconds": 30277,
+"distance_m": 20871,
+"load": 574.0,
+"by_type": {
+"bouldering": {
+"workouts": 2,
+"seconds": 11905,
+"distance_m": 0,
+"load": 178.6
+},
+"strength_training": {
+"workouts": 3,
+"seconds": 10652,
+"distance_m": 0,
+"load": 166.9
+},
+"lap_swimming": {
+"workouts": 2,
+"seconds": 5620,
+"distance_m": 3300,
+"load": 165.2
+},
+"indoor_cycling": {
+"workouts": 1,
+"seconds": 2100,
+"distance_m": 17571,
+"load": 63.3
+}
+}
+},
+"stats": {}
+}
+}
