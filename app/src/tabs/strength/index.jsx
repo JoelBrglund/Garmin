@@ -5,6 +5,7 @@ import { signal } from "@preact/signals";
 import { Card } from "../../components/Card.jsx";
 import { Chip, ChipRow } from "../../components/Chip.jsx";
 import { StatusDot } from "../../components/StatusDot.jsx";
+import { num } from "../../lib/util.js";
 import { data } from "../../state/store.js";
 import { Balance } from "./Balance.jsx";
 import { Hero } from "./Hero.jsx";
@@ -12,7 +13,7 @@ import { List } from "./List.jsx";
 import { afterModel, balanceModel, freshRows, heroModel, kgText, liftChoices, liftSeries, pickLift, recordRows, strengthOf, weightUnit } from "./model.js";
 import s from "./Strength.module.css";
 
-const LiftChart = lazy(() => import("./LiftChart.jsx"));
+const Chart = lazy(() => import("../../components/Chart.jsx").then((m) => ({ default: m.Chart })));
 const liftKey = signal(null);
 
 export function StrengthTab() {
@@ -36,7 +37,10 @@ export function StrengthTab() {
               <div class={s.chips}><ChipRow label="Lift">{lifts.map((l) => <Chip key={l.key} active={l.key === cur.key} onClick={() => { liftKey.value = l.key; }}>{l.name}</Chip>)}</ChipRow></div>
               <div class={s.liftHead}><h3>{cur.name}, estimated 1RM</h3><span class={s.best}>Best {kgText(series.best)}</span></div>
               <Suspense fallback={<div class={s.hold} />}>
-                <LiftChart label={`${cur.name}, estimated one-rep max by session`} unit={weightUnit()} series={series} />
+                <Chart label={`${cur.name}, estimated one-rep max by session`} unit={weightUnit()} dates={series.dates} height={200} dots={series.values.length < 40}
+                  series={[{ label: "1RM", values: series.values, color: "--s1" }]}
+                  readout={(i) => `1RM ${num(series.values[i])} ${weightUnit()}, best set ${series.rows[i].set}`}
+                  tableCols={[{ label: "Estimated 1RM", values: series.rows.map((r) => r.e1rm), format: String }, { label: "Best set", values: series.rows.map((r) => r.set) }]} />
               </Suspense>
               <p class="note">Estimated one-rep max (1RM) from your best set each session. A rising line means you are getting stronger.</p>
             </>

@@ -29,10 +29,10 @@ On screens from 1000 px, HRV and resting heart rate sit side by side, and the tw
 | `model.js` | pure logic and every data-dependent sentence: `nightDates`, `nightModel`, `rangeScale`, `hrvSeries`, `rhrSeries`, `sleepTrend`, `hrvCopy`, `rhrCopy`, `statusWord` |
 | `Night.jsx` | the hero card (`BigDuration`, stage bar, figures) |
 | `RangeBar.jsx` | the range indicator (`role="img"` with a full sentence as its name) |
-| `RChart.jsx` | local uPlot wrapper: shaded band, direct label on the latest value, dots for isolated readings, stacked bars. Same contract as the shared `Chart`: `aria-label`, "Show numbers" table (the table scroller is a focusable labelled region) |
+| (shared `components/Chart.jsx`) | shaded band, direct label on the latest value, dots for isolated readings, stacked bars; `aria-label` and a "Show numbers" table (the table scroller is a focusable labelled region) |
 | `state.js` | tab-local signals: selected night, the two ranges |
 
-Shared components used unchanged: `Card`, `SectionTitle`, `DayPicker`, `Segmented`, `Fold`, `Rows`, `Tile`/`Tiles`, `Status`/`StatusDot`, and `buildOptions` from `Chart.jsx`.
+Shared components used unchanged: `Card`, `SectionTitle`, `DayPicker`, `Segmented`, `Fold`, `Rows`, `Tile`/`Tiles`, `Status`/`StatusDot`, and `Chart`.
 
 ## Text rules
 

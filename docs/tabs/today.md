@@ -25,7 +25,7 @@ Wide layout (from 1100 px): hero and plan on the left, readings on the right, we
 
 ## Components (all Today-local)
 
-`Hero`, `Readings` (+ `RangeTrack`), `PlanCard`, `Workouts`, `Week`, `TrendCharts` (+ `TrendChart`), `model.js` (pure). Shared components used as they are: `Card`, `DayPicker`, `Fold`, `Button`, `StatusDot`, `ActivityTile`. `TrendCharts` wraps uPlot with `buildOptions` from `components/Chart.jsx` and adds the range band, because the shared `Chart` has none.
+`Hero`, `Readings` (+ `RangeTrack`), `PlanCard`, `Workouts`, `Week`, `TrendCharts` (+ `TrendChart`), `model.js` (pure). Shared components used as they are: `Card`, `DayPicker`, `Fold`, `Button`, `StatusDot`, `ActivityTile`. `TrendCharts` lays out two shared `Chart`s with their range band.
 
 CSP: dynamic widths and positions use `style={{ left, width }}`, set through the DOM API (as `Meter` does). No inline style attributes in markup, no inline scripts.
 

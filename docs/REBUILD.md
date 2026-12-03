@@ -11,7 +11,7 @@ tokens, fonts and components (see [DESIGN.md](DESIGN.md#visual-foundation-dec-20
 | Build | **Vite 8** (`base: "./"`) | Fast, one config, hashed file names, emits plain external `<script type="module">` and one linked stylesheet, so the strict CSP stays. `base: "./"` keeps every URL relative, so it works under `/Garmin/` on GitHub Pages. |
 | UI | **Preact 10** + JSX (`@preact/preset-vite`) | 4 kB, React-style components and hooks, no virtual-DOM surprises. Preact 11 exists but is only weeks old; 10.29 is the mature line. |
 | State | **`@preact/signals`** (not Context) | One tiny module (`src/state/store.js`) that services (refresh, unlock) can write from outside components, and components re-render by themselves when a signal they read changes. Context needs a provider tree and re-renders everything below it, and non-component code (the refresh poll loop) cannot reach it. Signals are plain module values, so they are also trivial to test with `node:test`. |
-| Charts | **uPlot 1.6** in `components/Chart.jsx` | 20 kB, canvas, fast on a phone. The wrapper adds an accessible name and the "Show numbers" table (the canvas is not accessible by itself). More chart kinds are added in that one file. |
+| Charts | **uPlot 1.6** in `components/Chart.jsx` | 20 kB, canvas, fast on a phone. The wrapper adds an accessible name and the "Show numbers" table (the canvas is not accessible by itself). Lines, bands, dots, bars, stacks, flipped axes and legends all live in that one file; tabs only pass arrays (`today/TrendCharts.jsx` is layout around it). |
 | CSS | **CSS Modules** (`*.module.css` next to each component) + two global files | Scoped class names, so a tab can never break another; no runtime cost. Global: `styles/tokens.css` (tokens, fonts) and `styles/base.css` (reset, typography, focus ring, utilities `.muted .small .note .empty .error .sr-only`, tables). |
 | Tests | **`node:test`** (no new runner) | Pure logic is tested in Node. The built app is tested in a real browser by `scripts/e2e.mjs` (Playwright, installed globally as for `tools/ui`). |
 | Lint | **ESLint 9** (+ `eslint-plugin-react` for JSX usage) | Catches unused variables and typos. Pinned. (ESLint 10 exists but `eslint-plugin-react` does not support it yet.) |
@@ -124,9 +124,6 @@ if the old workflow is wanted (it expects `site/data.enc`; `DATA_ENC_OUT=site/da
 
 ## Open items found during the rebuild
 
-- **Shared `Chart` is small.** `components/Chart.jsx` has no dots, bars, flipped axes or legends, so four tabs have their own local uPlot
-  wrappers: `today/TrendCharts.jsx`, `recovery/RChart.jsx`, `training/TChart.jsx` and `strength/LiftChart.jsx`. Candidate refactor: grow
-  `Chart` until the local wrappers can go.
 - **Shared `Button` is 36 px tall.** The tabs override it to 44 px. The shared component should be 44 px itself.
 - **`Rows` and `Tiles` overflow in narrow raised cards at 200 % text size.** Wrap or stack them below a width.
 - **Focus after "Move" in the Schedule row menu lands on the page,** not on the moved row. It should return to the row (or its new place).

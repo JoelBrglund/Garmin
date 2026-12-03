@@ -1,70 +1,187 @@
-// Chart: a uPlot line chart in a Preact component, with an accessible name and a "Show numbers" table.
+// Chart: the one uPlot chart for the whole app, in a Preact component. It knows nothing about Garmin data; tabs pass
+// plain arrays. Every chart gets an accessible name (role="img" + label), a text readout of the hovered day and a
+// "Show numbers" table (the canvas itself is invisible to screen readers).
 //
 //   <Chart label="Resting heart rate, last 30 days" dates={["2026-11-01", ...]} unit="bpm"
-//          series={[{ label: "Resting HR", values: [52, 51, ...], color: "--s1" }]} />
+//          series={[{ label: "Resting HR", values: [52, 51, null, ...], color: "--s1" }]} />
 //
-// dates are ISO days (the x axis is a time axis, in the user's day grid); values may contain null (gap). Colours are CSS
-// tokens (--s1 ... --s4), read once from the page, so the chart follows the design tokens. The canvas is hidden from
-// screen readers (the numbers table is the accessible form), the container has role="img" and the label.
-// More chart kinds (bars, bands) are added here as the tabs need them; keep options in this one place.
+// kind "line" (default): series = [{ label, values, color, mode: "line" | "dots", connect, format }]
+//   mode "dots" draws each value as a dot (single readings); "line" joins them. Lines show dots only where a reading has
+//   no neighbour (a line cannot draw it), or on every point with `dots`. `connect` joins across gaps.
+//   band={{ lows, highs }}: a flat tinted range (for example the usual HRV range) in the first line's colour.
+//   area: a very light flat fill under the first line. invert: a smaller number is better (pace), so the axis runs down.
+//   endLabel (default on): a dot and the value at the latest reading.
+// kind "bars": one series, one bar per date (weeks).
+// kind "stack": series from the bottom stage up, values added on top of each other (hours of sleep stages).
+// tableCols: replaces the table columns ([{ label, values, format }]); readout(i): replaces the hover text.
+// dates are ISO days. Colours are CSS tokens (--s1 ... --s4, --muted), read from the page. The first paint wipes in from
+// the left with a short CSS animation (off with reduced motion). No gradients, glows or shadows.
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { fmtDay, num } from "../lib/util.js";
+import { fmtDay, isolated, num, withAlpha } from "../lib/util.js";
 import s from "./Chart.module.css";
 
-const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const seconds = (iso) => Date.parse(`${iso}T12:00:00Z`) / 1000;
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const DAY = 86400;
 const SYSTEM_FONT = "system-ui, -apple-system, sans-serif";
+const NUM_FONT = '"Barlow Condensed", system-ui, sans-serif';
+const dateAxis = (_u, splits) => splits.map((v) => new Date(v * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
+const lastIdx = (vals) => { for (let i = vals.length - 1; i >= 0; i--) if (isNum(vals[i])) return i; return -1; };
 
-export function buildOptions({ width, height, series, color = token }) {
-  const muted = color("--muted"), grid = color("--grid"), axis = color("--axis");
-  return {
-    width, height,
-    legend: { show: false },
-    cursor: { y: false, points: { size: 9, width: 2, stroke: () => color("--bg") || "#000" }, drag: { x: false, y: false } },
-    scales: { x: { time: true } },
-    axes: [
-      { stroke: muted, grid: { show: false }, ticks: { stroke: axis, width: 1, size: 4 }, font: `12px ${SYSTEM_FONT}`, size: 28 },
-      { stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { show: false }, font: `12px ${SYSTEM_FONT}`, size: 40 },
-    ],
-    series: [{}, ...series.map((x) => ({ label: x.label, stroke: color(x.color || "--s1"), width: 2.5, spanGaps: false, points: { show: false }, fill: undefined }))],
-  };
+/** Seconds for each ISO date; two points on the same day are nudged apart so the x values stay strictly increasing. */
+export function xValues(dates) {
+  let prev = -Infinity;
+  return dates.map((d) => { let x = Date.parse(`${d}T12:00:00Z`) / 1000; if (x <= prev) x = prev + 60; prev = x; return x; });
 }
 
-export function Chart({ label, dates, series, unit = "", digits = 0, height = 180, table = true }) {
+function build({ el, kind, series, band, xs, width, height, invert, yMax, axisFmt, fmt, digits, area, dots, endLabel }) {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const px = Math.round(root * 0.8125 * 10) / 10; // 0.8125rem: axis text follows the text-size setting
+  const tok = (name) => getComputedStyle(el).getPropertyValue(name).trim();
+  const bg = tok("--bg") || "black", text = tok("--text"), axis = tok("--axis"), muted = tok("--muted"), grid = tok("--grid");
+  const main = Math.max(0, series.findIndex((x) => x.mode !== "dots"));
+  const mainColor = tok(series[main].color || "--s1");
+  const font = `${px}px ${SYSTEM_FONT}`;
+  const steps = xs.slice(1).map((x, i) => x - xs[i]).filter((d) => d > 600);
+  const step = steps.length ? Math.min(...steps) : DAY;
+
+  let uSeries, scaleY;
+  if (kind === "bars" || kind === "stack") {
+    // Stack tops are drawn highest first so each stage covers the one above it.
+    const list = kind === "stack" ? [...series].reverse() : series.slice(0, 1);
+    uSeries = list.map((x) => ({ label: x.label, fill: tok(x.color || "--s1"), stroke: tok(x.color || "--s1"), width: 0, points: { show: false }, paths: uPlot.paths.bars({ size: [0.7, 32], gap: 1 }) }));
+    scaleY = kind === "stack" ? (_u, _min, max) => [0, Math.max(8, Math.ceil(max))] : (_u, _min, max) => [0, max > 0 ? max * 1.2 : 1];
+  } else {
+    uSeries = series.map((x, i) => {
+      const stroke = tok(x.color || "--s1");
+      if (x.mode === "dots") return { label: x.label, stroke, width: 0, spanGaps: false, points: { show: true, size: 6, fill: stroke, stroke, width: 0 } };
+      const o = { label: x.label, stroke, width: 2.5, spanGaps: !!x.connect, points: { show: false } };
+      const ring = { size: 6, fill: stroke, stroke: bg, width: 2 };
+      if (dots) o.points = { show: true, ...ring };
+      else if (!x.connect) o.points = { show: true, ...ring, filter: () => isolated(x.values) };
+      if (area && i === main) o.fill = withAlpha(stroke, 0.1);
+      return o;
+    });
+    if (band) {
+      const edge = { stroke: axis, width: 1, dash: [3, 4], spanGaps: true, points: { show: false } };
+      uSeries.push({ ...edge, label: "Range low" }, { ...edge, label: "Range high" });
+    }
+    scaleY = (_u, min, max) => {
+      const span = max - min, pad = span > 0 ? span * 0.2 : Math.abs(max) * 0.02 || 1;
+      return [yMax ? Math.max(0, min - pad) : min - pad, yMax ? Math.min(yMax, max + pad) : max + pad];
+    };
+  }
+
+  const opts = {
+    width, height, padding: [14, 14, 0, 0],
+    legend: { show: false },
+    cursor: { y: false, points: { show: false }, drag: { x: false, y: false } },
+    scales: { x: { time: true, range: kind === "line" ? undefined : (_u, min, max) => [min - step / 2, max + step / 2] }, y: { dir: invert ? -1 : 1, range: scaleY } },
+    axes: [
+      { stroke: muted, grid: { show: false }, ticks: { stroke: axis, width: 1, size: 4 }, font, size: Math.ceil(px * 2.3), space: Math.ceil(px * 6.5), values: dateAxis },
+      {
+        stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { show: false }, font, incrs: kind === "stack" ? [1, 2, 4] : undefined,
+        values: axisFmt ? (_u, splits) => splits.map(axisFmt) : undefined,
+        // Wide enough for the longest label at the current text size.
+        size: (u, vals, i, cycle) => {
+          const a = u.axes[i];
+          if (cycle > 1) return a._size;
+          let w = 0;
+          if (vals) { u.ctx.font = a.font[0]; w = Math.max(...vals.map((v) => u.ctx.measureText(v).width)) / uPlot.pxRatio; }
+          return Math.ceil(a.gap + w + 4);
+        },
+      },
+    ],
+    series: [{}, ...uSeries],
+    bands: [], hooks: {},
+  };
+  if (band) opts.bands.push({ series: [uSeries.length, uSeries.length - 1], fill: withAlpha(mainColor, 0.16) });
+  if (kind === "line" && endLabel) {
+    opts.hooks.draw = [(u) => {
+      const v = series[main].values, i = lastIdx(v);
+      if (i < 0) return;
+      const r = uPlot.pxRatio, ctx = u.ctx;
+      const x = u.valToPos(u.data[0][i], "x", true), y = u.valToPos(v[i], "y", true);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, 5.5 * r, 0, Math.PI * 2);
+      ctx.fillStyle = mainColor; ctx.fill(); ctx.lineWidth = 2 * r; ctx.strokeStyle = bg; ctx.stroke();
+      ctx.font = `700 ${px * 1.3 * r}px ${NUM_FONT}`; ctx.fillStyle = text; ctx.textAlign = "right";
+      const above = y - px * 1.8 * r > u.bbox.top;
+      ctx.textBaseline = above ? "bottom" : "top";
+      ctx.lineJoin = "round"; ctx.lineWidth = 4 * r; ctx.strokeStyle = bg; // page-coloured outline keeps the number readable over the line
+      const at = Math.min(x + 4 * r, u.bbox.left + u.bbox.width), ty = above ? y - 9 * r : y + 9 * r;
+      ctx.strokeText(fmt(v[i], digits), at, ty);
+      ctx.fillText(fmt(v[i], digits), at, ty);
+      ctx.restore();
+    }];
+  }
+  return opts;
+}
+
+export function Chart({
+  kind = "line", label, dates, series, unit = "", digits = 0, fmt = num, axisFmt = null, height = 190, invert = false, yMax = 0,
+  band = null, area = false, dots = false, endLabel = kind === "line", legend, tableCols = null, readout: readoutFor = null,
+  empty = "No readings in this period.", table = true,
+}) {
   const host = useRef(null);
-  const plot = useRef(null);
   const [readout, setReadout] = useState("");
-  const xs = useMemo(() => dates.map(seconds), [dates]);
+  const xs = useMemo(() => (kind === "line" ? xValues(dates) : dates.map((d) => Date.parse(`${d}T12:00:00Z`) / 1000)), [kind, dates]);
+  const hasBand = !!band && band.lows.some(isNum) && band.highs.some(isNum);
+  const hasData = series.some((x) => x.values.some((v) => isNum(v) && (kind !== "bars" || v > 0)));
+  const cell = (x, i) => (isNum(x.values[i]) ? `${(x.format || fmt)(x.values[i], digits)}${unit && !x.format ? ` ${unit}` : ""}` : null);
+  const cols = tableCols || [
+    ...series.map((x) => ({ label: x.label, values: x.values, format: x.format })),
+    ...(hasBand ? [{ label: `Usual range (${unit})`, noUnit: true, text: (i) => (isNum(band.lows[i]) && isNum(band.highs[i]) ? `${num(band.lows[i], 1)} to ${num(band.highs[i], 1)}` : "–") }] : []),
+  ];
+  const keyed = series.filter((x) => x.mode !== "dots");
+  const showLegend = legend ?? (kind === "stack" || keyed.length > 1);
+  const when = kind === "bars" ? "Week of " : "";
 
   useEffect(() => {
     const el = host.current;
-    const width = Math.max(200, el.clientWidth);
-    const opts = buildOptions({ width, height, series });
-    opts.hooks = { setCursor: [(u) => {
+    if (!el || !hasData) return undefined;
+    const size = () => ({ width: Math.max(200, el.clientWidth), height });
+    const opts = build({ el, kind, series, band: hasBand ? band : null, xs, ...size(), invert, yMax, axisFmt, fmt, digits, area, dots, endLabel });
+    opts.hooks.setCursor = [(u) => {
       const i = u.cursor.idx;
-      setReadout(i == null ? "" : `${fmtDay(dates[i])}: ${series.map((x) => `${x.label} ${num(x.values[i], digits)}${unit ? ` ${unit}` : ""}`).join(", ")}`);
-    }] };
-    const u = new uPlot(opts, [xs, ...series.map((x) => x.values)], el);
-    plot.current = u;
-    const ro = new ResizeObserver(() => u.setSize({ width: Math.max(200, el.clientWidth), height }));
+      if (i == null) { setReadout(""); return; }
+      const text = readoutFor ? readoutFor(i) : series.map((x) => { const t = cell(x, i); return t ? `${series.length > 1 ? `${x.label} ` : ""}${t}` : null; }).filter(Boolean).join(", ");
+      setReadout(`${when}${fmtDay(dates[i])}: ${text || "no reading"}`);
+    }];
+    let data;
+    if (kind === "stack") {
+      const cum = series.map((_, k) => xs.map((__, i) => (series.slice(0, k + 1).some((x) => !isNum(x.values[i])) ? null : series.slice(0, k + 1).reduce((t, x) => t + x.values[i], 0))));
+      data = [xs, ...cum.reverse()];
+    } else {
+      data = [xs, ...(kind === "bars" ? series.slice(0, 1) : series).map((x) => x.values), ...(hasBand ? [band.lows, band.highs] : [])];
+    }
+    const u = new uPlot(opts, data, el);
+    const ro = new ResizeObserver(() => u.setSize(size()));
     ro.observe(el);
-    return () => { ro.disconnect(); u.destroy(); plot.current = null; };
-  }, [xs, series, height, unit, digits, dates]);
+    if (document.fonts?.ready) document.fonts.ready.then(() => { try { u.redraw(false); } catch { /* destroyed */ } });
+    return () => { ro.disconnect(); u.destroy(); };
+  }, [kind, xs, series, dates, band, height, digits, unit, invert, yMax, area, dots, endLabel, hasData, hasBand]);
 
+  if (!hasData) return <p class="empty">{empty}</p>;
   return (
     <div class={s.chart}>
       <div ref={host} class={s.canvas} role="img" aria-label={label} />
-      <p class={`${s.readout} small muted`} aria-hidden="true">{readout || " "}</p>
+      {showLegend && <p class={`${s.legend} small`}>{(kind === "stack" ? series : keyed).map((x) => <span key={x.label}><i style={{ background: `var(${x.color})` }} />{x.label}</span>)}</p>}
+      <p class={`${s.readout} small muted`} aria-hidden="true">{readout || " "}</p>
       {table && (
         <details class={s.numbers}>
           <summary>Show numbers</summary>
-          <div class="table-wrap">
+          <div class="table-wrap" role="region" aria-label={`${label}, numbers`} tabIndex={0}>
             <table>
               <caption class="sr-only">{label}</caption>
-              <thead><tr><th scope="col">Day</th>{series.map((x) => <th scope="col" key={x.label}>{x.label}{unit ? ` (${unit})` : ""}</th>)}</tr></thead>
-              <tbody>{[...dates.keys()].reverse().map((i) => <tr key={dates[i]}><th scope="row">{fmtDay(dates[i])}</th>{series.map((x) => <td key={x.label}>{num(x.values[i], digits)}</td>)}</tr>)}</tbody>
+              <thead><tr><th scope="col">{kind === "bars" ? "Week of" : "Day"}</th>{cols.map((c) => <th scope="col" key={c.label}>{c.label}{unit && !c.format && !c.noUnit ? ` (${unit})` : ""}</th>)}</tr></thead>
+              <tbody>{[...dates.keys()].reverse().map((i) => (
+                <tr key={`${dates[i]}-${i}`}><th scope="row">{fmtDay(dates[i])}</th>{cols.map((c) => {
+                  const v = c.values?.[i];
+                  return <td key={c.label}>{c.text ? c.text(i) : isNum(v) ? (c.format || fmt)(v, digits) : v == null ? "–" : String(v)}</td>;
+                })}</tr>
+              ))}</tbody>
             </table>
           </div>
         </details>

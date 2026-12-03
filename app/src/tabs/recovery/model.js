@@ -176,18 +176,5 @@ export const dayLabel = (relative, iso) => (relative === "Today" ? "Last night" 
 /** Labels for Garmin's score factors (the stress factor is left out on purpose: the owner does not want stress shown). */
 export const FACTOR_LABELS = { totalDuration: "Duration", deepPercentage: "Deep sleep", lightPercentage: "Light sleep", remPercentage: "REM sleep", awakeCount: "Awakenings", restlessness: "Restlessness" };
 
-/** "#338ced" -> "rgba(51,140,237,0.18)". Falls back to the input for non-hex values. */
-export function withAlpha(color, a) {
-  const m = /^#([0-9a-f]{6})$/i.exec(color);
-  if (!m) return color;
-  const v = parseInt(m[1], 16);
-  return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`;
-}
-
-/** Indices of values that have no neighbour on either side (a line cannot show them, so they get a dot). */
-export function isolated(values) {
-  const out = [];
-  values.forEach((v, i) => { if (isNum(v) && !isNum(values[i - 1]) && !isNum(values[i + 1])) out.push(i); });
-  return out;
-}
+export { isolated, withAlpha } from "../../lib/util.js";
 
