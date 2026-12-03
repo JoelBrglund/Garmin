@@ -26,6 +26,14 @@ const SCH_MATCH = {
   swim: (a) => isSwim(a), bike: (a) => /cycl|bik/.test(a.type), run: (a) => /run|treadmill|jog/.test(a.type), climb: () => false,
 };
 
+// A climbing length from saved state or the picker: not a number = the default 105; otherwise rounded to the 15 min grid and kept within 90-240.
+export function climbMinutes(v) {
+  const { min, max, step } = SCH.climbRange, n = typeof v === "number" || (typeof v === "string" && v.trim() !== "") ? Number(v) : NaN;
+  if (!Number.isFinite(n)) return SCH.minutes.climb;
+  return Math.min(max, Math.max(min, min + Math.round((n - min) / step) * step));
+}
+export const climbLengths = () => { const { min, max, step } = SCH.climbRange; return [...Array((max - min) / step + 1)].map((_, i) => min + i * step); };
+
 export function schedState() {
   let saved = null;
   try { saved = JSON.parse(store.get(SCH.key) || "null"); } catch { saved = null; }
@@ -48,7 +56,7 @@ function loadPerMin(kind, hard) {
 }
 
 function doneFor(date, kind, st) {
-  if (kind === "climb") return st.done[`${date}:climb`] ? { manual: true } : null;
+  if (kind === "climb") return st.done[`${date}:climb`] ? { manual: true, minutes: climbMinutes((st.custom || {})[`${date}:climb`]) } : null;
   const a = DATA.activities.find((x) => actDate(x) === date && SCH_MATCH[kind](x));
   return a ? { minutes: Math.round(actTime(a) / 60), load: a.activityTrainingLoad || 0, name: a.activityName || humanize(a.type) } : null;
 }
@@ -130,7 +138,7 @@ function markStandardSessions(days, st, G, legsTired) {
     it.id = `${d.date}:${it.kind}`;
     it.done = doneFor(d.date, it.kind, st);
     it.skipped = !!st.skip[it.id];
-    it.minutes = (st.custom || {})[it.id] || SCH.minutes[it.kind];
+    it.minutes = it.kind === "climb" ? climbMinutes((st.custom || {})[it.id]) : (st.custom || {})[it.id] || SCH.minutes[it.kind]; // a climb's length is chosen per date (kept in st.custom)
     if (it.kind === "swim") {
       const q = d.date === qDate;
       it.role = q ? "quality" : "easy";

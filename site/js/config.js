@@ -99,6 +99,8 @@ export const SCH = {
     recover:  { label: "Recover",  mult: 0.70, addOn: [20, 30], tempo: false, freeDay: false, lift: "Keep it lighter: stop about 3 reps before failure." },
   },
   // How long each session takes (minutes). Swims are your team sessions; bike and run are chosen when you add them.
+  // Climbing length is chosen per session on the Schedule page (90-240 min in 15 min steps); 105 is the default.
+  climbRange: { min: 90, max: 240, step: 15 },
   minutes: { "lift-upper": 60, "lift-lower": 60, climb: 105, swim: 60, bike: 45, run: 30 },
   text: {
     improve: "Build fitness: a little more cardio than usual, with extra aerobic work after lifting and climbing and one tempo bike.",
