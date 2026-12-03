@@ -503,7 +503,9 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
 .rp { min-width: 0; display: grid; gap: 0; }
 .rp b { font: 700 1.75rem/1 var(--font-num); letter-spacing: 0.005em; }
 .rp span { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.rp .meter { height: 4px; margin-top: 8px; }
+.rp b small { font: 600 0.8125rem/1 var(--font-ui); color: var(--muted); margin-left: 3px; }
+.rp { position: relative; }
+.rp .rp-dot { position: absolute; top: 4px; right: 2px; width: 8px; height: 8px; border-radius: 50%; }
 .card:has(> .ready) details { margin-top: 4px; }
 .plan-go { font-weight: 600; }
 

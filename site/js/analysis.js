@@ -225,21 +225,21 @@ export function readiness(day = latestDate()) {
   const days = DATA.days.filter((d) => d.date <= day).reverse(); // newest first
   const cur = days[0];
   const parts = [];
-  const add = (key, label, score, detail) => parts.push({ key, label, score: Math.round(clamp100(score)), detail });
+  const add = (key, label, score, detail, value) => parts.push({ key, label, score: Math.round(clamp100(score)), detail, value }); // value: the plain reading shown on Today
   const prior = (pick) => days.slice(1, 1 + RD.baselineDays).map(pick);
 
   const hrvs = days.slice(0, RD.nights).map((d) => d.hrv?.avg).filter(nz);
   const hrvBase = prior((d) => d.hrv?.avg).filter(nz);
   if (hrvs.length >= 2 && hrvBase.length >= 14) {
     const b = avg(hrvBase), sd = Math.max(sdOf(hrvBase) || 0, b * 0.05), now = avg(hrvs);
-    add("hrv", "HRV", 70 + ((now - b) / sd) * 20, `${num(now)} ms (3-night avg) vs ${num(b)} usual`);
+    add("hrv", "HRV", 70 + ((now - b) / sd) * 20, `${num(now)} ms (3-night avg) vs ${num(b)} usual`, { n: num(now), unit: "ms" });
   }
   const sl = days.slice(0, RD.nights).map((d) => d.sleep?.score).filter(nz);
-  if (sl.length >= 2) add("sleep", "Sleep", avg(sl), `Sleep score ${num(avg(sl))} over the last ${sl.length} nights`);
+  if (sl.length >= 2) add("sleep", "Sleep", avg(sl), `Sleep score ${num(avg(sl))} over the last ${sl.length} nights`, { n: num(avg(sl)), unit: "" });
   const rhrBase = prior((d) => d.rhr).filter(nz);
   if (nz(cur?.rhr) && rhrBase.length >= 14) {
     const b = avg(rhrBase), sd = Math.max(sdOf(rhrBase) || 0, 1);
-    add("rhr", "Resting heart rate", 75 - ((cur.rhr - b) / sd) * 20, `${num(cur.rhr)} bpm vs ${num(b, 1)} usual`);
+    add("rhr", "Resting heart rate", 75 - ((cur.rhr - b) / sd) * 20, `${num(cur.rhr)} bpm vs ${num(b, 1)} usual`, { n: num(cur.rhr), unit: "bpm" });
   }
   // Fatigue: workout loads fade with a half-life, compared with what your normal days look like.
   const ageOf = (e) => (dayDate(day) - dayDate(e.date)) / 86400000;
@@ -249,7 +249,7 @@ export function readiness(day = latestDate()) {
   const daily = acts.filter((e) => ageOf(e) < 28).reduce((s, e) => s + e.load, 0) / 28;
   if (daily > 0 && days.length >= 14) {
     const fr = decayed / (daily * RD.steadyLoad);
-    add("load", "Recent training", 100 - (fr - 0.4) * 60, fr > 1.2 ? "Heavier than usual in the last few days" : fr < 0.7 ? "Lighter than usual in the last few days" : "About your usual recent load");
+    add("load", "Recent training", 100 - (fr - 0.4) * 60, fr > 1.2 ? "Heavier than usual in the last few days" : fr < 0.7 ? "Lighter than usual in the last few days" : "About your usual recent load", { n: num(fr, 2), unit: "×" });
   }
 
   const res = { day, parts, score: null, label: "No readiness", tone: "", reason: "Not enough recovery data yet." };

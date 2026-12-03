@@ -27,19 +27,19 @@ import {
 import { actList } from "./activities.js";
 import { gymCard } from "./strength.js";
 
-const PART_SHORT = { hrv: "HRV", sleep: "Sleep", rhr: "Resting HR", load: "Training" };
+const PART_SHORT = { hrv: "HRV", sleep: "Sleep", rhr: "Resting HR", load: "Load ratio" };
 
 function readinessCard(view, day) {
   const r = readiness(day);
   const bars = r.parts.map((p) => h`<div class="focus"><div class="focus-top"><span>${p.label}</span><span><b>${p.score}</b> <small class="muted">${p.detail}</small></span></div>${meter(p.score / 100, bandColor(p.score))}</div>`);
-  const parts = r.parts.map((p) => h`<div class="rp"><b>${p.score}</b><span>${PART_SHORT[p.key] || p.label}</span>${meter(p.score / 100, bandColor(p.score))}</div>`);
+  const parts = r.parts.map((p) => h`<div class="rp"><b>${p.value.n}${p.value.unit ? h`<small>${p.value.unit}</small>` : ""}</b><span>${PART_SHORT[p.key] || p.label}</span><i class="rp-dot" style="background:${bandColor(p.score)}"></i></div>`);
   const card = section(view, h`<div class="ready" style="--ring-c: ${ringColor(r.score)}">${ringHtml(r.score)}<div class="ready-text"><h2 class="ready-kicker">Readiness</h2>${statusBadge(r, true)}${r.score === null ? "" : h`<span class="ready-action">${readinessAction(r.score)}</span>`}<p class="note">${r.reason}</p></div></div>
-    ${parts.length ? h`<div class="rparts" role="group" aria-label="What goes into readiness, each scored 0 to 100">${parts}</div>` : ""}
+    ${parts.length ? h`<div class="rparts" role="group" aria-label="What goes into readiness">${parts}</div>` : ""}
     <details><summary>Show details</summary>
       ${bars}
       ${DATA.hevy ? h`<h3 style="margin-top:12px">Muscle freshness</h3>${rows(freshness(day).map((f) => [f.label, h`<span class="status ${f.fresh ? "good" : "warning"}">${f.fresh ? "Fresh" : "Recovering"}</span> <span class="muted small">${f.text}</span>`]))}` : ""}
       <h3 style="margin-top:12px">How this is calculated</h3>
-      <p class="note">The score runs from 0 to 100 and estimates how ready you are to train hard today. It combines HRV (30%), sleep (25%), resting heart rate (15%) and how much recent training is still weighing on you (30%). Training load fades with a half-life of about a day and a half, and is compared with your normal daily load.</p>
+      <p class="note">The score runs from 0 to 100 and estimates how ready you are to train hard today. It combines HRV (30%), sleep (25%), resting heart rate (15%) and how much recent training is still weighing on you (30%). Training load fades with a half-life of about a day and a half, and is compared with your normal daily load. The load ratio on the card is that comparison: 1.0× means your recent load matches your usual, above 1.2× is heavier.</p>
       ${DATA.hevy ? h`<p class="note">Lifting counts as gym load from Hevy (hard sets × ${HV.loadPerSet}). Muscle freshness shows which muscle groups had a hard session in the last ${HV.freshDays} days.</p>` : ""}
     </details>`);
   const fg = card.querySelector(".ring-fg"); // fill the ring on the next frame so it animates
