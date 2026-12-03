@@ -77,7 +77,7 @@ Dark only: no light theme or toggle (no `prefers-color-scheme`, no `data-theme`)
 
 - **Look:** true-black page; depth is surface lightness (`--page` < `--surface` < `--surface-2` < `--surface-3`) plus hairlines (`--line`), never shadows. A card is a flush section with a hairline above it; only objects are filled (one or two raised cards per screen). No ALL-CAPS labels.
 - **Colour for meaning only.** Chrome is chalk and grey; hue is for data, status and activity type. Contrast: text >= 4.5:1, chart and status colours >= 3:1; check any new colour.
-- **Type:** Barlow Condensed (self-hosted) for titles, status words and big numerals (`--font-num`); system font for text. Sizes in `rem`, never below 0.75rem.
+- **Type:** Barlow Condensed (self-hosted) for titles, status words and big numerals (`--font-num`); Instrument Sans (self-hosted) for text. Sizes in `rem`, never below 0.75rem.
 - **Icons** (`lib/icons.js`): solid glyphs in `currentColor`, never emoji.
 - **Touch and keyboard:** controls >= 44 x 44 px, `:focus-visible` 3 px chalk ring, `touch-action: manipulation`.
 - **Motion** is small: press feedback only without reduced motion, hover only for a fine pointer; handle `prefers-contrast: more`, `forced-colors` and safe-area insets in each module.
@@ -112,7 +112,7 @@ Dark only: no light theme or toggle (no `prefers-color-scheme`, no `data-theme`)
 - **Workflow actions are pinned to commit SHAs** with the version as a comment: checkout v5.1.0, setup-python v6.3.0, setup-node v6.2.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.0; runner `ubuntu-24.04`. To upgrade one, get the tag's commit with `git ls-remote https://github.com/actions/<name> refs/tags/<tag>` and replace SHA and comment.
 - **Packages are pinned** to exact versions (no `^`), at least two weeks old; `npm ci --ignore-scripts` so no dependency runs install scripts in the job that later holds secrets.
 - **Retries:** `with_retries()` in `fetch/fetch_garmin.py` retries HTTP 429, 5xx and network errors 3 times (5/10/20 s) for login and every call; 401/403 fails at once.
-- **CI gate:** on push the "Check code" step runs `npm run check` (eslint, unit tests, build, build checks), `python -m compileall -q fetch scripts` and the Python tests. If any fails nothing is published.
+- **CI gate:** on push the "Check code" step runs `npm run check` (eslint, unit tests, build, build checks), `python -m compileall -q fetch` and the Python tests. If any fails nothing is published.
 - **Encryption:** `ITERATIONS` in `fetch/encrypt.py` (2,000,000 PBKDF2 rounds) is stored in `data.enc`, so the browser follows if it changes.
 - Actions logs are public: print counts and error types only, never health data, keys or the passphrase.
 
