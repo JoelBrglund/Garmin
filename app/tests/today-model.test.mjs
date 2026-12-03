@@ -181,7 +181,7 @@ describe("workouts", () => {
     useData(fixture());
     const r = workoutRow(acts[0], { 1: { swim_pace_100m_s: 120.3 } });
     assert.equal(r.name, "Swim");
-    assert.equal(r.meta, "1h 00m, 2.00 km");
+    assert.equal(r.meta, "1h 00m, 2.00\u00a0km");
     assert.equal(r.detail, "Pace 2:00 /100 m, Average heart rate 120 bpm");
     const run = workoutRow(acts[2], { 3: { pace_s_per_km: 360 } });
     assert.equal(run.detail, "Pace 6:00 /km");

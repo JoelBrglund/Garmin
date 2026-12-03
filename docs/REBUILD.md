@@ -96,6 +96,12 @@ npm run e2e            # Playwright against the build; needs `npm run build` fir
 node ../tools/ui/snapshot.mjs --record   # visual snapshots of app/dist (baseline-app/, local only; --check to compare)
 ```
 
+## Fonts and icons (third-party files)
+
+- **Body text:** Instrument Sans, variable weight 400 to 700, SIL OFL 1.1, from `@fontsource-variable/instrument-sans` 5.3.0 (latin and latin-ext woff2, 41 kB together, copied into `src/assets/fonts/`, licence `OFL-instrument-sans.txt` beside it). `tokens.css` has the `@font-face` rules and an "Instrument Sans Fallback" (Arial with size-adjust 104.5 % and matching line metrics) so text does not jump on load. Titles and numerals stay Barlow Condensed. Numerals are tabular (`tabular-nums` in `base.css`); `num()` writes a real minus sign (U+2212) and unit strings use a no-break space (U+00A0).
+- **Activity icons:** Phosphor Icons 2.1.1 (`@phosphor-icons/core`), fill weight, MIT; licence text in `src/lib/ICONS-LICENSE.md`. Only the SVG paths are copied into `src/lib/icons.js` (no dependency). Mapping: strength barbell, run person-simple-run, treadmill sneaker-move, swim person-simple-swim, bike person-simple-bike, indoorbike bicycle, climbing mountains, walking person-simple-walk, rowing boat, yoga person-simple-tai-chi, generic pulse, heart, clock, warning. Phosphor paths are 256 x 256 and are scaled by a wrapper `<g>`.
+- To upgrade either one, `npm pack` it into a scratch folder outside the repo and copy the files again.
+
 ## Service worker
 
 `build/sw-plugin.js` runs after the bundle is written, lists every file in `dist/` (never `data.enc`) and writes `dist/sw.js` from
