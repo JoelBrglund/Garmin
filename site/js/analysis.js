@@ -42,14 +42,14 @@ function vo2Points(kind) {
       const v = a.avgGradeAdjustedSpeed || a.averageSpeed, hrr = (a.averageHR - rest) / (runMax - rest);
       if (!(a.duration >= VO.runMinSec) || a.distance < VO.runMinDist || !(v >= VO.runMinSpeed) || hrr < VO.hrrLo || hrr > VO.hrrHi) return;
       out.push({ date: actDate(a), value: (12 * v) / hrr + 3.5 + VO.runOffset, long: a.duration > VO.longRunMin * 60, pool: 0,
-        tip: `${fmtDay(actDate(a))} · ${dist(a.distance, 1)} · ${pace(a.averageSpeed)} ${paceUnit()} · ${num(a.averageHR)} bpm` });
+        tip: `${fmtDay(actDate(a))}, ${dist(a.distance, 1)}, ${pace(a.averageSpeed)} ${paceUnit()}, ${num(a.averageHR)} bpm` });
     } else if (kind === "swim" && isSwim(a)) {
       const secs = a.movingDuration || a.duration, hrr = (a.averageHR - rest) / (VO.swimHrMax - rest);
       if (!(secs > 0) || a.distance < VO.swimMinDist || hrr < VO.swimHrrLo || hrr > VO.swimHrrHi) return;
       const pool = poolOf(a);
       if (a.averageSwolf > 0 && usualSwolf.get(pool) && a.averageSwolf > usualSwolf.get(pool) * VO.swimTechSwolf) return; // drill / technique session
       out.push({ date: actDate(a), value: (VO.swimScale * (a.distance / secs)) / hrr, long: false, pool,
-        tip: `${fmtDay(actDate(a))} · ${dist(a.distance)} · ${pool ? pool + " m pool" : "open water"}` });
+        tip: `${fmtDay(actDate(a))}, ${dist(a.distance)}, ${pool ? pool + " m pool" : "open water"}` });
     }
   });
   return out.sort((x, y) => x.date.localeCompare(y.date));
@@ -69,6 +69,27 @@ export function vo2Summary(kind, day = latestDate()) {
   const c = pick(0, 28), pr = pick(28, 56);
   if (c.length >= VO.minN && pr.length >= VO.minN) {
     const now = median(c.map((p) => p.value)), before = median(pr.map((p) => p.value));
+    res.trend = { now, before, diff: now - before, verdict: judge(now, before, VO.tol) };
+  }
+  return res;
+}
+
+// Running efficiency: metres covered per heartbeat (average speed x 60 / average heart rate). A higher number at the same effort means a fitter engine.
+// One value per run that is long enough, oldest first. Value = median of the last 6 weeks, trend = last 4 weeks against the 4 before (like VO2 max).
+export function runEfficiency(day = latestDate()) {
+  const age = (p) => (dayDate(day) - dayDate(p.date)) / 86400000;
+  const all = DATA.activities.filter((a) => isRealRun(a) && a.averageHR > 0 && a.averageSpeed > 0 && a.duration >= VO.runMinSec && a.distance >= VO.runMinDist)
+    .map((a) => ({ date: actDate(a), value: (a.averageSpeed * 60) / a.averageHR,
+      tip: `${fmtDay(actDate(a))}, ${dist(a.distance, 1)}, ${pace(a.averageSpeed)} ${paceUnit()}, ${num(a.averageHR)} bpm` }))
+    .sort((x, y) => x.date.localeCompare(y.date)).filter((p) => age(p) >= 0);
+  const pick = (lo, hi) => all.filter((p) => age(p) >= lo && age(p) < hi).map((p) => p.value);
+  const res = { all, value: null, date: null, stale: false, trend: null };
+  const cur = pick(0, VO.currentDays);
+  if (cur.length >= VO.minN) { res.value = median(cur); res.date = all[all.length - 1].date; }
+  else if (all.length) { res.value = all[all.length - 1].value; res.date = all[all.length - 1].date; res.stale = true; }
+  const c = pick(0, 28), pr = pick(28, 56);
+  if (c.length >= VO.minN && pr.length >= VO.minN) {
+    const now = median(c), before = median(pr);
     res.trend = { now, before, diff: now - before, verdict: judge(now, before, VO.tol) };
   }
   return res;
@@ -142,7 +163,7 @@ function addFitnessSignals(res, day, { acts, days }) {
     || (nz(latestHrv.weekly) && nz(latestHrv.low) && latestHrv.weekly < latestHrv.low));
   if (nz(hrvNow) && nz(hrvPrev)) {
     const v = hrvLow ? "down" : judge(hrvNow, hrvPrev, TS.hrvTol);
-    add("hrv", "HRV", 1, v, `${num(hrvNow)} ms (7-day) vs ${num(hrvPrev)} before${hrvLow ? " · below your normal range" : ""}`);
+    add("hrv", "HRV", 1, v, `${num(hrvNow)} ms (7-day) vs ${num(hrvPrev)} before${hrvLow ? ", below your normal range" : ""}`);
   }
 
   const rv = vo2Summary("run", day);
@@ -167,19 +188,19 @@ function classifyStatus(res, { days, workouts, ratio, prevRatio, rhrNow, rhrPrev
 
   if (!enough) set("none", "No status", "", `Needs at least ${TS.minDays} days of data and ${TS.minWorkouts} workouts in the last 4 weeks.`);
   else if (ratio > TS.over || (ratio > TS.overStressed && (hrvLow || rhrRose)))
-    set("overreaching", "Overreaching", "critical", `This week's load is ${num(ratio, 2)}× your 4-week average${hrvLow || rhrRose ? " and recovery markers are strained" : ""}. Ease off for a few days.`);
+    set("overreaching", "Overreaching", "critical", `This week's load is ${num(ratio, 2)}× your 4-week average${hrvLow || rhrRose ? ", and your recovery markers are strained" : ""}. Ease off for a few days.`);
   else if (ratio < TS.detrain || (ratio < TS.recovery && prevRatio !== null && prevRatio < TS.recovery))
     set("detraining", "Detraining", "warning", `Load has been well below your usual for a while (${num(ratio, 2)}× your 4-week average). Fitness starts to fade.`);
   else if (ratio < TS.recovery)
-    set("recovery", "Recovery", "", `A lighter week (${num(ratio, 2)}× your 4-week average), good for absorbing recent training.`);
+    set("recovery", "Recovery", "", `A lighter week (${num(ratio, 2)}× your 4-week average). Your body can absorb the recent training.`);
   else if (res.trend === null)
     set("none", "No status", "", "Not enough fitness data (swims, resting HR, HRV) to judge your trend yet.");
   else if (res.trend === "down")
-    set("unproductive", "Unproductive", "warning", `Load is normal (${num(ratio, 2)}×) but ${trendText}. Check sleep, stress and recovery.`);
+    set("unproductive", "Unproductive", "warning", `Load is normal (${num(ratio, 2)}×) but ${trendText}. Check your sleep and recovery.`);
   else if (res.trend === "up" && ratio <= TS.peakMax && !hrvLow)
-    set("peaking", "Peaking", "good", `Load is easy to moderate (${num(ratio, 2)}×) and ${trendText}. A good time to perform.`);
+    set("peaking", "Peaking", "good", `Load is easy to moderate (${num(ratio, 2)}×) and ${trendText}. A good time for a hard effort.`);
   else if (res.trend === "up" && ratio >= TS.productiveMin)
-    set("productive", "Productive", "good", `Load is solid (${num(ratio, 2)}×) and ${trendText}. Keep going.`);
+    set("productive", "Productive", "good", `Load is solid (${num(ratio, 2)}×) and ${trendText}. Keep the current plan.`);
   else set("maintaining", "Maintaining", "", `Load is in your normal range (${num(ratio, 2)}×) and ${trendText}.`);
 }
 

@@ -26,8 +26,8 @@ let CHART_ID = 0;
 // Returns null when there is nothing to draw.
 function chartGeometry(el, cfg) {
   const W = el.clientWidth > 100 ? el.clientWidth : 300, H = cfg.height || 170; // a transient tiny width (headless full-page capture, tab switch) must not give negative rect widths
-  const endLabel = cfg.endLabel ?? cfg.series.length === 1; // two-line charts rely on legend + tooltip
-  const padL = 34, padR = cfg.type === "line" && endLabel ? 30 : 6, padT = 10, padB = 22;
+  const endLabel = cfg.endLabel ?? true; // the last point of the last series is labelled directly (the 7-day average on two-line charts)
+  const padL = 34, padR = cfg.type === "line" && endLabel ? 34 : 6, padT = cfg.type === "bar" ? 20 : 10, padB = 22;
   const pw = W - padL - padR, ph = H - padT - padB;
   const n = cfg.labels.length;
   const stacked = cfg.type === "stack";
@@ -90,6 +90,10 @@ function barsSvg(g, cfg) {
     const y = Y(v), bh = Y(y0) - y;
     s.push(h`<path d="${rTop(X(i) - bw / 2, y, bw, bh, 4)}" fill="${sr.color}"/>`);
   }
+  // direct labels: the latest bar and the highest bar
+  const vals = sr.values.map((v) => (nz(v) && v > 0 ? v : 0)), top = vals.indexOf(Math.max(...vals)), last = n - 1;
+  const label = (i) => { if (vals[i] > 0) s.push(h`<text class="bar-label" x="${Math.min(W - padR - 8, Math.max(padL + 8, X(i)))}" y="${Y(vals[i]) - 5}" text-anchor="middle">${(cfg.barFmt || cfg.axisFmt || compact)(vals[i])}</text>`); };
+  if (cfg.barLabels !== false && n > 1 && vals[top] > 0) { label(last); if (top <= last - 3) label(top); }
   if (cfg.goal) s.push(h`<line x1="${padL}" x2="${W - padR}" y1="${Y(cfg.goal)}" y2="${Y(cfg.goal)}" stroke="${css("--axis")}" stroke-width="1"/>`);
   return s;
 }
@@ -117,7 +121,7 @@ function stackedBarsSvg(g, cfg) {
 function linesSvg(g, cfg, gid) {
   const { n, X, Y, y0, endLabel } = g;
   const s = [];
-  cfg.series.forEach((sr) => {
+  cfg.series.forEach((sr, si) => {
     let d = "", pen = false, lastI = -1;
     for (let i = 0; i < n; i++) {
       const v = sr.values[i];
@@ -131,12 +135,12 @@ function linesSvg(g, cfg, gid) {
       flush();
       if (area) s.push(h`<path class="area" d="${area}" fill="url(#${gid})"/>`);
     }
-    s.push(h`<path class="line" d="${d}" stroke="${sr.color}"/>`);
+    s.push(h`<path class="line${sr.thin ? " thin" : ""}" d="${d}" stroke="${sr.color}"/>`);
     const pts = sr.values.filter(nz).length;
-    if (pts && pts <= 2 || cfg.dots) sr.values.forEach((v, i) => { if (nz(v)) s.push(h`<circle class="dot" cx="${X(i)}" cy="${Y(v)}" r="4" fill="${sr.color}"/>`); });
+    if (pts && pts <= 2 || cfg.dots && !sr.thin) sr.values.forEach((v, i) => { if (nz(v)) s.push(h`<circle class="dot" cx="${X(i)}" cy="${Y(v)}" r="4" fill="${sr.color}"/>`); });
     if (lastI >= 0) {
       s.push(h`<circle class="dot" cx="${X(lastI)}" cy="${Y(sr.values[lastI])}" r="4" fill="${sr.color}"/>`);
-      if (endLabel) s.push(h`<text class="end-label" x="${X(lastI) + 7}" y="${Y(sr.values[lastI]) + 4}">${(cfg.axisFmt || compact)(sr.values[lastI])}</text>`);
+      if (endLabel && si === cfg.series.length - 1) s.push(h`<text class="end-label" x="${X(lastI) + 7}" y="${Y(sr.values[lastI]) + 4}">${(cfg.axisFmt || compact)(sr.values[lastI])}</text>`);
     }
   });
   return s;
