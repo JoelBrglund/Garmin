@@ -621,6 +621,8 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
 @media (max-width: 359px) {
   .add-btn { min-width: 44px; padding: 0 12px; }
   .add-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 
 /* Activities and Fitness */
 /* Filter chips: counts, and a fade where the row scrolls on (the last chip can scroll clear of it) */
