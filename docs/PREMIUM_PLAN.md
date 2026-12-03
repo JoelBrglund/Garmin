@@ -55,6 +55,8 @@ Out of scope for tonight: customization (reorder or hide cards, choose charts). 
 
 Ponytail plugin (owner added it, github.com/DietrichGebert/ponytail, MIT): it is an always-on prompt that pushes the agent toward less code. If it is loaded, set it to `lite` (`/ponytail lite`) and keep it there for the whole run (owner decision), because this run adds code on purpose (shared chart, motion, swipe, icons). Do not run `/ponytail-review`, `/ponytail-audit` or `band import`. The plugin's hooks were not read, so do not rely on it.
 
+Unslop plugin (owner asked for it, github.com/heydamir/unslop, CC BY 4.0, one skill, no hooks): installed in the cloud container with `claude plugin install unslop --marketplace heydamir/unslop`. If the container was reset, run that command again, then `/reload-plugins`. Use `/unslop` on each tab after the audit in step 1 and again after step 6, to find AI-looking patterns (glows, gradients, uneven spacing, shouty copy). Its fixes must follow this plan's bans and the CLAUDE.md design rules. If it disagrees, the plan wins. Do not connect an image-generation service or accept paid generation. Do not run its story-video or live-site snapshot scripts. Its scripts were not read.
+
 ## Estimate
 
 - Time: 3 to 5 hours of wall clock with two agents at a time.
