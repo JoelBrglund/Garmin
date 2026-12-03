@@ -167,7 +167,7 @@ async function runCombo(browser, base, scheme, width) {
   await take(p, "i-today-3-days-back");
   await tab(p, "activities");
   await take(p, "i-activities-start");
-  await p.locator("#view details > summary", { hasText: "Show all" }).first().click();
+  await p.locator("#view details > summary", { hasText: "Show older weeks" }).first().click();
   await take(p, "i-activities-show-all");
   for (const [label, key] of [["Lap swimming", "swim"], ["Treadmill running", "run"], ["Strength training", "strength"], ["Indoor cycling", "bike"], ["Bouldering", "climb"]]) {
     await tab(p, "activities");

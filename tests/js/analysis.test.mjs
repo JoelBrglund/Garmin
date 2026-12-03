@@ -4,7 +4,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { TODAY, act, makeDays, scenario, tinyData, useData, dayPlus } from "./helpers.mjs";
-import { readiness, trainingStatus, vo2Summary } from "../../site/js/analysis.js";
+import { readiness, runEfficiency, trainingStatus, vo2Summary } from "../../site/js/analysis.js";
 import { RD, TS, VO } from "../../site/js/config.js";
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -333,5 +333,43 @@ describe("vo2Summary", () => {
       const v = vo2Summary(k, TODAY);
       assert.equal(v.value, null); assert.equal(v.trend, null); assert.deepEqual(v.all, []);
     }
+  });
+});
+
+describe("runEfficiency (metres per heartbeat)", () => {
+  const run = (age, over = {}) => act(age, { type: "running", duration: 1800, distance: 6000, averageSpeed: 3, averageHR: 150, ...over });
+  test("value is average speed x 60 / average heart rate (hand-calculated)", () => {
+    useData(tinyData({ activities: [run(5), run(12)] }));
+    const e = runEfficiency(TODAY);
+    assert.equal(e.all.length, 2);
+    close(e.value, (3 * 60) / 150, 1e-9); // 1.2 m per beat
+    assert.equal(e.stale, false);
+    assert.equal(e.trend, null); // needs 2 runs in each of two 4-week windows
+  });
+  test("trend compares the last 4 weeks with the 4 before; a higher number is better", () => {
+    useData(tinyData({ activities: [run(3), run(10), run(30, { averageHR: 160 }), run(40, { averageHR: 160 })] }));
+    const t = runEfficiency(TODAY).trend;
+    close(t.now, 1.2, 1e-9); close(t.before, (3 * 60) / 160, 1e-9);
+    assert.equal(t.verdict, "up");
+  });
+  test("short runs, walks, zero distance and runs without heart rate are left out", () => {
+    useData(tinyData({ activities: [run(2, { duration: 300 }), run(3, { distance: 800 }), run(4, { type: "walking" }), run(5, { averageHR: null }), run(6, { distance: 0 })] }));
+    const e = runEfficiency(TODAY);
+    assert.equal(e.all.length, 0);
+    assert.equal(e.value, null);
+  });
+  test("with fewer than 2 runs in 6 weeks the latest run is shown as stale", () => {
+    useData(tinyData({ activities: [run(60)] }));
+    const e = runEfficiency(TODAY);
+    assert.equal(e.stale, true);
+    close(e.value, 1.2, 1e-9);
+  });
+  test("fixture golden value (pins current behaviour)", () => {
+    useData();
+    const e = runEfficiency();
+    assert.equal(e.all.length, 14);
+    close(e.value, 1.1740854402789886, 1e-9);
+    assert.equal(e.trend.verdict, "up");
+    assert.equal(e.all[e.all.length - 1].tip, "Sat 21 Nov, 6.3 km, 5:31 /km, 158 bpm");
   });
 });

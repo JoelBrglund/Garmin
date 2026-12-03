@@ -621,4 +621,91 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
 @media (max-width: 359px) {
   .add-btn { min-width: 44px; padding: 0 12px; }
   .add-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Activities and Fitness */
+/* Filter chips: counts, and a fade where the row scrolls on (the last chip can scroll clear of it) */
+.view[data-tab="activities"] .chips { padding-right: 32px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.view[data-tab="activities"] .chip { display: inline-flex; align-items: center; gap: 8px; }
+.view[data-tab="activities"] .chip, .view[data-tab="trends"] .chip { min-height: 44px; }
+.sheet-head .icon-btn { flex: none; }
+.chip-n { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+.chip.active .chip-n { color: color-mix(in srgb, var(--ink) 75%, var(--text)); }
+
+/* The log: week groups, then rows with the sport's numbers as small scoreboards */
+.log-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.log-head h2 { font: 600 1.625rem/1.1 var(--font-display); letter-spacing: 0.01em; }
+.log-head .clear-filter { margin-left: auto; align-self: center; min-height: 44px; }
+.wk-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 22px 0 0; padding-bottom: 2px; font: 600 1.25rem/1.15 var(--font-display); letter-spacing: 0.01em; color: var(--text); }
+.wk-head .muted { font: 500 0.8125rem/1.3 var(--font-ui); letter-spacing: 0; }
+.older { margin-top: 8px; }
+.act-log { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+.act-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.act-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+.act-when { font-size: 0.8125rem; color: var(--muted); }
+.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 8px 12px; margin-top: 8px; max-width: 30rem; }
+.stat { display: grid; gap: 1px; min-width: 0; }
+.stat b { font: 700 1.375rem/1.05 var(--font-num); letter-spacing: 0.005em; color: var(--text); }
+.stat b small, .key b small { font: 500 0.75rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); margin-inline-start: 0.15em; }
+.stat > span, .key > span { font-size: 0.75rem; color: var(--muted); }
+@media (max-width: 359px) { .act-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The detail sheet: key numbers first, then zones as bars */
+#sheet .sheet-when { margin: 0; font-size: 0.9375rem; }
+.key-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; padding: 14px 0 18px; border-bottom: 1px solid var(--line); }
+@media (min-width: 560px) { .key-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.key { display: grid; gap: 2px; min-width: 0; }
+.key b { font: 700 2.5rem/1 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.key b small { font-size: 0.875rem; }
+@media (max-width: 359px) { .key b { font-size: 2.125rem; } }
+#sheet .sheet-cards > .card:first-child { --rule: transparent; }
+.sub-head { margin: 16px 0 8px; font-size: 0.9375rem; }
+.zones { display: grid; gap: 10px; }
+.zone-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9375rem; color: var(--text-2); }
+.zone-top b { font: 700 1.25rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--text); }
+.zone-top small { font-size: 0.8125rem; color: var(--muted); margin-inline-start: 0.4em; }
+.zone-bar { height: 10px; margin-top: 4px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.zone-bar i { display: block; height: 100%; border-radius: 5px; }
+
+.ex-list { display: grid; margin-top: 4px; }
+.ex { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ex b { font-weight: 650; }
+.ex span { color: var(--text-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+
+/* Fitness: the verdict, then tiles that never leave a hole.
+   Columns: 1 below 360 px, 2 to 699, 3 to 1099, 4 from 1100. A last tile that would sit alone or short in its row grows to fill it
+   (tools/ui/glance-check.mjs renders 3 to 9 tiles at 320, 390, 800 and 1280 px and fails on any gap). */
+.view[data-tab="trends"] .verdict { margin: 0 0 16px; }
+.verdict .note { margin: 6px 0 0; font-size: 1rem; color: var(--text); }
+.verdict .small { margin: 6px 0 0; }
+.view[data-tab="trends"] .glance-tiles { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 360px) { .view[data-tab="trends"] .glance-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .view[data-tab="trends"] .glance-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .view[data-tab="trends"] .glance-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 360px) and (max-width: 699px) { .glance-tiles > .glance-tile:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 700px) and (max-width: 1099px) {
+  .glance-tiles > .glance-tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .glance-tiles > .glance-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+@media (min-width: 1100px) {
+  .glance-tiles > .glance-tile:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+  .glance-tiles > .glance-tile:last-child:nth-child(4n + 2) { grid-column: span 3; }
+  .glance-tiles > .glance-tile:last-child:nth-child(4n + 3) { grid-column: span 2; }
+}
+.glance-tile .sub .status { font-size: 0.8125rem; }
+button.glance-tile { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.glance-tile .spark { margin-top: auto; padding-top: 10px; box-sizing: content-box; }
+.sub-head + .stack, .sub-head + .empty { margin-top: 0; }
+.focus { margin-top: 16px; }
+.meter.ranged { position: relative; overflow: visible; margin: 10px 0 6px; }
+.meter-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-2); }
+
+/* Charts: labelled latest and highest bars, a thin daily line under a bold average */
+.chart .bar-label { fill: var(--text-2); font: 700 0.875rem var(--font-display); letter-spacing: 0.01em; }
+.chart .line.thin { stroke-width: 1.5; }
+
+@media (forced-colors: active) {
+  .zone-bar { border: 1px solid CanvasText; }
+  .zone-bar i { background: Highlight !important; }
+  .meter.ranged > span:first-child { background: Highlight !important; }
+  .meter-tick { background: CanvasText; }
 }

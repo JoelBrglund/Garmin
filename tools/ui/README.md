@@ -10,3 +10,4 @@ Proves a refactor of `site/` changed nothing visible. Needs Node 22 + Playwright
 - The app is dark only, so there is one colour scheme x two widths (390/1280): every tab (also with all `<details>` open) and ~35 interaction states. Each DOM snapshot ends with a layout+computed-style digest, so CSS changes show up too.
 - PNGs (every tab, phone and desktop) are byte-compared, then allowed +-8/255 per channel (the fixed tab bar's blur jitters by 4).
 - Any console error/warning, failed request or request leaving the site fails the run. Baseline was recorded on Linux/Chromium; fonts differ on other machines, so re-record there.
+- `node tools/ui/glance-check.mjs` (no baseline, no data) renders 1 to 9 Fitness "At a glance" tiles at 320, 390, 800 and 1280 px with the real `style.css` and fails if the grid has an empty cell or sideways scroll.
