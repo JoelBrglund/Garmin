@@ -22,6 +22,7 @@ const list = JSON.parse(sw.match(/const PRECACHE = (\[.*\]);/)[1]);
 for (const f of files) if (!["sw.js", "fonts/OFL.txt"].includes(f)) must(list.includes(f), `${f} is not in the service worker's precache list`);
 for (const f of list) if (f !== "./") must(files.includes(f), `precache lists ${f} but it was not built`);
 must(files.some((f) => /^assets\/barlow-condensed-600-.*\.woff2$/.test(f)) && files.some((f) => /^assets\/barlow-condensed-700-.*\.woff2$/.test(f)), "Barlow Condensed fonts missing from the build");
+must(files.filter((f) => /^assets\/instrument-sans-.*\.woff2$/.test(f)).length === 2, "Instrument Sans fonts missing from the build");
 must(!files.includes("data.enc"), "data.enc must not be part of the build (the workflow adds it)");
 
 const js = files.filter((f) => f.endsWith(".js") && f.startsWith("assets/"));

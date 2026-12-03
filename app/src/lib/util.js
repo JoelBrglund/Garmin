@@ -19,7 +19,7 @@ export function localToday() {
 
 export const metric = () => DATA.units !== "statute";
 export const nz = (v) => v !== null && v !== undefined && !Number.isNaN(v);
-export const num = (v, digits = 0) => nz(v) ? Number(v).toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: digits }) : "–";
+export const num = (v, digits = 0) => nz(v) ? Number(v).toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: digits }).replace("-", "\u2212") : "–";
 export const pad2 = (n) => String(n).padStart(2, "0");
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -39,20 +39,20 @@ export function dur(sec, style = "hm") { // "7h 14m" or "45:49"
 
 export function dist(m, digits) {
   if (!nz(m)) return "–";
-  if (metric()) return m < 1000 ? `${num(m)} m` : `${num(m / 1000, digits ?? 2)} km`;
+  if (metric()) return m < 1000 ? `${num(m)}\u00a0m` : `${num(m / 1000, digits ?? 2)}\u00a0km`;
   const mi = m / 1609.344;
-  return mi < 0.1 ? `${num(m * 3.28084)} ft` : `${num(mi, digits ?? 2)} mi`;
+  return mi < 0.1 ? `${num(m * 3.28084)}\u00a0ft` : `${num(mi, digits ?? 2)}\u00a0mi`;
 }
-export const elev = (m) => !nz(m) ? "–" : metric() ? `${num(m)} m` : `${num(m * 3.28084)} ft`;
-export const weight = (kg) => !nz(kg) ? "–" : metric() ? `${num(kg, 1)} kg` : `${num(kg * 2.20462, 1)} lb`;
-export const temp = (c) => !nz(c) ? "–" : metric() ? `${num(c)} °C` : `${num(c * 9 / 5 + 32)} °F`;
+export const elev = (m) => !nz(m) ? "–" : metric() ? `${num(m)}\u00a0m` : `${num(m * 3.28084)}\u00a0ft`;
+export const weight = (kg) => !nz(kg) ? "–" : metric() ? `${num(kg, 1)}\u00a0kg` : `${num(kg * 2.20462, 1)}\u00a0lb`;
+export const temp = (c) => !nz(c) ? "–" : metric() ? `${num(c)}\u00a0°C` : `${num(c * 9 / 5 + 32)}\u00a0°F`;
 
 export function pace(mps, per = metric() ? 1000 : 1609.344) {
   if (!nz(mps) || mps <= 0) return "–";
   return dur(per / mps, "clock");
 }
 export const paceUnit = () => metric() ? "/km" : "/mi";
-export const speed = (mps) => !nz(mps) ? "–" : metric() ? `${num(mps * 3.6, 1)} km/h` : `${num(mps * 2.23694, 1)} mph`;
+export const speed = (mps) => !nz(mps) ? "–" : metric() ? `${num(mps * 3.6, 1)}\u00a0km/h` : `${num(mps * 2.23694, 1)}\u00a0mph`;
 
 export const dayDate = (s) => new Date(`${s}T00:00:00Z`);
 export function fmtDay(s, opts = { weekday: "short", day: "numeric", month: "short" }) {

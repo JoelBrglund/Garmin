@@ -52,13 +52,13 @@ describe("numbers and formatting", () => {
     assert.equal(U.dur(59.6), "1m"); // rounds to 60 s first
   });
   test("metric distance, weight, temperature, elevation, speed", () => {
-    assert.equal(U.dist(800), "800 m");
-    assert.equal(U.dist(5230), "5.23 km");
-    assert.equal(U.dist(5230, 1), "5.2 km");
-    assert.equal(U.weight(80.04), "80.0 kg");
-    assert.equal(U.temp(21.4), "21 °C");
-    assert.equal(U.elev(123.4), "123 m");
-    assert.equal(U.speed(3), "10.8 km/h");
+    assert.equal(U.dist(800), "800\u00a0m");
+    assert.equal(U.dist(5230), "5.23\u00a0km");
+    assert.equal(U.dist(5230, 1), "5.2\u00a0km");
+    assert.equal(U.weight(80.04), "80.0\u00a0kg");
+    assert.equal(U.temp(21.4), "21\u00a0°C");
+    assert.equal(U.elev(123.4), "123\u00a0m");
+    assert.equal(U.speed(3), "10.8\u00a0km/h");
     assert.equal(U.paceUnit(), "/km");
   });
   test("pace: seconds per km as m:ss, bad input = dash", () => {
@@ -69,11 +69,12 @@ describe("numbers and formatting", () => {
   test("statute units switch every formatter", () => {
     setData(tinyData({ units: "statute" }));
     assert.equal(U.metric(), false);
-    assert.equal(U.dist(1609.344), "1.00 mi");
-    assert.equal(U.dist(10), "33 ft");
-    assert.equal(U.weight(100), "220.5 lb");
-    assert.equal(U.temp(0), "32 °F");
-    assert.equal(U.speed(10), "22.4 mph");
+    assert.equal(U.dist(1609.344), "1.00\u00a0mi");
+    assert.equal(U.dist(10), "33\u00a0ft");
+    assert.equal(U.weight(100), "220.5\u00a0lb");
+    assert.equal(U.temp(0), "32\u00a0°F");
+    assert.equal(U.speed(10), "22.4\u00a0mph");
+    assert.equal(U.num(-3.5, 1), "\u22123.5"); // real minus sign, not a hyphen
     assert.equal(U.paceUnit(), "/mi");
     assert.equal(U.pace(1609.344 / 480), "8:00");
   });
