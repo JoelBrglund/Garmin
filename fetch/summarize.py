@@ -15,6 +15,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import calc_fitness as fit
+import calc_monthly as mo
 import calc_recovery as rec
 import calc_strength as st
 from calc_config import FOCUS_TARGETS, GROUPS, HV, VO
@@ -258,10 +259,10 @@ def summarise(data: dict, today: str | None = None) -> dict:
     errors: list[str] = []
     out: dict = {"version": SCHEMA_VERSION, "as_of": ctx.day, "today": ctx.today}
     if ctx.day is None:  # no days at all: nothing to say
-        out.update(recovery=None, recovery_days=[], training=None, fitness=None, activities=None, strength=None, errors=errors)
+        out.update(recovery=None, recovery_days=[], training=None, fitness=None, activities=None, strength=None, monthly=None, errors=errors)
         return clean(out)
     for name, fn in (("recovery", _recovery), ("recovery_days", _recovery_days), ("training", _training), ("fitness", _fitness),
-                     ("activities", _activities), ("strength", _strength)):
+                     ("activities", _activities), ("strength", _strength), ("monthly", mo.monthly)):
         try:
             out[name] = fn(ctx)
         except Exception as e:  # one broken section must not take the others down; the error TYPE only, never data

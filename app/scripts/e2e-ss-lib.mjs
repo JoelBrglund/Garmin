@@ -63,7 +63,7 @@ export async function finish(label, shots) {
 }
 
 /** Opens the app, unlocks, and goes to `tab`. `saved` = { key: jsonString } put into localStorage before the page loads. */
-export async function open(tab, width, { saved = null, height = 844, ...extra } = {}) {
+export async function open(tab, width, { saved = null, height = 844, now = NOW, seen = true, blockSeen = false, ...extra } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", locale: "en-GB", timezoneId: "Europe/Stockholm", serviceWorkers: "block", ...extra });
   const page = await ctx.newPage();
   const problems = [];
@@ -71,7 +71,9 @@ export async function open(tab, width, { saved = null, height = 844, ...extra } 
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("response", (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   if (saved) await page.addInitScript((kv) => { for (const [k, v] of Object.entries(kv)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, saved);
-  await page.clock.setFixedTime(NOW);
+  if (seen) await page.addInitScript(() => { try { if (localStorage.getItem("monthly-seen") === null) localStorage.setItem("monthly-seen", "2026-11"); } catch { /* none */ } });
+  if (blockSeen) await page.addInitScript(() => { for (const fn of ["getItem", "setItem"]) { const real = Storage.prototype[fn]; Storage.prototype[fn] = function (k, ...r) { if (k === "monthly-seen") throw new Error("blocked"); return real.call(this, k, ...r); }; } });
+  await page.clock.setFixedTime(now);
   await page.goto(BASE);
   await page.fill("#pass", PASSPHRASE);
   await page.uncheck("#remember");

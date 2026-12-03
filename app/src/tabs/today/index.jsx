@@ -7,6 +7,7 @@ import { fmtDay, hasDayData, localToday } from "../../lib/util.js";
 import { data, day } from "../../state/store.js";
 import { Skeleton } from "../../components/Skeleton.jsx";
 import { Hero } from "./Hero.jsx";
+import { MonthlyEntry } from "./Monthly.jsx";
 import { PlanCard } from "./PlanCard.jsx";
 import { Readings } from "./Readings.jsx";
 import { TodaySkeleton } from "./Skeleton.jsx";
@@ -39,7 +40,7 @@ export function TodayTab() {
 
   return (
     <div class={s.page}>
-      {dates.length > 0 && <div class={s.picker}><DayPicker dates={dates} value={viewDay} onChange={(x) => { day.value = x; }} /></div>}
+      {dates.length > 0 && <div class={s.picker}><DayPicker dates={dates} value={viewDay} onChange={(x) => { day.value = x; }} /><MonthlyEntry monthly={sum?.monthly} /></div>}
 
       {ready ? <div class={s.hero}><Hero verdict={verdict} /></div> : (
         <div class={s.hero}>

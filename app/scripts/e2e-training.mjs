@@ -75,6 +75,7 @@ async function open(variant, width, extra = {}) {
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("response", (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   await page.clock.setFixedTime(NOW);
+  await page.addInitScript(() => { try { if (localStorage.getItem("monthly-seen") === null) localStorage.setItem("monthly-seen", "2026-11"); } catch { /* none */ } }); // the monthly sheet is checked in e2e-monthly.mjs
   await page.goto(BASE);
   await page.fill("#pass", PASSPHRASE);
   await page.uncheck("#remember");
