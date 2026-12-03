@@ -279,7 +279,7 @@ describe("buildSchedule on the fixture", () => {
     assert.deepEqual(swim.done, { minutes: 62, load: 50, name: "Morning swim" });
     assert.equal(p.days[0].items.find((it) => it.kind === "climb").done, null);
     const p2 = S.buildSchedule({ goal: "maintain", state: state({ moves: { [today]: ["climb"] }, done: { [`${today}:climb`]: true } }) });
-    assert.deepEqual(p2.days[0].items[0].done, { manual: true });
+    assert.deepEqual(p2.days[0].items[0].done, { manual: true, minutes: 105 });
   });
   test("warning: no rest day in the next 7 days", () => {
     assert.ok(!S.buildSchedule({ goal: "maintain", state: state() }).warnings.some((w) => /No rest day/.test(w.text))); // Saturday is free
@@ -481,7 +481,7 @@ describe("calendar and adherence", () => {
     assert.ok(a.every((x) => x.date < TODAY && x.date >= dayPlus(TODAY, -7)));
     const b = S.scheduleAdherence(state({ skip: { "2026-11-25:climb": true }, done: { "2026-11-29:climb": true } }), TODAY);
     assert.equal(b[0].status, "skipped");
-    assert.deepEqual(b.find((x) => x.date === "2026-11-29").done, { manual: true });
+    assert.deepEqual(b.find((x) => x.date === "2026-11-29").done, { manual: true, minutes: 105 });
   });
   test("scheduleAdherence: cardio that was not a standard session is listed as done 'extra'", () => {
     DATA.activities.push(act(2, { type: "indoor_cycling", activityName: "Spin", duration: 2400, activityTrainingLoad: 61 }));
@@ -506,5 +506,77 @@ describe("no data at all", () => {
     assert.deepEqual(p.days.map((d) => d.items.filter((it) => it.base).map((it) => it.kind)), [["climb"], ["swim"], ["lift-upper"], [], ["climb"], ["lift-upper"], ["lift-lower", "swim"]]);
     assert.equal(p.rd.score, null);
     assert.equal(p.readyLow, false);
+  });
+});
+
+describe("climbing length (90-240 min, 15 min steps, default 105)", () => {
+  beforeEach(() => useData());
+  const CLIMB_ID = `${TODAY}:climb`, LATER = `${dayPlus(TODAY, 4)}:climb`;
+  const climbOf = (plan, date) => plan.days.find((d) => d.date === date).items.find((it) => it.kind === "climb");
+
+  test("climbMinutes: clamps to 90-240, rounds to the 15 min grid, non-numbers fall back to 105", () => {
+    const c = S.climbMinutes;
+    assert.deepEqual([60, 0, -5, 89, 241, 1000, Infinity].map(c), [90, 90, 90, 90, 240, 240, 105]);
+    assert.deepEqual([90, 105, 150, 240, "150", " 135 "].map(c), [90, 105, 150, 240, 150, 135]);
+    assert.deepEqual([97, 98, 112, 113, 127.4, 128].map(c), [90, 105, 105, 120, 120, 135]);
+    assert.deepEqual([undefined, null, "", "  ", "abc", NaN, {}, [], true].map(c), Array(9).fill(105));
+    assert.deepEqual(S.climbLengths(), [90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240]);
+  });
+  test("with no choice made the plan is exactly today's (105 min, golden totals unchanged)", () => {
+    const p = S.buildSchedule({ goal: "improve" });
+    assert.equal(climbOf(p, TODAY).minutes, 105);
+    assert.equal(p.minutes, 665);
+    assert.equal(p.planned, 547);
+  });
+  test("a 150 min climb adds 45 min to the week's time, changes no load, target or extra cardio", () => {
+    for (const goal of GOALS) {
+      const a = S.buildSchedule({ goal, state: state() }), b = S.buildSchedule({ goal, state: state({ custom: { [CLIMB_ID]: 150 } }) });
+      assert.equal(climbOf(b, TODAY).minutes, 150);
+      assert.equal(climbOf(b, TODAY).load, undefined); // climbing has no cardio load (Garmin does not record it)
+      assert.equal(b.minutes - a.minutes, 45, goal);
+      assert.deepEqual([b.planned, b.target, b.ceiling, b.deload, b.capped, b.tempoLevel], [a.planned, a.target, a.ceiling, a.deload, a.capped, a.tempoLevel], goal);
+      assert.deepEqual(b.days.map((d) => d.items.map((it) => `${it.kind}${it.minutes}`)), a.days.map((d) => d.items.map((it) => `${it.kind}${it.minutes}`)).map((x, i) => i ? x : x.map((s) => (s === "climb105" ? "climb150" : s))), goal);
+      checkExtraRules(b, goal);
+      assert.deepEqual(b.warnings, a.warnings);
+    }
+  });
+  test("each date keeps its own length, and a skipped climb does not count towards the time", () => {
+    const p = S.buildSchedule({ goal: "maintain", state: state({ custom: { [CLIMB_ID]: 240, [LATER]: 90 } }) });
+    assert.deepEqual([climbOf(p, TODAY).minutes, climbOf(p, dayPlus(TODAY, 4)).minutes], [240, 90]);
+    const base = S.buildSchedule({ goal: "maintain", state: state() });
+    assert.equal(p.minutes - base.minutes, (240 - 105) + (90 - 105));
+    const skipped = S.buildSchedule({ goal: "maintain", state: state({ custom: { [CLIMB_ID]: 240 }, skip: { [CLIMB_ID]: true } }) });
+    assert.ok(!kindsOn(skipped, 0).includes("bike"));
+    assert.equal(skipped.minutes, S.buildSchedule({ goal: "maintain", state: state({ skip: { [CLIMB_ID]: true } }) }).minutes);
+  });
+  test("invalid saved lengths are clamped, not trusted", () => {
+    const p = S.buildSchedule({ goal: "maintain", state: state({ custom: { [CLIMB_ID]: 9999, [LATER]: "x" } }) });
+    assert.deepEqual([climbOf(p, TODAY).minutes, climbOf(p, dayPlus(TODAY, 4)).minutes], [240, 105]);
+  });
+  test("the length still applies after the climb is marked done, and a moved climb takes its length along", () => {
+    const done = S.buildSchedule({ goal: "maintain", state: state({ custom: { [CLIMB_ID]: 135 }, done: { [CLIMB_ID]: true } }) });
+    assert.deepEqual([climbOf(done, TODAY).minutes, climbOf(done, TODAY).done], [135, { manual: true, minutes: 135 }]);
+  });
+  test("legacy saved state without lengths keeps working; old entries (14+ days) are dropped", () => {
+    localStorage.setItem(SCH.key, JSON.stringify({ goal: "maintain", done: { [CLIMB_ID]: true }, custom: { "2026-11-01:climb": 200, [`${TODAY}:bike`]: 60 } }));
+    const st = S.schedState();
+    assert.deepEqual(st.custom, { [`${TODAY}:bike`]: 60 });
+    const p = S.buildSchedule({ state: st });
+    assert.equal(climbOf(p, TODAY).minutes, 105);
+    localStorage.setItem(SCH.key, JSON.stringify({ custom: { [LATER]: 165 } }));
+    assert.equal(climbOf(S.buildSchedule({ goal: "maintain" }), dayPlus(TODAY, 4)).minutes, 165);
+  });
+  test("calendarWanted names the climb with the chosen length, also when done", () => {
+    const c = S.calendarWanted(state({ goal: "maintain", custom: { [CLIMB_ID]: 150, [LATER]: 240 }, done: { [CLIMB_ID]: true } }), TODAY);
+    const titles = (day) => c.events.filter((e) => e.day === day).map((e) => e.title);
+    assert.ok(titles(TODAY).includes("Rock climbing 150 min"));
+    assert.ok(titles(dayPlus(TODAY, 4)).includes("Rock climbing 240 min"));
+    assert.ok(!c.events.some((e) => e.title === "Rock climbing 105 min" && (e.day === TODAY || e.day === dayPlus(TODAY, 4))));
+  });
+  test("scheduleAdherence: a done climb carries its length (default 105); a missed one has none", () => {
+    const a = S.scheduleAdherence(state({ done: { "2026-11-29:climb": true, "2026-11-25:climb": true }, custom: { "2026-11-29:climb": 165 } }), TODAY);
+    assert.deepEqual(a.find((x) => x.id === "2026-11-29:climb").done, { manual: true, minutes: 165 });
+    assert.deepEqual(a.find((x) => x.id === "2026-11-25:climb").done, { manual: true, minutes: 105 });
+    assert.equal(S.scheduleAdherence(state(), TODAY).find((x) => x.id === "2026-11-29:climb").done, null);
   });
 });
