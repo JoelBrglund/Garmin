@@ -6,7 +6,7 @@ Shown only when the data has `hevy` (the shell hides the tab otherwise). Everyth
 
 1. **Gym status** (the only raised card): the status word in the display face with its tone dot, the reason sentence, **This week** (sessions, hard sets, volume), **Load against your average** (last 7 days, weekly average of 4 weeks, load ratio with a track whose band is 0.8 to 1.5 on a 0 to 2 scale; the reading is also in words for screen readers). Folds: **Strength signals** (with main lifts, estimated 1RM now and before) and **How this is calculated**.
 2. **Muscle balance**: four groups (push, pull, legs, core) as sets per week over a proportional colour bar; **Every muscle** fold with a meter per muscle.
-3. **Lift progress**: chips (lifts with 2 or more sessions, most sessions first, up to 8) and a 1RM line chart (`LiftChart.jsx`, local uPlot wrapper loaded on demand: dots, label on the latest value, "Show numbers" table with date, estimated 1RM and best set). Weight units follow the profile (kg or lb).
+3. **Lift progress**: chips (lifts with 2 or more sessions, most sessions first, up to 8) and a 1RM line chart (the shared `Chart`, loaded on demand: dots, label on the latest value, "Show numbers" table with date, estimated 1RM and best set). Weight units follow the profile (kg or lb).
 4. **Recent personal records**.
 5. **Muscle freshness**: per group, how long since hard work (4 or more sets) and Fresh or Recovering (fresh again after 2 days).
 6. **Recovery after lifting**: the day after lifting and after heavy leg days compared with other days (HRV, resting HR, swim efficiency); needs 8 days or swims in each group, otherwise "Needs more data".

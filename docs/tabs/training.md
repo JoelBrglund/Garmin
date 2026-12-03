@@ -15,7 +15,7 @@ Question the tab answers: what have I done, and am I getting fitter? Data: `summ
 - **Row layout**: badge and title on the first line, the numbers on a full-width grid under both (`auto-fit`, 4.5 rem columns). The old log row overflowed at 200 % text; the grid wraps to fewer columns instead, and all text uses `overflow-wrap: anywhere`. CSS Modules remove the class-name collision of the old design. Both are checked in e2e.
 - **Glance grid without holes** (`Glance.module.css`): columns follow the width of the card through container queries (1 below 340 px, 2 to 559, 3 to 799, 4 from 800), and the last tile spans the rest of its row (odd count in 2 columns; `3n+1` and `3n+2` in 3; `4n+1`, `4n+2` and `4n+3` in 4). Tests: a CSS rule test and a span simulation (`training-log.test.mjs`), and a geometry check in e2e that removes tiles from 7 down to 1 at 320, 390, 800 and 1280 px.
 - **Sparklines** (`spark.js`, `Spark.jsx`): percent geometry stretched over the tile, the end dot is a normal element placed in percent. One series colour (`--s1`); meaning is carried by the trend word and its dot, not by line colour. Swim pace is drawn as speed so faster is higher.
-- **Charts** (`TChart.jsx`, local, same contract as the shared `Chart`: `aria-label`, focusable "Show numbers" table, text readout of the hovered point). Dots for single sessions (`--muted`) with the smoothed line (`--s1`) from `fitness.*.points[].line`; a pool with under 3 swims in view is dropped when another pool has enough; pace and SWOLF axes run downwards so up always means better; a legend appears when a chart has two lines. The figure beside a VO2 fold title is the 6-week median from the summary and can differ from the last chart point.
+- **Charts** (shared `components/Chart.jsx`: `aria-label`, focusable "Show numbers" table, text readout of the hovered point). Dots for single sessions (`--muted`) with the smoothed line (`--s1`) from `fitness.*.points[].line`; a pool with under 3 swims in view is dropped when another pool has enough; pace and SWOLF axes run downwards so up always means better; a legend appears when a chart has two lines. The figure beside a VO2 fold title is the 6-week median from the summary and can differ from the last chart point (a note says so).
 - **Range anchor**: charts end on `summary.as_of` (the latest day with data), not on the calendar day.
 - **Weekly hours and load** use `summary.activities.weeks` (by sport through `by_type`) with a raw fallback. This week and last 4 weeks tiles are summed from the raw rows so they always agree with the log.
 - **Reason and signal texts** are shown as written by `fetch/`.
@@ -28,6 +28,5 @@ Question the tab answers: what have I done, and am I getting fitter? Data: `summ
 
 ## Needs from shared parts (not changed)
 
-- `Chart.jsx` still lacks dots, bars, flipped axes and legends (`TChart.jsx` is the local stand-in; `Today` and `Recovery` have their own copies too: worth one shared chart).
 - At 200 % text the tab bar labels squeeze (`Trainin`, `Recove`). That is the shell, not this tab.
 - `util.metric()` throws when no data is loaded; the app always has data, but unit tests must call `useData` first.

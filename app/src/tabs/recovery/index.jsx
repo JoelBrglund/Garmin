@@ -14,7 +14,7 @@ import { dur, fmtDay, humanize, num, relDay } from "../../lib/util.js";
 import { data } from "../../state/store.js";
 import { Night } from "./Night.jsx";
 import { RangeBar } from "./RangeBar.jsx";
-import { RChart } from "./RChart.jsx";
+import { Chart } from "../../components/Chart.jsx";
 import { bodyRange, recNight, sleepRange } from "./state.js";
 import {
   dayLabel, FACTOR_LABELS, hrvCopy, hrvSeries, nightDates, nightModel, pickNight, RANGES_BODY, RANGES_SLEEP,
@@ -75,10 +75,10 @@ function HrvSection({ m }) {
         <div class={s.chartHead}>
           <Segmented label="HRV chart range" options={RANGES_BODY} value={range} onChange={(v) => { bodyRange.value = v; }} />
         </div>
-        <RChart
+        <Chart
           label={`HRV by night, last ${range} days${h.low !== null ? ", with your usual range shaded" : ""}`}
-          dates={series.dates} unit="ms" kind="line" yMax={0}
-          line={{ label: "HRV", values: series.values, color: "--s1" }}
+          dates={series.dates} unit="ms"
+          series={[{ label: "HRV", values: series.values, color: "--s1" }]}
           band={series.lows ? { lows: series.lows, highs: series.highs } : null}
         />
       </Card>
@@ -110,10 +110,10 @@ function RhrSection({ m }) {
         <div class={s.chartHead}>
           <Segmented label="Resting heart rate chart range" options={RANGES_BODY} value={range} onChange={(v) => { bodyRange.value = v; }} />
         </div>
-        <RChart
+        <Chart
           label={`Resting heart rate by day, last ${range} days${r.low !== null ? ", with your usual range shaded" : ""}`}
-          dates={series.dates} unit="bpm" kind="line"
-          line={{ label: "Resting HR", values: series.values, color: "--s2" }}
+          dates={series.dates} unit="bpm"
+          series={[{ label: "Resting HR", values: series.values, color: "--s2" }]}
           band={series.lows ? { lows: series.lows, highs: series.highs } : null}
         />
       </Card>
@@ -135,17 +135,14 @@ function TrendSection({ m }) {
         <div class={s.trend}>
         <div>
         <h3 class={s.chartTitle}>Sleep score</h3>
-        <RChart label={`Sleep score by night, last ${range} days`} dates={t.dates} kind="line" yMax={100} line={{ label: "Score", values: t.score, color: "--s1" }} />
+        <Chart label={`Sleep score by night, last ${range} days`} dates={t.dates} yMax={100} series={[{ label: "Score", values: t.score, color: "--s1" }]} />
         </div>
         <div>
         <h3 class={s.chartTitle}>Hours in each stage</h3>
-        <RChart
-          label={`Sleep stages by night, last ${range} days`} dates={t.dates} kind="stack" stages={t.stages}
+        <Chart
+          label={`Sleep stages by night, last ${range} days`} dates={t.dates} kind="stack" series={t.stages} axisFmt={(v) => `${v}h`}
           tableCols={t.stages.map((st) => ({ label: st.label, values: st.values, format: hrs }))}
         />
-        <div class={s.legend} aria-hidden="true">
-          {t.stages.map((st) => <span key={st.key}><i style={{ background: `var(${st.color})` }} />{st.label}</span>)}
-        </div>
         </div>
         </div>
       </Card>

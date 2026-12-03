@@ -4,9 +4,9 @@ import { lazy, Suspense } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
 import s from "./Lazy.module.css";
 
-const TChartLazy = lazy(() => import("./TChart.jsx"));
+const ChartLazy = lazy(() => import("../../components/Chart.jsx").then((m) => ({ default: m.Chart })));
 
-export const Chart = (props) => <Suspense fallback={<div class={s.hold} />}><TChartLazy {...props} /></Suspense>;
+export const Chart = (props) => <Suspense fallback={<div class={s.hold} />}><ChartLazy {...props} /></Suspense>;
 
 export function WhenOpen({ children }) {
   const ref = useRef(null);
