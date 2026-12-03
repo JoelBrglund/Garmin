@@ -1,0 +1,36 @@
+# Premium polish plan
+
+Goal: the app should feel designed by a person, not generated. No new features. Nothing here changes data or Python.
+
+## What reads as "AI" today
+
+- System body font. Every generated dashboard has it.
+- Identical flat sections with hairlines. Same rhythm on every tab.
+- Numbers appear instantly. Charts appear instantly. Nothing moves in response to anything.
+- Python verdict sentences sometimes contain colons and stacked clauses.
+- Four near-copies of the uPlot wrapper, so charts differ in small ways.
+- Shared Button is 36 px; Rows and Tiles overflow in narrow raised cards at 200 % text.
+
+## Work, in order
+
+1. **Audit first (about 5 % of usage).** Screenshots of every tab at 390 and 1280 px. Run the UI Design Review (`ui-review`) and design-skills `design-elevation` and `interaction-design` if installed, otherwise `frontend-design` and `design:design-critique`. Output: a ranked fix list. Pick the top items only.
+2. **Type.** Pick one self-hosted open-licence text face to pair with Barlow Condensed. Check contrast, `font-display`, size of the files (under 100 KB total), tabular figures for all numerals, proper minus signs and unit spacing.
+3. **One shared chart component.** Replace the four wrappers with one (bands, dots, bars, flipped axis, legend, gradient fill, draw-in). Keep "Show numbers" tables and accessible names.
+4. **Motion with purpose.** Number count-up on Today once per open. Chart draw-in. Sheet opens from the tapped row. View Transitions between tabs where supported. All off under reduced motion.
+5. **Touch feel.** Swipe between days, pull to refresh, collapsing large titles. Button 44 px everywhere. Fix Rows and Tiles overflow.
+6. **Empty and loading states.** Skeletons shaped like the real content. Small custom SVG for empty states. App icon and iOS splash screens.
+7. **Copy pass.** Rewrite Python verdict sentences with the `ai-writing-signs` and `ux-copy` skills. Update `golden_js.json` deliberately.
+8. **Verify.** `npm run check`, Python tests, all e2e scripts, snapshot `--record` after reviewing every screenshot by eye, 320 to 1280 px, 200 % text, reduced motion, forced colours.
+
+## Estimate
+
+- Time: 3 to 5 hours of wall clock with two agents at a time.
+- Usage: about 25 to 35 % of one full plan period. The rebuild used about 59 %.
+- Steps 1 to 3 alone: about 12 %. Steps 4 to 6: about 15 %. Step 7 to 8: about 6 %.
+
+## Rules for the run
+
+- Do not open a PR. Push to the dev branch; fast-forward `main` only after the full check passes.
+- Look at the screenshots yourself before recording a snapshot baseline. A baseline recorded from a broken state hides bugs.
+- Cut anything that does not clearly help. Spend boldness in one place.
+- If usage runs low, stop after a finished step and report what remains.
