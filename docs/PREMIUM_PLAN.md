@@ -40,6 +40,15 @@ Looking up the apps (owner allowed it): in step 1, search the web for screenshot
 
 Activity icons (owner chose option 1): use an open-licence icon set, not our own drawings. Candidates: Phosphor (MIT), Tabler (MIT), Lucide (ISC), Material Symbols (Apache 2.0). Pick the closest match per activity (run, swim, bike, walk, hike, climb, strength, yoga, row and the rest in use), preferably all from one set so the stroke and style are consistent. Use solid or fill variants to keep the "solid glyphs in currentColor" rule. Copy only the SVG paths into `lib/icons.js` (no runtime dependency, strict CSP safe). Check each at 24 px and 16 px on the activity-colour tiles. Record the source set, version and licence text in `docs/REBUILD.md` and keep the licence file in the repo (for example `app/src/lib/ICONS-LICENSE.md`). Check the licence by reading it from the set's own repository, not from memory.
 
+Cut explanations (owner decision): the owner is the only user. Remove text that explains how a value is calculated or what a field means: "how this is worked out" folds, method notes, glossary lines, help text under tiles and charts, and long info sheets. Do this in step 1 as part of the audit, tab by tab, and list what was removed in the report.
+Keep:
+- Units and short labels.
+- Status words (go, steady, easy).
+- A one-word "estimate" tag on values the app calculates itself, such as VO2 max and training status, because they differ from Garmin's own numbers.
+- Warnings that the data is missing, stale or too thin to trust, and the "not updating" state.
+- Chart accessible names and "Show numbers" tables.
+Also remove the matching text from the Python `summary` where it exists only as an explanation, and update the frozen test values on purpose. Leave the method docs in `docs/` as they are; only the app text goes.
+
 Hard bans: no glow or blur around colours, no green checkbox or tick marks as decoration, no gradient fills behind data (a flat or very subtle area fill under a line is fine).
 
 Out of scope for tonight: customization (reorder or hide cards, choose charts). It is a feature, not polish. Estimate 5 to 8 % of usage. Do it as its own step after this pass.
