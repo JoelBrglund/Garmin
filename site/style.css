@@ -405,3 +405,31 @@ th { color: var(--muted); font-weight: 500; border-top: 0; }
 .icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.25em; }
 .act-icon { color: var(--text); }
 .act-icon .icon { width: 24px; height: 24px; vertical-align: 0; }
+
+/* ===== Fitness tab: "At a glance" tiles with sparklines + folding chart cards (views/fitness.js, fold.js, spark.js) ===== */
+/* two across on a phone; with big text (or a 320 px screen) the tiles drop to one column so the labels stay readable */
+.card .glance-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+@media (min-width: 700px) { .card .glance-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .card .glance-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.glance-tile { display: block; width: 100%; min-height: 44px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button.glance-tile:hover { background: var(--fill); }
+.glance-tile .value { font-variant-numeric: tabular-nums; }
+.spark { position: relative; height: 36px; margin-top: 10px; }
+.spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.spark-line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark-area { fill-opacity: 0.16; stroke: none; }
+.spark-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--surface-2); box-sizing: content-box; transform: scale(0.8); }
+.fold-grid { align-items: start; }
+@media (min-width: 900px) { .fold-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.fold { padding: 4px 16px; scroll-margin-top: 12px; }
+.fold > summary { color: var(--text); font-size: 1rem; justify-content: flex-start; min-height: 52px; }
+.fold > summary .fold-title { font-weight: 600; }
+.fold > summary .fold-value { margin-left: auto; padding-left: 12px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.fold > summary .fold-title { min-width: 0; overflow-wrap: anywhere; }
+.fold-body { padding: 4px 0 12px; }
+.fold-body > .card-head:first-child { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .glance-tile { transition: background-color 0.15s ease, transform 0.12s ease; }
+  button.glance-tile:active { transform: scale(0.98); }
+}
+@media (forced-colors: active) { .fold, .glance-tile { border: 1px solid CanvasText; } .spark-line { stroke: CanvasText; } .spark-dot { background: CanvasText !important; } }
