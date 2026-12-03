@@ -1,0 +1,6 @@
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 650; color: var(--text); }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--muted)); flex: none; }
+.good { --dot: var(--good); } .warning { --dot: var(--warning); }
+.serious { --dot: var(--serious); } .critical { --dot: var(--critical); }
+.big { font: 700 1.75rem/1.1 var(--font-display); letter-spacing: 0.01em; }
+.big::before { width: 12px; height: 12px; }

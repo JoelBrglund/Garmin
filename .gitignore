@@ -11,3 +11,4 @@ site/data.enc
 __pycache__/
 *.pyc
 tools/ui/baseline/
+tools/ui/baseline-app/

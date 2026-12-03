@@ -1,0 +1,47 @@
+/* site/style.css section 6 plus the later chrome-icon overrides: tab bar on phones, sidebar from 900 px.
+   The active tab is a chalk tile with an ink glyph (shape and brightness, not hue). */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 6px max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+  background: rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: saturate(1.4) blur(22px); backdrop-filter: saturate(1.4) blur(22px);
+  border-top: 1px solid var(--line);
+}
+.tabbar button {
+  position: relative; min-height: 52px; border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 3px;
+  font: 600 0.9375rem/1.1 var(--font-display); letter-spacing: 0.02em; color: var(--muted); min-width: 0; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tabbar button[hidden] { display: none; }
+.tabbar svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+.tabbar svg :global(.s) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.ic { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 10px; }
+.tabbar button.active { color: var(--text); font-weight: 700; }
+.tabbar button.active .ic { background: var(--text); color: var(--ink); }
+@media (max-width: 430px) { .tabbar { padding-left: max(2px, env(safe-area-inset-left)); padding-right: max(2px, env(safe-area-inset-right)); } .tabbar button { font-size: 0.875rem; letter-spacing: 0; } }
+@media (max-width: 359px) { .tabbar button { font-size: 0.8125rem; } }
+@media (min-width: 900px) {
+  .tabbar {
+    top: 0; bottom: 0; right: auto; left: 0; width: var(--sidebar-w); display: flex; flex-direction: column; gap: 4px;
+    padding: calc(24px + env(safe-area-inset-top)) 14px 24px; background: var(--page); border-top: 0; border-right: 1px solid var(--line);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .tabbar::before {
+    content: "Garmin"; display: block; padding: 4px 8px 20px 44px; font: 700 1.5rem/28px var(--font-display); letter-spacing: 0.02em;
+    background: url("/icons/favicon.png") no-repeat 8px 0 / 28px 28px; min-height: 48px;
+  }
+  .tabbar button { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px 0 8px; border-radius: var(--r-ctl); font: 600 1.0625rem/1 var(--font-display); color: var(--text-2); overflow: visible; }
+  .tabbar button[hidden] { display: none; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .ic { width: 32px; height: 32px; border-radius: 9px; }
+  .tabbar button.active { background: var(--surface-2); color: var(--text); }
+}
+@media (hover: hover) and (pointer: fine) { .tabbar button:hover { background: var(--hover); } .tabbar button:not(.active):hover { color: var(--text); } }
+.tabbar button:active { background-color: var(--press); }
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar button { transition: background-color 0.12s ease-out, transform 0.12s ease-out, color 0.12s ease-out; }
+  .tabbar button:active { transform: scale(0.98); }
+}
+@media (forced-colors: active) {
+  .tabbar button.active .ic { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .tabbar svg { fill: currentColor; }
+}

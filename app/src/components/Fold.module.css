@@ -1,0 +1,15 @@
+/* A fold is a card whose body can be hidden. Disclosure row = a quiet row with a chevron (site/style.css section 8). */
+.fold { composes: card from "./Card.module.css"; padding: 0; scroll-margin-top: 12px; }
+.fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 56px; color: var(--text); font-size: 1rem; font-weight: 600; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin: 0 6px 0 2px; flex: none; opacity: 0.8; }
+.fold[open] > summary::before { transform: rotate(45deg); opacity: 1; }
+.title { font: 600 1.25rem/1.15 var(--font-display); letter-spacing: 0.01em; min-width: 0; overflow-wrap: anywhere; }
+.value { margin-left: auto; padding-left: 12px; font: 700 1.25rem/1 var(--font-num); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.body { padding: 4px 0 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fold > summary::before { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .fold[open] > .body { animation: reveal 0.2s ease-out; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media (hover: hover) and (pointer: fine) { .fold > summary:hover { color: var(--text); } }

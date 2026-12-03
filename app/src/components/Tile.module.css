@@ -1,0 +1,10 @@
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 20px 24px; }
+.tile { min-width: 0; padding: 0; background: transparent; }
+.label { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+.value { font: 700 2.5rem/1 var(--font-num); letter-spacing: 0.005em; margin-top: 4px; overflow-wrap: anywhere; }
+.value small, .heroValue small { font: 500 0.875rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); margin-inline-start: 0.2em; }
+.sub { font-size: 0.8125rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+.sub b { color: var(--text-2); font-weight: 600; }
+.hero { display: grid; gap: 4px; }
+.heroValue { font: 700 4.75rem/0.95 var(--font-num); letter-spacing: 0.005em; }
+.heroValue small { font-size: 1.125rem; }

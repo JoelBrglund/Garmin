@@ -1,0 +1,19 @@
+/* site/style.css section 10 */
+.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.62); display: flex; align-items: flex-end; justify-content: center; }
+.card {
+  --bg: var(--sheet); background: var(--sheet); border: 1px solid var(--line); border-bottom: 0; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+  border-radius: 28px 28px 0 0; padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; align-content: start;
+}
+.card::before { content: ""; width: 38px; height: 5px; border-radius: 3px; background: var(--axis); margin: 0 auto 2px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: -10px; background: var(--sheet); padding: 4px 0; z-index: 1; }
+@media (min-width: 720px) {
+  .sheet { align-items: center; }
+  .card { border-radius: 28px; border-bottom: 1px solid var(--line); padding-top: 18px; }
+  .card::before { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { animation: fade 0.2s ease both; }
+  .card { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(40px); opacity: 0.4; } }
+}

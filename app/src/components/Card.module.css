@@ -1,0 +1,12 @@
+/* Surfaces (site/style.css section 7). A card is a flush section: no box, a hairline above it. Only objects are raised. */
+.card { background: transparent; border-top: 1px solid var(--rule, var(--line)); padding: var(--pt, 18px) 0 6px; min-width: 0; --bg: var(--page); }
+.card:first-child, [data-section-title] + .card { --rule: transparent; --pt: 6px; } /* no rule right under a heading or at the top */
+.raised { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-hero); padding: 20px; --bg: var(--surface); }
+.head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; min-height: 28px; }
+.head h2 { margin: 0; }
+.title { margin: 28px 0 -2px; font: 600 1.625rem/1.1 var(--font-display); letter-spacing: 0.01em; color: var(--text); }
+.title:first-child { margin-top: 8px; }
+.grid2 { display: grid; gap: 0 28px; }
+@media (min-width: 720px) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-contrast: more) { .raised { border-width: 2px; } }
+@media (forced-colors: active) { .card { border-color: CanvasText; } .raised { border: 2px solid CanvasText; } }

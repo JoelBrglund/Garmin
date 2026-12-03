@@ -1,0 +1,46 @@
+/* Design tokens (dark only) and the self-hosted display font. Copied unchanged from site/style.css sections 1 and 2.
+   Rules and contrast table: docs/DESIGN.md "Visual foundation". */
+/* ---------- 1. Tokens ---------- */
+:root {
+  color-scheme: dark;
+
+  /* surfaces, lowest to highest: page (true black, OLED) < surface (raised object) < surface-2 (controls) < surface-3 (pressed, selected) */
+  --page: #000000; --surface: #121214; --surface-2: #1c1c20; --surface-3: #2a2a30; --sheet: #17171a;
+  --fill: var(--surface-2); --fill-2: var(--surface-3);
+  --bg: var(--page); /* the surface the current block sits on; cards and raised cards redefine it (chart dots use it) */
+
+  /* text */
+  --text: #f3f3f0; --text-2: #cbcbd1; --muted: #9d9da6; --ink: #0b0b0d; /* ink = text on chalk or on an activity-colour tile */
+
+  /* lines */
+  --line: rgba(255, 255, 255, 0.12); --border: var(--line); --grid: rgba(255, 255, 255, 0.08);
+  --axis: rgba(255, 255, 255, 0.40); --track: rgba(255, 255, 255, 0.14);
+
+  /* the one interface colour is chalk: focus ring, "today" marker, selected chip */
+  --accent: #f3f3f0; --accent-wash: rgba(255, 255, 255, 0.08);
+
+  /* chart series (fixed order; validated with the dataviz palette validator, dark band) */
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  /* heart-rate zones: one hue, lightness rises with effort (ordinal) */
+  --o1: #2b5f9e; --o2: #3f78bf; --o3: #5a93d6; --o4: #7fb0ea; --o5: #a9cdf7;
+
+  /* status (always shown with a label) */
+  --good: #46d67f; --warning: #ffb340; --serious: #ff8a4c; --critical: #ff6b66;
+  --good-text: #6ee7a0; --critical-text: #ff8a85;
+
+  /* activity colours: strength yellow, run red, swim blue, bike green (Garmin's), climbing and walking chosen; --act-other = no colour */
+  --act-strength: #f5c431; --act-run: #ff6a5c; --act-swim: #4a95f2; --act-bike: #86e39a; --act-climb: #d48cf2; --act-walk: #29c0c8; --act-other: #9d9da6;
+
+  /* type */
+  --font-ui: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-num: var(--font-display);
+
+  /* shape */
+  --radius: 20px; --r-hero: 24px; --r-tile: 14px; --r-ctl: 12px; --tabbar-h: 60px; --sidebar-w: 248px;
+  --hover: rgba(255, 255, 255, 0.07); --press: var(--surface-3);
+}
+
+/* ---------- 2. Fonts (latin subset, OFL; see site/fonts/OFL.txt) ---------- */
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/barlow-condensed-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/barlow-condensed-700.woff2") format("woff2"); }

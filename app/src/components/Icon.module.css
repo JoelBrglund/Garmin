@@ -1,0 +1,10 @@
+/* Icons (site/style.css section 11). A global `svg { display: block }` exists, so an icon inside text sits in a flex row. */
+.icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.25em; }
+.tile { fill: var(--c); }
+.glyph { color: var(--ink); fill: currentColor; }
+.box { display: block; width: 44px; height: 44px; flex: none; }
+.box .icon { width: 44px; height: 44px; vertical-align: 0; }
+@media (forced-colors: active) {
+  .badge .tile { fill: ButtonFace; stroke: ButtonText; stroke-width: 1; }
+  .glyph { color: ButtonText; }
+}

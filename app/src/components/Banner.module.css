@@ -1,0 +1,2 @@
+.banner { margin: 0 max(16px, env(safe-area-inset-left)) 10px; padding: 12px 14px; border-radius: var(--r-tile); background: var(--surface-2); border-left: 3px solid var(--warning); font-size: 0.9375rem; color: var(--text-2); }
+@media (forced-colors: active) { .banner { border: 1px solid CanvasText; } }
