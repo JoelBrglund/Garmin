@@ -107,11 +107,13 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
       await axe(page, `${tag} (everything open)`);
       await page.screenshot({ path: path.join(SHOTS, `recovery-${variant}-${width}.png`), fullPage: true });
     }
-    if (variant === "full" && width === 390) {
+    if (variant === "full" && width !== 1280) {
       // 200 % text
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       await page.waitForTimeout(300);
       ok(await noSideways(page), `${tag}: no sideways scroll at 200% text`);
+      const spill = await page.evaluate(() => [...document.querySelectorAll("#view ul > li")].filter((li) => li.getBoundingClientRect().right > li.parentElement.getBoundingClientRect().right + 1).length);
+      ok(spill === 0, `${tag}: list rows stay inside their list at 200% text`);
       await page.screenshot({ path: path.join(SHOTS, `recovery-${variant}-${width}-200pct.png`), fullPage: true });
       await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
     }
