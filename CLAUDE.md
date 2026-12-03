@@ -69,6 +69,7 @@ Then open http://localhost:8000. (The browser only allows decryption on `localho
 
 ## Testing changes
 
+- **Unit tests** live in `tests/` (stdlib `unittest`, no extra packages, no network beyond localhost, no real data or key). Run `.venv\Scripts\python -m unittest discover -s tests -v` from the repository folder (about 1 s). They cover encryption, the incremental merge (`merge_days`, `merge_activities`, `full_fetch_reason`), the row builders, retries and a full `main()` run against a fake Garmin client. Run them after any change in `fetch/` and add a test when you change merge, retry or encryption behaviour. The workflow runs them before every publish.
 - Test against real data without touching the real passphrase: run the fetcher, then `DASHBOARD_PASSPHRASE="test passphrase 1234" python fetch/encrypt.py`, copy `site/` to a scratch folder, move `data.enc` there, and serve that folder. Don't leave `site/data.enc` in the repo.
 - Browser checks use Playwright with the installed Chrome (`p.chromium.launch(channel="chrome")`); it is installed in `.venv` for testing only and is not in `requirements.txt`. Check phone (390 px) and desktop widths, light and dark mode, and that the console shows no errors (including blocked-by-CSP messages).
 - Headless `chrome --dump-dom/--screenshot` doesn't wait for the unlock, so use Playwright instead. Node.js and the `gh` CLI are not installed; check workflow runs via the public API (`https://api.github.com/repos/JoelBrglund/Garmin/actions/runs`).

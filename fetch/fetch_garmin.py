@@ -259,6 +259,26 @@ def full_fetch_reason(prev: dict | None, today: date) -> str | None:
     return None
 
 
+def merge_days(prev_days: list[dict], new_days: dict[str, dict], history_start: date) -> dict[str, dict]:
+    """Older days come from the previous data; re-downloaded days are laid over them, so a data type
+    that failed this time (see errors) keeps its previous values instead of vanishing."""
+    merged = {d["date"]: d for d in prev_days if d.get("date", "") >= history_start.isoformat()}
+    for k, row in new_days.items():
+        merged[k] = {**merged.get(k, {}), **row}
+    return merged
+
+
+def merge_activities(prev_activities: list[dict], new_activities: list[dict], history_start: date,
+                     window_start: date, failed: bool) -> list[dict]:
+    """Keep older activities from the previous data; if the download failed, keep the recent ones too."""
+    kept = {a["activityId"]: a for a in prev_activities
+            if a.get("activityId") is not None
+            and history_start.isoformat() <= str(a.get("startTimeLocal", ""))[:10]
+            and (failed or str(a.get("startTimeLocal", ""))[:10] < window_start.isoformat())}
+    kept.update({a["activityId"]: a for a in new_activities if a.get("activityId") is not None})
+    return list(kept.values()) + [a for a in new_activities if a.get("activityId") is None]
+
+
 def main() -> None:
     key = load_api_key()
     with PersonalApiAuthenticator() as auth:
@@ -323,14 +343,8 @@ def main() -> None:
                 break
 
         if incremental:
-            # Keep older activities from the previous data; if the download failed, keep the recent ones too.
             failed = any(e.startswith("activities") for e in errors)
-            kept = {a["activityId"]: a for a in prev["activities"]
-                    if a.get("activityId") is not None
-                    and history_start.isoformat() <= str(a.get("startTimeLocal", ""))[:10]
-                    and (failed or str(a.get("startTimeLocal", ""))[:10] < start.isoformat())}
-            kept.update({a["activityId"]: a for a in activities if a.get("activityId") is not None})
-            activities = list(kept.values()) + [a for a in activities if a.get("activityId") is None]
+            activities = merge_activities(prev["activities"], activities, history_start, start, failed)
 
         hr_day = safe("heart rate (today)", lambda: c.get_daily_heart_rate(today), {}) or {}
         bb_day = safe("body battery (today)", lambda: c.get_daily_body_battery(today, today), []) or []
@@ -358,12 +372,7 @@ def main() -> None:
         print(f"Hevy: {len(hevy['workouts'])} workouts, {len(hevy['templates'])} exercise types")
 
     if incremental:
-        # Older days come from the previous data; re-downloaded days are laid over them, so a data type
-        # that failed this time (see errors) keeps its previous values instead of vanishing.
-        merged = {d["date"]: d for d in prev["days"] if d.get("date", "") >= history_start.isoformat()}
-        for k, row in days.items():
-            merged[k] = {**merged.get(k, {}), **row}
-        days = merged
+        days = merge_days(prev["days"], days, history_start)
 
     data = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
