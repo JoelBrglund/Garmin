@@ -1,0 +1,42 @@
+.verdict { display: grid; gap: 6px; margin: 2px 0 18px; max-width: 46rem; }
+.reason { margin: 0; color: var(--text-2); line-height: 1.45; }
+.verdict p:last-child { margin: 0; }
+
+/* The grid: explicit columns by the width of the card, and the last tile always spans the rest of its row. */
+.wrap { container-type: inline-size; }
+.tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 44px; padding: 14px 14px 12px; text-align: left;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile);
+}
+.label { font-size: 0.875rem; font-weight: 500; color: var(--text-2); }
+.value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.3em; font: 700 2.5rem/1.05 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; margin-top: 2px; }
+.value small { font: 500 0.875rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); }
+.note { font-size: 0.8125rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+
+@container (min-width: 340px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@container (min-width: 560px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile:last-child:nth-child(odd) { grid-column: auto; }
+  .tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+@container (min-width: 800px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile:last-child:nth-child(3n + 1), .tile:last-child:nth-child(3n + 2) { grid-column: auto; }
+  .tile:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+  .tile:last-child:nth-child(4n + 2) { grid-column: span 3; }
+  .tile:last-child:nth-child(4n + 3) { grid-column: span 2; }
+}
+
+@media (hover: hover) and (pointer: fine) { .tile:hover { background: var(--surface-2); } }
+.tile:active { background: var(--surface-3); }
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: background-color 0.12s ease-out, transform 0.12s ease-out; }
+  .tile:active { transform: scale(0.99); }
+}
+@media (prefers-contrast: more) { .tile { border-width: 2px; } }
+@media (forced-colors: active) { .tile { border-color: CanvasText; } }

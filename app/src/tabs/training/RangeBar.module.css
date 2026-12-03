@@ -1,0 +1,5 @@
+.track { position: relative; height: 12px; border-radius: 6px; background: var(--track); margin: 8px 0 6px; overflow: hidden; }
+.band { position: absolute; top: 0; bottom: 0; background: rgba(255, 255, 255, 0.16); }
+.fill { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 3px; min-width: 3px; }
+.tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--axis); }
+@media (forced-colors: active) { .track { border: 1px solid CanvasText; } .fill { background: Highlight !important; } .tick { background: CanvasText; } }

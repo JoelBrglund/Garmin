@@ -1,0 +1,21 @@
+.body { display: grid; gap: 4px; min-width: 0; }
+.where { margin: 0 0 6px; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 14px 16px; padding: 4px 0 14px; }
+.keyCell { display: grid; gap: 2px; min-width: 0; }
+.keyCell b { font: 700 2.5rem/1 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.keyCell b small { font: 500 0.875rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.keyCell > span { font-size: 0.875rem; color: var(--text-2); }
+.section { border-top: 1px solid var(--line); padding: 14px 0 6px; min-width: 0; }
+.section h3 { font: 600 1.25rem/1.15 var(--font-display); letter-spacing: 0.01em; color: var(--text); margin-bottom: 4px; }
+.zones h4 { margin: 12px 0 6px; font-size: 0.9375rem; color: var(--text-2); font-weight: 600; }
+.zone { padding: 6px 0 8px; }
+.zoneTop { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.9375rem; }
+.zoneTop small { font-size: 0.8125rem; }
+.zoneTop b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.exercises { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.exercises li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.exercises li:first-child { border-top: 0; }
+.exercises li > span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.more { border-top: 1px solid var(--line); padding: 4px 0; }
+.more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+@media (forced-colors: active) { .section, .exercises li, .more { border-color: CanvasText; } }

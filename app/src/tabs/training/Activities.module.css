@@ -1,0 +1,38 @@
+.wrap { display: grid; gap: 14px; min-width: 0; }
+.wrap > * { min-width: 0; }
+.chipIn { display: inline-flex; align-items: center; gap: 8px; }
+.chipIcon { width: 1.25rem; height: 1.25rem; flex: none; }
+.count { margin-left: 8px; font-size: 0.8125rem; font-weight: 600; opacity: 0.8; }
+.chipIn .count { margin-left: 0; }
+
+.logHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
+.logHead h2 { margin: 0; }
+.logHead button { margin-left: auto; }
+.week { margin-top: 14px; min-width: 0; }
+.weekHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin: 0 0 2px; font: 600 1.125rem/1.2 var(--font-display); letter-spacing: 0.01em; color: var(--text); }
+.weekHead span:last-child { font: 400 0.8125rem/1.3 var(--font-ui); letter-spacing: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+
+/* One row: badge and title on top, the sport's numbers under both (full width, so four numbers fit at 390 px). */
+.row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: center; width: 100%; min-width: 0;
+  padding: 12px 0; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); color: var(--text); border-radius: 0;
+}
+.list > li:first-child .row { border-top: 0; }
+.head { display: grid; gap: 1px; min-width: 0; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.when { font-size: 0.875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.meta { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 8px 12px; min-width: 0; }
+.stat { display: grid; gap: 1px; min-width: 0; }
+.stat b { font: 700 1.5rem/1.05 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.stat b small { font: 500 0.75rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); margin-left: 3px; }
+.stat > span { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+@media (min-width: 640px) { .stats { grid-column: 2; } }
+
+.sheetTitle { display: inline-flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--hover); } }
+.row:active { background: var(--press); }
+@media (prefers-reduced-motion: no-preference) { .row { transition: background-color 0.12s ease-out; } }
+@media (forced-colors: active) { .row { border-color: CanvasText; } }
