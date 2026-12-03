@@ -1,6 +1,5 @@
-// Navigation: a bar at the bottom on phones, a sidebar from 900 px (same buttons, CSS decides). Five tabs.
-// The Strength tab only shows when the data has Hevy workouts (data.hevy), as before.
-import { data, tab, TABS } from "../state/store.js";
+// Navigation: a bar at the bottom on phones, a sidebar from 900 px (same buttons, CSS decides). Four tabs (Strength is hidden, see state/store.js).
+import { tab, TABS } from "../state/store.js";
 import s from "./TabBar.module.css";
 
 const ICONS = {
@@ -12,14 +11,13 @@ const ICONS = {
 };
 
 export function TabBar() {
-  const hasHevy = !!data.value?.hevy;
   return (
     <nav class={s.tabbar} aria-label="Sections">
       {TABS.map((t) => {
         const on = tab.value === t.id;
         return (
           <button key={t.id} type="button" data-tab={t.id} class={on ? s.active : ""} aria-current={on ? "page" : undefined}
-            hidden={t.id === "strength" && !hasHevy} onClick={() => { tab.value = t.id; }}>
+            onClick={() => { tab.value = t.id; }}>
             <span class={s.ic}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[t.id]}</svg></span>{t.label}
           </button>
         );

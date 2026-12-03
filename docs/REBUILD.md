@@ -141,3 +141,7 @@ if the old workflow is wanted (it expects `site/data.enc`; `DATA_ENC_OUT=site/da
 all five tabs by click and keyboard (Tab order, Enter/Space), remember/lock/changed-passphrase, refresh against mocked GitHub
 (`contents` 200/304/404, workflow dispatch, 401), offline reload through the service worker, axe clean, no console errors or CSP violations,
 app served under `/Garmin/`.
+
+## Strength tab is hidden (2026-12-03)
+
+The Strength tab is out of the tab bar on purpose. The code stays in `app/src/tabs/strength/` and in `VIEWS` (`app/src/tabs/index.jsx`). To bring it back: add `{ id: "strength", label: "Strength" }` to `TABS` in `app/src/state/store.js` and `["strength", "Strength"]` to `TABS` in `app/scripts/e2e.mjs`, restore the Hevy-only visibility rule in `TabBar.jsx` if you want it, and run `node scripts/e2e-strength.mjs` (dormant until then).

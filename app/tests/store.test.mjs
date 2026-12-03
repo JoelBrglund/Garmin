@@ -25,10 +25,9 @@ test("a day that is no longer in the data is replaced; a valid selection is kept
   assert.equal(day.value, "2026-12-02");
 });
 
-test("the Strength tab falls back to Today when the data has no Hevy block", () => {
-  const d = fixture(); delete d.hevy;
+test("a tab that is not in TABS (Strength is hidden) falls back to Today", () => {
   tab.value = "strength";
-  setData(d);
+  setData(fixture());
   assert.equal(tab.value, "today");
 });
 

@@ -28,7 +28,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const NOW = "2026-12-02T09:30:00Z";
-const TABS = [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"], ["strength", "Strength"]];
+const TABS = [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"]];
 let failures = 0;
 const ok = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"} ${msg}`); if (!cond) failures++; };
 

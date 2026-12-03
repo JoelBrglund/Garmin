@@ -10,7 +10,7 @@ export const TABS = [
   { id: "recovery", label: "Recovery" },
   { id: "training", label: "Training" },
   { id: "schedule", label: "Schedule" },
-  { id: "strength", label: "Strength" },
+  // Strength is hidden on purpose (2026-12-03). Its code is kept in tabs/strength/ and VIEWS. To bring it back, add { id: "strength", label: "Strength" } here and in scripts/e2e.mjs.
 ];
 
 /** "boot" (deciding), "locked" (lock screen) or "ready" (data on screen). */
@@ -48,7 +48,7 @@ export function setData(d, pass = passphrase) {
     if (!day.value || !dates.includes(day.value)) day.value = dates.includes(todayStr) ? todayStr : dates[dates.length - 1];
     const nights = d.days.filter((x) => x.sleep).map((x) => x.date);
     if (!night.value || !nights.includes(night.value)) night.value = nights[nights.length - 1] || null;
-    if (tab.value === "strength" && !d.hevy) tab.value = "today";
+    if (!TABS.some((t) => t.id === tab.value)) tab.value = "today";
   });
 }
 

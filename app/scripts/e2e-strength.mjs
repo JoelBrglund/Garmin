@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// DORMANT: the Strength tab is hidden (state/store.js TABS). This script fails until the tab is added back there.
 // Browser checks of the Strength tab on the BUILT app (app/dist), in Chrome via Playwright.
 //   npm run build && node scripts/e2e-strength.mjs [--shots DIR]      (PYTHON=... for the fixture; see e2e-ss-lib.mjs)
 // Variants: full, short-history, no-activities (Hevy kept), no-summary (Hevy but no summary), no-hevy and bare (tab hidden).

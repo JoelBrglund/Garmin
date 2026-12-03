@@ -31,7 +31,7 @@ test("the page has no inline script, inline style, or on* handler", () => {
 });
 
 test("the five tabs, in order", () => {
-  assert.deepEqual(TABS.map((t) => t.id), ["today", "recovery", "training", "schedule", "strength"]);
+  assert.deepEqual(TABS.map((t) => t.id), ["today", "recovery", "training", "schedule"]);
   for (const t of TABS) assert.ok(fs.existsSync(path.join(ROOT, "src/tabs", t.id, "index.jsx")), t.id);
 });
 
