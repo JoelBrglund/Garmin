@@ -10,3 +10,4 @@ site/data.enc
 .venv/
 __pycache__/
 *.pyc
+tools/ui/baseline/
