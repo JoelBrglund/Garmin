@@ -6,8 +6,8 @@
 const CACHE = "garmin-07faa41392";
 const SHELL = [
   "./", "index.html", "style.css", "app.js", "calendar-sync.js", "js/analysis.js", "js/charts.js",
-  "js/config.js", "js/crypto.js", "js/hevy.js", "js/html.js", "js/lock.js", "js/main.js", "js/prepare.js",
-  "js/refresh.js", "js/schedule-actions.js", "js/schedule.js", "js/state.js", "js/status.js", "js/ui.js",
+  "js/config.js", "js/crypto.js", "js/fold.js", "js/hevy.js", "js/html.js", "js/lock.js", "js/main.js", "js/prepare.js",
+  "js/refresh.js", "js/schedule-actions.js", "js/schedule.js", "js/spark.js", "js/state.js", "js/status.js", "js/ui.js",
   "js/updates.js", "js/util.js", "js/views/activities.js", "js/views/fitness.js", "js/views/render.js",
   "js/views/schedule.js", "js/views/sleep.js", "js/views/strength.js", "js/views/today.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"
