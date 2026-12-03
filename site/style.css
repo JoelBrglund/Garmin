@@ -597,3 +597,9 @@ details[open] > summary::before { opacity: 1; }
 @media (max-width: 899px) { .tabbar button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } }
 .topbar > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .topbar-actions { flex: none; }
+
+/* QA fixes */
+/* Large text on a narrow phone: the long "Reset to the standard week" button wrapped nowhere and pushed the page 109 px sideways at 200 % text */
+.note .link-btn { white-space: normal; max-width: 100%; text-align: center; }
+/* Keyboard focus must not end up hidden behind the fixed bottom tab bar (WCAG 2.4.11): scrolling to a focused item leaves room for it */
+@media (max-width: 899px) { html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } }

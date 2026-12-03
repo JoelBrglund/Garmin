@@ -221,14 +221,33 @@ function openActivity(id) {
 
   setHtml($("#sheet-title"), h`<span class="with-icon">${raw(activityIcon(a.type))}<span>${a.activityName || humanize(a.type)}</span></span>`);
   setHtml($("#sheet-body"), h`<div class="grid2" style="grid-template-columns:1fr">${cards}</div>`);
+  sheetOpener = document.activeElement; // keyboard users: focus moves into the dialog and comes back here on close
   $("#sheet").hidden = false;
   $("#sheet-body").parentElement.scrollTop = 0;
+  $("#sheet-close").focus({ preventScroll: true });
+}
+
+let sheetOpener = null;
+function closeSheet() {
+  if ($("#sheet").hidden) return;
+  $("#sheet").hidden = true;
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus({ preventScroll: true });
+  sheetOpener = null;
 }
 
 export function bindActivities() {
-  $("#sheet-close").addEventListener("click", () => { $("#sheet").hidden = true; });
-  $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("#sheet").hidden = true; });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") $("#sheet").hidden = true; });
+  $("#sheet-close").addEventListener("click", closeSheet);
+  $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
+  addEventListener("keydown", (e) => {
+    if ($("#sheet").hidden) return;
+    if (e.key === "Escape") return closeSheet();
+    if (e.key !== "Tab") return; // keep Tab inside the open dialog (it is aria-modal)
+    const stops = [...$("#sheet").querySelectorAll("button, a[href], summary, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter((x) => x.offsetParent !== null);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1], inside = $("#sheet").contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+  });
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) openActivity(b.dataset.act); });
 }
 

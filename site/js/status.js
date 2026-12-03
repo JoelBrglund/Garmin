@@ -30,6 +30,6 @@ export function showUpdated() {
   note.hidden = !(issue && noteOpen);
   if (!bound) { // one listener on the line: its content is rebuilt on every draw
     bound = true;
-    $("#updated").addEventListener("click", (e) => { if (e.target.closest(".data-chip")) { noteOpen = !noteOpen; showUpdated(); } });
+    $("#updated").addEventListener("click", (e) => { if (e.target.closest(".data-chip")) { noteOpen = !noteOpen; showUpdated(); const again = $(".data-chip"); if (again) again.focus({ preventScroll: true }); } });
   }
 }
