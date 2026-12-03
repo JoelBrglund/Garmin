@@ -64,8 +64,8 @@ async function calCall(payload) {
   } finally { clearTimeout(t); }
   let out = null;
   try { out = JSON.parse(text); } catch { /* not JSON */ }
-  if (!out) throw Object.assign(new Error(res.ok ? "Google did not answer as expected. Check that the script is deployed with access set to Anyone." : `Google returned an error (${res.status}).`), { fatal: res.ok });
-  if (!out.ok) throw Object.assign(new Error(out.error === "unauthorized" ? "Google rejected the secret. The secret in the script and the GOOGLE_CALENDAR_SECRET key must be identical." : `Calendar script error: ${out.error}`), { fatal: out.error === "unauthorized" || out.error === "bad request" });
+  if (!out) throw Object.assign(new Error(res.ok ? "Google did not answer as expected. Deploy the script again with access set to Anyone." : `Google returned an error (${res.status}). Try again in a few minutes.`), { fatal: res.ok });
+  if (!out.ok) throw Object.assign(new Error(out.error === "unauthorized" ? "Google rejected the secret. Make the secret in the script identical to the GOOGLE_CALENDAR_SECRET key." : `Calendar script error: ${out.error}`), { fatal: out.error === "unauthorized" || out.error === "bad request" });
   return out;
 }
 
@@ -89,7 +89,7 @@ async function calendarSync(reason = "edit") {
     const r = await calCall({ action: "sync", from: w.from, to: w.to, events: w.events });
     calSave({ ...calLoad(), sig, at: Date.now(), base: sig });
     calRun.retries = 0;
-    calSetStatus("ok", `Synced just now · ${w.events.length} session${w.events.length === 1 ? "" : "s"}${r.created || r.deleted || r.updated ? ` (${[r.created && `${r.created} added`, r.updated && `${r.updated} updated`, r.deleted && `${r.deleted} removed`].filter(Boolean).join(", ")})` : ""}`);
+    calSetStatus("ok", `Synced just now: ${w.events.length} session${w.events.length === 1 ? "" : "s"}${r.created || r.deleted || r.updated ? ` (${[r.created && `${r.created} added`, r.updated && `${r.updated} updated`, r.deleted && `${r.deleted} removed`].filter(Boolean).join(", ")})` : ""}`);
   } catch (e) {
     const msg = e.name === "AbortError" ? "Google took too long to answer" : e.message || "Sync failed";
     if (e.fatal) { calRun.retries = 0; calSetStatus("error", msg); } // retrying a wrong secret or setup mistake is pointless
@@ -119,10 +119,10 @@ window.addEventListener("online", () => { if (calRun.status === "retry") { calRu
 
 export function calendarCard(view) {
   const on = !!calConfig();
-  const el = section(view, h`<details id="cal-card"><summary>Google Calendar · <span id="cal-status" role="status">${calStatusText()}</span></summary>
-    ${on ? h`<p class="note">Your next 7 days of training are kept in Google Calendar as a separate all-day event for each session, for example “Lower lift 60 min” and “Swim 60 min”, in their own “Training” calendar. It updates by itself whenever the plan changes, and only ever touches events it created.</p>
+  const el = section(view, h`<details id="cal-card"><summary>Google Calendar <span id="cal-status" role="status">${calStatusText()}</span></summary>
+    ${on ? h`<p class="note">The next 7 days of training are copied to Google Calendar as one all-day event per session, such as “Lower lift 60 min” or “Swim 60 min”, in the calendar you chose in the script. It updates whenever the plan changes and only touches events it created.</p>
       <p class="note"><button class="link-btn" id="cal-sync" data-cal="sync">Sync now</button> <button class="link-btn" id="cal-test" data-cal="test">Test connection</button></p>`
-    : h`<p class="note">Not connected. Follow calendar-bridge/SETUP.md in the project to turn this on (about 10 minutes, once).</p>`}</details>`);
+    : h`<p class="note">Not connected. To turn it on, follow calendar-bridge/SETUP.md in the project. It takes about 10 minutes, once.</p>`}</details>`);
   el.querySelectorAll("[data-cal]").forEach((b) => b.addEventListener("click", async () => {
     if (b.dataset.cal === "sync") { calRun.retries = 0; calendarSync("manual"); return; }
     calSetStatus("syncing");

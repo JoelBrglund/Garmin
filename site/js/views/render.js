@@ -17,12 +17,12 @@ const TITLES = { today: "Today", sleep: "Sleep", activities: "Activities", sched
 export function renderApp() {
   $("#tooltip").hidden = true;
   if (state.tab === "strength" && !DATA.hevy) state.tab = "today";
-  document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+  document.querySelectorAll(".tabbar button").forEach((b) => { const on = b.dataset.tab === state.tab; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("#view-title").textContent = TITLES[state.tab];
   showUpdated();
   setHtml($("#warnings"), h`${
-    state.tab === "today" && latestDate() < localToday() ? h`<div class="banner">Garmin hasn't received today's data from your watch yet, so this shows ${relDay(latestDate()) === "Yesterday" ? "yesterday" : fmtDay(latestDate())}'s data. Open the Garmin Connect app on your phone to sync the watch, then press refresh.</div>` : ""}${
-    DATA.demo ? h`<div class="banner">Preview: the lifting data is made up to show how Hevy would look. Your Garmin data is real and unchanged.</div>` : ""}`);
+    state.tab === "today" && latestDate() < localToday() ? h`<div class="banner">Garmin has no data for today yet, so this shows ${relDay(latestDate()) === "Yesterday" ? "yesterday" : fmtDay(latestDate())}'s data. Open the Garmin Connect app on your phone to sync your watch, then press refresh.</div>` : ""}${
+    DATA.demo ? h`<div class="banner">Preview: the lifting data is made up to show how Hevy looks. Your Garmin data is real.</div>` : ""}`);
   const view = $("#view");
   view.replaceChildren();
   view.dataset.tab = state.tab;

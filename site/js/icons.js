@@ -72,7 +72,7 @@ export function activityIcon(typeKey) {
 /** Schedule session kinds ("lift-upper", "swim", "climb", ...) as Garmin type keys, so one icon set serves both. */
 export const SCHEDULE_TYPE = Object.freeze({
   "lift-upper": "strength_training", "lift-lower": "strength_training",
-  swim: "lap_swimming", climb: "indoor_climbing", bike: "cycling", run: "running",
+  swim: "lap_swimming", climb: "indoor_climbing", bike: "indoor_cycling", run: "running", // winter plan: the bike session is indoors
 });
 
 /** The badge in a sized wrapper: the Activities list row, Today's plan and other places that want a fixed 44 px (CSS `.act-icon`) tile. */

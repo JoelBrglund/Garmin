@@ -14,7 +14,7 @@ export async function unlock(passphrase, remember) {
   try {
     setData(await decrypt(blob, passphrase));
   } catch (e) {
-    if (e.name === "OperationError") throw new Error("Wrong passphrase.");
+    if (e.name === "OperationError") throw new Error("Wrong passphrase. Check it and try again.");
     throw e;
   }
   setPass(passphrase);
