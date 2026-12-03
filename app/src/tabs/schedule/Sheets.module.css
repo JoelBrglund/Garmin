@@ -1,0 +1,14 @@
+.list { display: grid; gap: 8px; }
+.step { margin: 0; font-size: 0.9375rem; color: var(--text-2); }
+.lengths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choice { display: block; width: 100%; min-height: 52px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 1rem; text-align: left; }
+.choice:disabled { opacity: 0.45; }
+.kind { display: flex; align-items: center; gap: 12px; }
+.badge { flex: none; display: block; }
+.badge svg { width: 2rem; height: 2rem; }
+.text { display: grid; gap: 2px; min-width: 0; }
+.note { font-size: 0.8125rem; color: var(--muted); }
+.list .back { min-height: 44px; justify-self: start; }
+@media (hover: hover) and (pointer: fine) { .choice:not(:disabled):hover { background: var(--surface-3); } }
+.choice:not(:disabled):active { background-color: var(--press); }
+@media (forced-colors: active) { .choice { border: 1px solid CanvasText; } }

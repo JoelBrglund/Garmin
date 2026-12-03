@@ -87,7 +87,11 @@ export const SCH = {
   skeleton: { 1: ["lift-upper"], 2: ["lift-lower", "swim"], 3: ["climb"], 4: ["swim"], 5: ["lift-upper"], 6: [], 0: ["climb"] },
   addOnMax: 45,                  // no extra cardio session is ever longer than this (minutes)
   maxRamp: 1.15,                 // never plan more than +15% over last week's load
-  lowReadiness: 55, freeDayReadiness: 65,
+  // Recovery verdict levels from the data layer (summary.recovery.verdict.level, docs/DATA.md). "easy" takes the place of the old
+  // readiness score under 55: no extra cardio for two days, no tempo bike, no free-day session, a 10% lower target.
+  // "steady" (the old 55-65 band) only blocks the optional free-day session. An older verdict than verdictMaxAgeDays is ignored.
+  levels: ["go", "steady", "easy", "unknown"],
+  lowLevels: ["easy"], freeDayLevels: ["go", "unknown"], verdictMaxAgeDays: 2,
   winter: [10, 11, 0, 1, 2, 3],  // Nov-Apr: running is on a treadmill, so it is kept low
   deload: { after: 3, minShare: 0.85, mult: 0.7 }, // Improve: after 3 normal weeks in a row, the next one is easy (about 70% of target)
   tempoLoad: [1, 1.1, 1.2, 1.3], // harder bike sessions load more per minute

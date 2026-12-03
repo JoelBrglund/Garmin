@@ -1,0 +1,10 @@
+.groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.group { display: grid; gap: 2px; min-width: 0; }
+.swatch { height: 4px; border-radius: 2px; margin-bottom: 8px; }
+.name { font-size: 0.8125rem; color: var(--muted); }
+.num { font: 700 2.25rem/1 var(--font-num); }
+.stack { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; margin: 12px 0 8px; }
+.stack > span { display: block; height: 100%; min-width: 3px; }
+.muscle { padding: 6px 0; }
+.top { display: flex; justify-content: space-between; font-size: 0.9375rem; }
+.top span { color: var(--text-2); }

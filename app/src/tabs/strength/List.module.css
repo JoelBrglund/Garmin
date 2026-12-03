@@ -1,0 +1,6 @@
+.list { display: grid; }
+.item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.item:first-child { border-top: 0; }
+.itemLabel { color: var(--text-2); flex: 1 1 8rem; min-width: 0; }
+.itemValue { margin-left: auto; text-align: right; font-weight: 550; min-width: 0; }
+@media (forced-colors: active) { .item { border-color: CanvasText; } }
