@@ -1,0 +1,241 @@
+// The Activities tab, the activity list used elsewhere and the activity detail sheet.
+
+import { chartCard } from "../charts.js";
+import { exName, hevyLoad, hevyStats, lift, volText } from "../hevy.js";
+import { rows, stackBar, tile } from "../html.js";
+import { DATA, state } from "../state.js";
+import { $, css, render, section } from "../ui.js";
+import {
+  actColorVar,
+  actDate,
+  actTime,
+  addDays,
+  clockStr,
+  dist,
+  dur,
+  elev,
+  esc,
+  fmtDay,
+  humanize,
+  isRide,
+  isRun,
+  isSwim,
+  localToday,
+  metric,
+  mondayOf,
+  num,
+  nz,
+  pace,
+  paceUnit,
+  speed,
+  temp,
+  weekly,
+  weight
+} from "../util.js";
+
+/* ---------- Activities ---------- */
+
+const ACT_ICON = { running: "🏃", trail_running: "🏃", treadmill_running: "🏃", walking: "🚶", hiking: "🥾",
+  cycling: "🚴", road_biking: "🚴", mountain_biking: "🚵", indoor_cycling: "🚴", lap_swimming: "🏊", open_water_swimming: "🏊",
+  strength_training: "🏋️", yoga: "🧘", cardio: "❤️", hiit: "🔥", rowing: "🚣", indoor_rowing: "🚣",
+  cross_country_skiing: "⛷️", resort_skiing: "⛷️", elliptical: "⚙️", stair_climbing: "🪜" };
+
+function swimPace(mps) { // per 100 m (or 100 yd)
+  const per = metric() ? 100 : 91.44;
+  return nz(mps) && mps > 0 ? `${dur(per / mps, "clock")} ${metric() ? "/100 m" : "/100 yd"}` : "–";
+}
+
+function actSpeed(a) {
+  if (isSwim(a)) return swimPace(a.averageSpeed);
+  if (isRide(a)) return speed(a.averageSpeed);
+  if (a.distance > 0) return `${pace(a.averageSpeed)} ${paceUnit()}`;
+  return null;
+}
+
+function actSummary(a) {
+  const st = [];
+  if (a.distance > 0) st.push(["", dist(a.distance)]);
+  st.push(["", dur(actTime(a), "clock")]);
+  const sp = actSpeed(a); if (sp) st.push(["", sp]);
+  if (a.hevy) {
+    const h = hevyStats(a.hevy);
+    st.push(["", `${num(h.exercises)} exercises`], ["Sets", num(h.sets)], ["", volText(h.volume)]);
+  } else {
+    if (a.totalSets) st.push(["Sets", num(a.activeSets ?? a.totalSets)]);
+    if (a.totalReps) st.push(["Reps", num(a.totalReps)]);
+  }
+  if (a.averageHR) st.push(["♥", `${num(a.averageHR)} bpm`]);
+  if (a.trainingEffectLabel) st.push(["", humanize(a.trainingEffectLabel)]);
+  return st.map(([k, v]) => `<span>${k ? esc(k) + " " : ""}<b>${esc(v)}</b></span>`).join("");
+}
+
+function actItem(a) {
+  const when = `${fmtDay(a.startTimeLocal.slice(0, 10))} · ${clockStr(a.startTimeLocal)}`;
+  return `<button class="act" data-act="${a.activityId}">
+    <span class="act-icon" style="--c: var(${actColorVar(a.type) || "--accent"})" aria-hidden="true">${ACT_ICON[a.type] || "⏱️"}</span>
+    <span><span class="act-name">${esc(a.activityName || humanize(a.type))}</span>
+    <span class="act-meta"> · ${esc(humanize(a.type))}</span>
+    <div class="act-meta">${esc(when)}${a.locationName ? " · " + esc(a.locationName) : ""}</div>
+    <div class="act-stats">${actSummary(a)}</div></span></button>`;
+}
+
+export function actList(list, empty = "No activities.") {
+  return list.length ? list.map(actItem).join("") : `<p class="empty">${empty}</p>`;
+}
+
+const HR_COLORS = () => ["--o1", "--o2", "--o3", "--o4", "--o5"].map(css);
+function zones(a, prefix, label) {
+  const vals = [1, 2, 3, 4, 5].map((z) => a[`${prefix}${z}`] || 0);
+  if (!vals.some((v) => v > 0)) return "";
+  const c = HR_COLORS();
+  return `<h3 style="margin-top:10px">${label}</h3>` + stackBar(vals.map((v, i) => ({ label: `Zone ${i + 1}`, value: v, color: c[i], text: dur(v, "clock") })));
+}
+
+const KNOWN = new Set(["activityId", "activityName", "type", "startTimeLocal", "startTimeGMT", "endTimeGMT", "beginTimestamp",
+  "sportTypeId", "eventType", "exerciseSets", "manufacturer", "isFavorite", "favorite", "hasImages", "hasVideo", "isParent", "parent",
+  "isAutoCalcCalories", "autoCalcCalories", "isElevationCorrected", "elevationCorrected", "isDecoDive", "decoDive", "qualifyingDive",
+  "isManualActivity", "manualActivity", "isPR", "pr", "deviceId", "unitOfPoolLength"]);
+
+function openActivity(id) {
+  const a = DATA.activities.find((x) => String(x.activityId) === String(id));
+  if (!a) return;
+  const used = new Set(KNOWN);
+  const u = (...keys) => { keys.forEach((k) => used.add(k)); };
+  const sec = (title, list) => { const r = rows(list); return r.includes("No data.") ? "" : `<section class="card"><h2>${esc(title)}</h2>${r}</section>`; };
+
+  // Calories, intensity minutes, Body Battery etc. are left to "All other fields" at the bottom.
+  u("duration", "movingDuration", "elapsedDuration", "distance", "averageSpeed", "maxSpeed", "avgGradeAdjustedSpeed", "steps", "lapCount", "locationName");
+  let html = sec("Overview", [
+    ["Date", `${fmtDay(a.startTimeLocal.slice(0, 10), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`],
+    ["Start", clockStr(a.startTimeLocal)],
+    ["Location", a.locationName ? esc(a.locationName) : null],
+    ["Distance", a.distance > 0 ? dist(a.distance) : null],
+    ...(isSwim(a) ? [
+      ["Total time", dur(actTime(a), "clock")],
+      ["Swim time", a.movingDuration ? dur(a.movingDuration, "clock") : null],
+      ["Rest time", a.movingDuration ? dur(Math.max(0, actTime(a) - a.movingDuration), "clock") : null],
+    ] : [
+      ["Time", dur(a.duration, "clock")],
+      ["Moving time", a.movingDuration && Math.abs(a.movingDuration - a.duration) > 5 ? dur(a.movingDuration, "clock") : null],
+      ["Elapsed time", a.elapsedDuration && Math.abs(a.elapsedDuration - a.duration) > 5 ? dur(a.elapsedDuration, "clock") : null],
+    ]),
+    [isRide(a) ? "Avg speed" : isSwim(a) ? "Avg pace (while swimming)" : "Avg pace", actSpeed(a)],
+    [isRide(a) ? "Max speed" : "Best pace", a.maxSpeed && a.distance > 0 && !isSwim(a) ? (isRide(a) ? speed(a.maxSpeed) : `${pace(a.maxSpeed)} ${paceUnit()}`) : null],
+    ["Grade adjusted pace", a.avgGradeAdjustedSpeed && isRun(a) ? `${pace(a.avgGradeAdjustedSpeed)} ${paceUnit()}` : null],
+    ["Steps", a.steps ? num(a.steps) : null],
+    ["Laps", a.lapCount ? num(a.lapCount) : null],
+  ]);
+
+  u("averageHR", "maxHR", "minHR");
+  for (let z = 1; z <= 5; z++) u(`hrTimeInZone_${z}`, `powerTimeInZone_${z}`);
+  if (a.averageHR || a.maxHR) html += `<section class="card"><h2>Heart rate</h2>${rows([["Average", a.averageHR ? `${num(a.averageHR)} bpm` : null], ["Max", a.maxHR ? `${num(a.maxHR)} bpm` : null]])}${zones(a, "hrTimeInZone_", "Time in heart rate zones")}</section>`;
+
+  u("aerobicTrainingEffect", "anaerobicTrainingEffect", "aerobicTrainingEffectMessage", "anaerobicTrainingEffectMessage", "trainingEffectLabel", "activityTrainingLoad");
+  html += sec("Training effect", [
+    ["Primary benefit", a.trainingEffectLabel ? esc(humanize(a.trainingEffectLabel)) : null],
+    ["Aerobic", nz(a.aerobicTrainingEffect) ? `${num(a.aerobicTrainingEffect, 1)} <span class="muted">${esc(humanize(a.aerobicTrainingEffectMessage))}</span>` : null],
+    ["Anaerobic", nz(a.anaerobicTrainingEffect) ? `${num(a.anaerobicTrainingEffect, 1)} <span class="muted">${esc(humanize(a.anaerobicTrainingEffectMessage))}</span>` : null],
+    ["Training load", nz(a.activityTrainingLoad) ? num(a.activityTrainingLoad) : null],
+  ]);
+
+  u("averageRunningCadenceInStepsPerMinute", "maxRunningCadenceInStepsPerMinute", "maxDoubleCadence", "avgStrideLength", "avgGroundContactTime",
+    "avgVerticalOscillation", "avgVerticalRatio", "avgPower", "maxPower", "normPower");
+  html += sec("Running dynamics & power", [
+    ["Avg cadence", a.averageRunningCadenceInStepsPerMinute ? `${num(a.averageRunningCadenceInStepsPerMinute)} spm` : null],
+    ["Max cadence", a.maxRunningCadenceInStepsPerMinute ? `${num(a.maxRunningCadenceInStepsPerMinute)} spm` : null],
+    ["Stride length", a.avgStrideLength ? (metric() ? `${num(a.avgStrideLength / 100, 2)} m` : `${num(a.avgStrideLength / 30.48, 2)} ft`) : null],
+    ["Ground contact time", a.avgGroundContactTime ? `${num(a.avgGroundContactTime)} ms` : null],
+    ["Vertical oscillation", a.avgVerticalOscillation ? `${num(a.avgVerticalOscillation, 1)} cm` : null],
+    ["Vertical ratio", a.avgVerticalRatio ? `${num(a.avgVerticalRatio, 1)} %` : null],
+    ["Avg power", a.avgPower ? `${num(a.avgPower)} W` : null],
+    ["Max power", a.maxPower ? `${num(a.maxPower)} W` : null],
+    ["Normalized power", a.normPower ? `${num(a.normPower)} W` : null],
+  ]);
+  const pz = zones(a, "powerTimeInZone_", "Time in power zones");
+  if (pz) html += `<section class="card">${pz}</section>`;
+
+  u("poolLength", "activeLengths", "strokes", "avgStrokes", "averageSwolf", "averageSwimCadenceInStrokesPerMinute", "avgStrokeDistance");
+  if (isSwim(a)) html += sec("Swimming", [
+    ["Pool length", a.poolLength ? `${num(a.poolLength / 100, 1)} m` : null],
+    ["Lengths", a.activeLengths ? num(a.activeLengths) : null],
+    ["Total strokes", a.strokes ? num(a.strokes) : null],
+    ["Avg strokes per length", a.avgStrokes ? num(a.avgStrokes, 1) : null],
+    ["Avg SWOLF", a.averageSwolf ? num(a.averageSwolf) : null],
+    ["Avg stroke rate", a.averageSwimCadenceInStrokesPerMinute ? `${num(a.averageSwimCadenceInStrokesPerMinute)} strokes/min` : null],
+    ["Avg distance per stroke", a.avgStrokeDistance ? `${num(a.avgStrokeDistance, 2)} m` : null],
+  ]);
+
+  u("totalSets", "activeSets", "totalReps");
+  if (a.hevy) {
+    const h = hevyStats(a.hevy);
+    const setText = (x) => `${x.kg > 0 ? lift(x.kg) + " × " : ""}${num(x.reps)}`;
+    const tbl = a.hevy.exercises.map((ex) => `<tr><td>${esc(exName(ex))}</td><td>${(ex.sets || []).map((x) => (x.type === "warmup" ? `<span class="muted">${esc(setText(x))}</span>` : esc(setText(x)))).join(", ")}</td></tr>`).join("");
+    html += `<section class="card"><h2>Strength · from Hevy</h2>${rows([["Exercises", num(h.exercises)], ["Hard sets", num(h.sets)], ["Volume", volText(h.volume)], ["Gym load", num(hevyLoad(a.hevy))]])}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Exercises and sets"><table><tr><th>Exercise</th><th>Sets (warm-ups grey)</th></tr>${tbl}</table></div></section>`;
+  } else if (a.totalSets || a.exerciseSets) {
+    const ex = (a.exerciseSets || []).filter((x) => x.sets);
+    const table = ex.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Exercise summary"><table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Volume</th><th>Time</th></tr>${ex.map((x) =>
+      `<tr><td>${esc(humanize(x.category))}</td><td>${num(x.sets)}</td><td>${num(x.reps)}</td><td>${x.volume ? weight(x.volume / 1000) : "–"}</td><td>${dur((x.duration || 0) / 1000, "clock")}</td></tr>`).join("")}</table></div>` : "";
+    html += `<section class="card"><h2>Strength</h2>${rows([["Sets", num(a.activeSets ?? a.totalSets)], ["Reps", num(a.totalReps)]])}${table}</section>`;
+  }
+
+  u("elevationGain", "elevationLoss", "minElevation", "maxElevation", "avgElevation", "maxVerticalSpeed", "minTemperature", "maxTemperature");
+  html += sec("Elevation & temperature", [
+    ["Total ascent", a.elevationGain ? elev(a.elevationGain) : null],
+    ["Total descent", a.elevationLoss ? elev(a.elevationLoss) : null],
+    ["Min / max elevation", nz(a.minElevation) ? `${elev(a.minElevation)} / ${elev(a.maxElevation)}` : null],
+    ["Temperature", nz(a.minTemperature) ? `${temp(a.minTemperature)} – ${temp(a.maxTemperature)}` : null],
+  ]);
+
+  const splits = Object.keys(a).filter((k) => k.startsWith("fastestSplit_"));
+  splits.forEach((k) => used.add(k));
+  if (splits.length) {
+    const label = (m) => ({ 1000: "1 km", 1609: "1 mile", 5000: "5 km", 10000: "10 km", 21098: "Half marathon", 42195: "Marathon" }[m] || `${m} m`);
+    html += sec("Fastest splits", splits.map((k) => +k.split("_")[1]).sort((x, y) => x - y)
+      .map((m) => [label(m), dur(a[`fastestSplit_${m}`], "clock")]));
+  }
+
+  // Anything else Garmin sent, so nothing is hidden.
+  const rest = Object.keys(a).filter((k) => !used.has(k) && (typeof a[k] === "number" || typeof a[k] === "string"));
+  if (rest.length) html += `<section class="card"><details><summary>All other fields (${rest.length})</summary>${rows(rest.map((k) => [humanize(k.replace(/([a-z])([A-Z])/g, "$1_$2")), esc(typeof a[k] === "number" ? num(a[k], 2) : a[k])]))}</details></section>`;
+
+  $("#sheet-title").textContent = `${ACT_ICON[a.type] || ""} ${a.activityName || humanize(a.type)}`;
+  $("#sheet-body").innerHTML = `<div class="grid2" style="grid-template-columns:1fr">${html}</div>`;
+  $("#sheet").hidden = false;
+  $("#sheet-body").parentElement.scrollTop = 0;
+}
+
+export function bindActivities() {
+  $("#sheet-close").addEventListener("click", () => { $("#sheet").hidden = true; });
+  $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("#sheet").hidden = true; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") $("#sheet").hidden = true; });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) openActivity(b.dataset.act); });
+}
+
+export function renderActivities(view) {
+  const types = [...new Set(DATA.activities.map((a) => a.type))];
+  const chips = section(view, ["all", ...types].map((t) =>
+    `<button class="chip ${state.actType === t ? "active" : ""}" data-type="${t}">${t === "all" ? "All" : `${ACT_ICON[t] || ""} ${esc(humanize(t))}`}</button>`).join(""), "chips");
+  chips.querySelectorAll(".chip").forEach((b) => b.onclick = () => { state.actType = b.dataset.type; render(); });
+  const list = DATA.activities.filter((a) => state.actType === "all" || a.type === state.actType);
+
+  // Totals for this week and last 4 weeks
+  const monday = mondayOf(localToday()), four = addDays(localToday(), -27);
+  const sum = (arr) => ({ n: arr.length, t: arr.reduce((x, a) => x + actTime(a), 0), d: arr.reduce((x, a) => x + (a.distance || 0), 0) });
+  const wk = sum(list.filter((a) => actDate(a) >= monday));
+  const m4 = sum(list.filter((a) => actDate(a) >= four));
+  section(view, [
+    tile("This week", `${num(wk.n)}<small> workouts</small>`, `${dur(wk.t)}${wk.d ? " · " + dist(wk.d, 1) : ""}`),
+    tile("Last 4 weeks", `${num(m4.n)}<small> workouts</small>`, `${dur(m4.t)}${m4.d ? " · " + dist(m4.d, 1) : ""}`),
+  ].join(""), "tiles");
+
+  const weeks = weekly(list, (a) => actTime(a) / 3600, 12);
+  chartCard(view, "Training time per week", {
+    type: "bar", labels: weeks.map((w) => fmtDay(w.s, { day: "numeric", month: "short" })), tipLabels: weeks.map((w) => `Week of ${fmtDay(w.s)}`),
+    series: [{ name: "Hours", color: css("--s1"), values: weeks.map((w) => w.v) }], yFmt: (v) => dur(v * 3600), axisFmt: (v) => `${v}h`, xName: "Week",
+  });
+
+  const SHOWN = 7, rest = list.slice(SHOWN);
+  section(view, `<h2>${list.length} ${state.actType === "all" ? "activities" : esc(humanize(state.actType))}</h2>${actList(list.slice(0, SHOWN))}
+    ${rest.length ? `<details><summary>Show all ${list.length} (${rest.length} more)</summary>${rest.map(actItem).join("")}</details>` : ""}`);
+}

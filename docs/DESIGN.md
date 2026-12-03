@@ -1,5 +1,7 @@
 # Dashboard decision log
 
+Note: the dashboard code was split from one `app.js` into ES modules under `site/js/` (see the Layout section of `CLAUDE.md`); where an entry below says "in `app.js`", look in the module that `CLAUDE.md` lists for that function.
+
 This is the decision log: the detailed "what and why" for every feature, formula and tuning constant. `CLAUDE.md` holds the working rules (how to build, test, deploy and keep things secure); read this file when you change or need to understand a specific feature.
 
 ## Contents

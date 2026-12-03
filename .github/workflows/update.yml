@@ -42,7 +42,8 @@ jobs:
       - name: Check code
         run: |
           node --version
-          for f in site/*.js; do node --check "$f"; done
+          # The site is made of ES modules (site/app.js + site/js/**): check every .js file under site/ as a module.
+          find site -name '*.js' -print0 | xargs -0 -n1 sh -c 'node --input-type=module --check < "$0"'
           python -m compileall -q fetch scripts
           if [ -d tests ]; then python -m unittest discover -s tests -v; fi
 

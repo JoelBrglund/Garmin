@@ -6,7 +6,12 @@
 // creates duplicates and never touches events it did not create. See calendar-bridge/SETUP.md.
 //
 // The link and secret come from the encrypted data (DATA.calendar), so they are never public. Without them
-// everything here stays silent. Loaded after app.js; uses its globals (DATA, buildSchedule, schedState, store, ...).
+// everything here stays silent. An ES module imported by the app (the plan itself comes from js/schedule.js).
+
+import { calendarWanted } from "./js/schedule.js";
+import { DATA } from "./js/state.js";
+import { section } from "./js/ui.js";
+import { esc, store } from "./js/util.js";
 
 const CAL = {
   key: "garmin-calendar-sync-v1",
@@ -26,16 +31,6 @@ function calLoad() {
 }
 function calSave(o) { store.set(CAL.key, JSON.stringify(o)); }
 
-// One all-day event per session, named like the Schedule page: "Lower lift 60 min", "Swim 60 min", on its own line each day.
-// Skipped and optional sessions are left out. Sessions already done still count (with their planned length, so the
-// title does not change after you have trained).
-function calendarWanted(st = schedState(), today = localToday()) {
-  const plan = buildSchedule({ state: st, today });
-  const events = [];
-  plan.days.forEach((d) => d.items.filter((it) => !it.skipped && !it.optional)
-    .forEach((it) => events.push({ day: d.date, title: `${sessionTitle(it)}${it.minutes ? ` ${it.minutes} min` : ""}` })));
-  return { from: today, to: addDays(today, 6), events, days: [...new Set(events.map((e) => e.day))] };
-}
 const calSig = (w) => `${w.from}|${w.events.map((e) => `${e.day}=${e.title}`).join("|")}`;
 
 function calSetStatus(status, message = "") {
@@ -107,7 +102,7 @@ async function calendarSync(reason = "edit") {
 // Called from app.js after anything that may change the plan. Waits a moment so quick changes become one request.
 // A device that has never synced does not start on its own (it could overwrite the calendar kept by your other device):
 // it remembers the plan it saw first, and starts syncing once you change something here, or press Sync now.
-function calendarSyncSoon(reason = "edit") {
+export function calendarSyncSoon(reason = "edit") {
   if (!calConfig() || typeof DATA === "undefined" || !DATA) return;
   const last = calLoad();
   if (!last.sig) {
@@ -121,7 +116,7 @@ function calendarSyncSoon(reason = "edit") {
 
 window.addEventListener("online", () => { if (calRun.status === "retry") { calRun.retries = 0; calendarSync("retry"); } });
 
-function calendarCard(view) {
+export function calendarCard(view) {
   const on = !!calConfig();
   const el = section(view, `<details id="cal-card"><summary>Google Calendar · <span id="cal-status" role="status">${esc(calStatusText())}</span></summary>
     ${on ? `<p class="note">Your next 7 days of training are kept in Google Calendar as a separate all-day event for each session, for example “Lower lift 60 min” and “Swim 60 min”, in their own “Training” calendar. It updates by itself whenever the plan changes, and only ever touches events it created.</p>
