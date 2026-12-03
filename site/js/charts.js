@@ -25,7 +25,7 @@ let CHART_ID = 0;
 // Everything the drawing steps share: size, padding, value range, axis ticks and the two scale functions (index -> x, value -> y).
 // Returns null when there is nothing to draw.
 function chartGeometry(el, cfg) {
-  const W = el.clientWidth || 300, H = cfg.height || 170;
+  const W = el.clientWidth > 100 ? el.clientWidth : 300, H = cfg.height || 170; // a transient tiny width (headless full-page capture, tab switch) must not give negative rect widths
   const endLabel = cfg.endLabel ?? cfg.series.length === 1; // two-line charts rely on legend + tooltip
   const padL = 34, padR = cfg.type === "line" && endLabel ? 30 : 6, padT = 10, padB = 22;
   const pw = W - padL - padR, ph = H - padT - padB;

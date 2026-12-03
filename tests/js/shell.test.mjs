@@ -28,3 +28,24 @@ test("every SHELL entry exists", () => {
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((e) => e !== "./");
   for (const e of entries) assert.doesNotThrow(() => statSync(join(SITE, e)), `${e} is listed but missing`);
 });
+
+test("service worker precaches the self-hosted fonts, and the stylesheet only references fonts that exist", () => {
+  const sw = readFileSync(join(SITE, "sw.js"), "utf8");
+  const shell = [...sw.slice(sw.indexOf("const SHELL")).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const fonts = readdirSync(join(SITE, "fonts")).filter((f) => f.endsWith(".woff2")).map((f) => `fonts/${f}`);
+  assert.ok(fonts.length >= 1);
+  assert.deepEqual(fonts.filter((f) => !shell.includes(f)), []);
+  const css = readFileSync(join(SITE, "style.css"), "utf8");
+  for (const m of css.matchAll(/url\("(fonts\/[^"]+)"\)/g)) assert.ok(fonts.includes(m[1]), `${m[1]} is in the CSS but missing`);
+  assert.ok(readdirSync(join(SITE, "fonts")).includes("OFL.txt"), "keep the font licence next to the font files");
+});
+
+test("the app is dark only: no light theme tokens, media branches or theme toggles", () => {
+  const css = readFileSync(join(SITE, "style.css"), "utf8");
+  const html = readFileSync(join(SITE, "index.html"), "utf8");
+  assert.doesNotMatch(css, /prefers-color-scheme|data-theme/);
+  assert.match(css, /color-scheme: dark/);
+  assert.doesNotMatch(html, /prefers-color-scheme|data-theme|content="light/);
+  assert.match(html, /<meta name="theme-color" content="#000000">/);
+  assert.match(readFileSync(join(SITE, "manifest.webmanifest"), "utf8"), /"theme_color": "#000000"/);
+});
