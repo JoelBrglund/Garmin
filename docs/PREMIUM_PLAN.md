@@ -30,9 +30,11 @@ Stay close to the Garmin Connect look, and borrow selectively. The references be
 
 - **Garmin Connect (base):** the metric charts and the way a day is laid out. Keep that familiarity.
 - **Stamina:** the activity icons. Borrow the idea of one distinct, consistent icon per activity type (the current solid badges are the place to improve). Do not copy the green checkboxes or the glow around colours.
-- **Hevy:** the strength logging and exercise lists. Reference for the Strength tab.
+- **Hevy:** liked for its overall design. Use as a general reference for clean list rows and typography, not for a Strength tab (see below).
 - **Strava:** the activity log rows and the workout detail. Reference for the log-to-sheet transition.
 - **Suunto:** clean, calm data screens. Reference for spacing and restraint.
+
+**Strength tab: hide it, keep the code (owner decision).** Do this first in the run. Remove Strength from the tab bar, the tab list and routing, so the app has four tabs (Today, Recovery, Training, Schedule). Leave `app/src/tabs/strength/`, its tests, its e2e script and docs in place, and note in `docs/REBUILD.md` how to bring it back. If a hash like `#strength` is opened, fall back to Today. Do not polish the Strength code. Make sure no other tab breaks when it is hidden (links to it, the gallery, snapshots, e2e). Update the tab count in tests and docs.
 
 Hard bans: no glow or blur around colours, no green checkbox or tick marks as decoration, no gradient fills behind data (a flat or very subtle area fill under a line is fine).
 
