@@ -11,7 +11,7 @@ export const store = {
 
 // A day counts once Garmin has returned something for it. Today often has only a weigh-in until the watch syncs.
 export const hasDayData = (d) => nz(d.rhr) || !!d.hrv || !!d.sleep || nz(d.steps);
-export const latestDate = () => ([...DATA.days].reverse().find(hasDayData) || DATA.days[DATA.days.length - 1]).date;
+export const latestDate = () => { const d = [...DATA.days].reverse().find(hasDayData) || DATA.days[DATA.days.length - 1]; return d ? d.date : localToday(); };
 
 export function localToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: DATA.timezone }).format(new Date());

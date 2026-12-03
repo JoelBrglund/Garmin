@@ -381,11 +381,15 @@ def main() -> None:
     ap.add_argument("--json", help="write the plain fixture JSON here (outside the repo)")
     ap.add_argument("--site-copy", help="copy the site into this (scratch) folder and add data.enc")
     ap.add_argument("--variant", choices=sorted(VARIANTS), help="take parts away (see VARIANTS), e.g. no-swims")
+    ap.add_argument("--with-summary", action="store_true", help="also add the derived `summary` block (as the real pipeline does) for the rebuilt app")
     ap.add_argument("--site-src", default=str(REPO / "site"), help="site folder to copy (default: the repo's site/)")
     args = ap.parse_args()
     data = build()
     if args.variant:
         variant(data, args.variant)
+    if args.with_summary:
+        from summarize import summarise  # fetch/summarize.py
+        data["summary"] = summarise(data, "2026-12-02")
     if args.json:
         Path(args.json).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     if args.site_copy:
