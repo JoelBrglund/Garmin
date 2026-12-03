@@ -84,6 +84,19 @@ Facts: hrv, rhr = resting HR, sleep (statuses above), load. "bad" = hrv below ra
 
 Levels: `go` train as planned, `steady` keep it controlled, `easy` take it easy, `unknown`.
 
+## `sleep_consistency` (`fetch/calc_sleep.py`, constants `SC` in `calc_config.py`)
+
+How much bedtime and wake time move from night to night, as of the newest day with data. Uses `days[].sleep.start` and `.end` (Garmin "local" timestamps: read as UTC to get the wall clock).
+
+```
+as_of
+nights:   [{date, bed, wake}]   last 30 days, oldest first; minutes since local midnight. A bedtime before 12:00 counts as after
+                                midnight (bed 1470 = 00:30), so 23:00 to 00:30 is 90 minutes apart. Nights without both times are left out
+last_14, last_30: {nights (count), bed_spread, wake_spread (SD in whole minutes), bed_median, wake_median (minutes, bed can pass 1440),
+                   level, reason}
+```
+`level` comes from the bedtime spread: under 30 min `steady`, 30 to 60 `mixed`, over 60 `irregular`. A window with fewer than 7 nights has every number and `level` null and `reason` "Needs 7 nights with sleep times.". Tests: `tests/test_sleep_consistency.py`.
+
 ## `training` (aerobic status, cardio only; old `trainingStatus`)
 
 ```

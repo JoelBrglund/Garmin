@@ -4,3 +4,4 @@ import { signal } from "@preact/signals";
 export const recNight = signal(null);
 export const bodyRange = signal(30);
 export const sleepRange = signal(30);
+export const rhythmRange = signal(14);

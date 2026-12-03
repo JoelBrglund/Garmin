@@ -176,7 +176,7 @@ class SummaryTests(unittest.TestCase):
 
     def test_top_level_keys(self):
         s = summarize.summarise(fixture(), TODAY)
-        self.assertEqual(set(s), {"version", "as_of", "today", "recovery", "recovery_days", "training", "fitness", "activities", "strength", "errors"})
+        self.assertEqual(set(s), {"version", "as_of", "today", "recovery", "recovery_days", "sleep_consistency", "training", "fitness", "activities", "strength", "errors"})
         self.assertEqual(s["version"], 1)
         self.assertEqual(len(s["recovery_days"]), summarize.RECOVERY_DAYS)
         self.assertEqual(s["recovery_days"][-1]["date"], s["recovery"]["date"])

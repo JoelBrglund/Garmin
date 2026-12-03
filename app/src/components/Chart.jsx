@@ -10,6 +10,7 @@
 //   no neighbour (a line cannot draw it), or on every point with `dots`. `connect` joins across gaps.
 //   band={{ lows, highs }}: a flat tinted range (for example the usual HRV range) in the first line's colour.
 //   area: a very light flat fill under the first line. invert: a smaller number is better (pace), so the axis runs down.
+//   yIncrs: allowed gaps between y ticks (for example [0.5, 1, 2] hours for clock times).
 //   endLabel (default on): a dot and the value at the latest reading.
 // kind "bars": one series, one bar per date (weeks).
 // kind "stack": series from the bottom stage up, values added on top of each other (hours of sleep stages).
@@ -35,7 +36,7 @@ export function xValues(dates) {
   return dates.map((d) => { let x = Date.parse(`${d}T12:00:00Z`) / 1000; if (x <= prev) x = prev + 60; prev = x; return x; });
 }
 
-function build({ el, kind, series, band, xs, width, height, invert, yMax, axisFmt, fmt, digits, area, dots, endLabel }) {
+function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel }) {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const px = Math.round(root * 0.8125 * 10) / 10; // 0.8125rem: axis text follows the text-size setting
   const tok = (name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -81,7 +82,7 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, axisFm
     axes: [
       { stroke: muted, grid: { show: false }, ticks: { stroke: axis, width: 1, size: 4 }, font, size: Math.ceil(px * 2.3), space: Math.ceil(px * 6.5), values: dateAxis },
       {
-        stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { show: false }, font, incrs: kind === "stack" ? [1, 2, 4] : undefined,
+        stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { show: false }, font, incrs: kind === "stack" ? [1, 2, 4] : yIncrs,
         values: axisFmt ? (_u, splits) => splits.map(axisFmt) : undefined,
         // Wide enough for the longest label at the current text size.
         size: (u, vals, i, cycle) => {
@@ -120,7 +121,7 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, axisFm
 }
 
 export function Chart({
-  kind = "line", label, dates, series, unit = "", digits = 0, fmt = num, axisFmt = null, height = 190, invert = false, yMax = 0,
+  kind = "line", label, dates, series, unit = "", digits = 0, fmt = num, axisFmt = null, height = 190, invert = false, yMax = 0, yIncrs = undefined,
   band = null, area = false, dots = false, endLabel = kind === "line", legend, tableCols = null, readout: readoutFor = null,
   empty = "No readings in this period.", table = true,
 }) {
@@ -142,7 +143,7 @@ export function Chart({
     const el = host.current;
     if (!el || !hasData) return undefined;
     const size = () => ({ width: Math.max(200, el.clientWidth), height });
-    const opts = build({ el, kind, series, band: hasBand ? band : null, xs, ...size(), invert, yMax, axisFmt, fmt, digits, area, dots, endLabel });
+    const opts = build({ el, kind, series, band: hasBand ? band : null, xs, ...size(), invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel });
     opts.hooks.setCursor = [(u) => {
       const i = u.cursor.idx;
       if (i == null) { setReadout(""); return; }
@@ -161,7 +162,7 @@ export function Chart({
     ro.observe(el);
     if (document.fonts?.ready) document.fonts.ready.then(() => { try { u.redraw(false); } catch { /* destroyed */ } });
     return () => { ro.disconnect(); u.destroy(); };
-  }, [kind, xs, series, dates, band, height, digits, unit, invert, yMax, area, dots, endLabel, hasData, hasBand]);
+  }, [kind, xs, series, dates, band, height, digits, unit, invert, yMax, yIncrs, area, dots, endLabel, hasData, hasBand]);
 
   if (!hasData) return <p class="empty">{empty}</p>;
   return (

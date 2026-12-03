@@ -15,9 +15,9 @@ import { data } from "../../state/store.js";
 import { Night } from "./Night.jsx";
 import { RangeBar } from "./RangeBar.jsx";
 import { Chart } from "../../components/Chart.jsx";
-import { bodyRange, recNight, sleepRange } from "./state.js";
+import { bodyRange, recNight, rhythmRange, sleepRange } from "./state.js";
 import {
-  dayLabel, FACTOR_LABELS, hrvCopy, hrvSeries, nightDates, nightModel, pickNight, RANGES_BODY, RANGES_SLEEP,
+  clockMin, consistencyModel, RANGES_RHYTHM, dayLabel, FACTOR_LABELS, hrvCopy, hrvSeries, nightDates, nightModel, pickNight, RANGES_BODY, RANGES_SLEEP,
   rhrCopy, rhrSeries, sleepTrend, statusWord,
 } from "./model.js";
 import s from "./Recovery.module.css";
@@ -150,6 +150,48 @@ function TrendSection({ m }) {
   );
 }
 
+const clockH = (h) => clockMin(h * 60);
+
+function RhythmSection() {
+  const range = rhythmRange.value;
+  const c = useMemo(() => consistencyModel(data.value, range), [data.value, range]);
+  if (!c) return null;
+  const chart = (title, values, color) => (
+    <div>
+      <h3 class={s.chartTitle}>{title}</h3>
+      <Chart
+        label={`${title} by night, last ${range} days`} dates={c.dates} fmt={clockH} axisFmt={clockH} yIncrs={[0.5, 1, 2]}
+        series={[{ label: title, values, color }]}
+      />
+    </div>
+  );
+  return (
+    <>
+      <SectionTitle>Sleep consistency</SectionTitle>
+      <Card>
+        <Segmented label="Sleep consistency range" options={RANGES_RHYTHM} value={range} onChange={(v) => { rhythmRange.value = v; }} />
+        {c.ok ? (
+          <>
+            <div class={s.reading}>
+              <p class={s.status}><StatusDot level={c.word[1]}>{c.word[0]}</StatusDot></p>
+              <p class={s.headline}>{c.headline}</p>
+              <p class={`${s.detail} muted`}>{c.wakeLine}</p>
+            </div>
+            <Tiles>
+              <Tile label="Median bedtime" value={c.bedMedian} />
+              <Tile label="Median wake time" value={c.wakeMedian} />
+            </Tiles>
+            <div class={s.trend}>
+              {chart("Bedtime", c.bed, "--s1")}
+              {chart("Wake time", c.wake, "--s2")}
+            </div>
+          </>
+        ) : <p class="empty">{c.reason}</p>}
+      </Card>
+    </>
+  );
+}
+
 function Details({ m }) {
   const sl = m.sleep, h = m.hrv;
   const night = [
@@ -196,6 +238,7 @@ export function RecoveryTab() {
         <div><RhrSection m={m} /></div>
       </div>
       <TrendSection m={m} />
+      <RhythmSection />
       <Details m={m} />
     </>
   );

@@ -94,10 +94,14 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
     ok(small.length === 0, `${tag}: controls >= 44 px${small.length ? ` (${small.join(", ")})` : ""}`);
     const tiny = await page.evaluate(() => [...document.querySelectorAll("#view *")].filter((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.trim().slice(0, 20)));
     ok(tiny.length === 0, `${tag}: no text under 12 px${tiny.length ? ` (${tiny.join(", ")})` : ""}`);
+    if (variant === "missing-hrv-sleep") ok(/Needs 7 nights with sleep times\./.test(await page.textContent("#view")), `${tag}: sleep consistency says it needs more nights`);
     if (variant === "full") {
       const canvases = await page.locator("#view canvas").count();
-      ok(canvases === 4, `${tag}: four charts drawn (${canvases})`);
-      ok((await page.locator('#view [role="img"][aria-label]').count()) >= 4, `${tag}: charts have names`);
+      ok(canvases === 6, `${tag}: six charts drawn (${canvases})`);
+      ok((await page.locator('#view [role="img"][aria-label]').count()) >= 6, `${tag}: charts have names`);
+      const view = await page.textContent("#view");
+      ok(/Bedtime varies by \d+ min/.test(view) && /Median bedtime\d\d:\d\d/.test(view) && /Median wake time\d\d:\d\d/.test(view), `${tag}: sleep consistency headline and medians`);
+      ok((await page.locator('#view [role="img"][aria-label^="Bedtime by night"]').count()) === 1 && (await page.locator('#view [aria-label^="Bedtime by night"][aria-label$="numbers"]').count()) === 1, `${tag}: bedtime chart named, with numbers table`);
     }
     await axe(page, tag);
     if (width !== 320 || variant === "full") {

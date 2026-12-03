@@ -2,6 +2,7 @@
 // Reads `summary.recovery_days` (facts per day) and the raw `days` rows (stages, breathing, charts).
 // Any piece can be null: every function returns null / [] instead of throwing.
 import { sleepNote } from "../../lib/today-copy.js";
+import { clockLocal } from "../../lib/util.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const n = (v) => (isNum(v) ? v : null);
@@ -9,6 +10,8 @@ const avgOf = (vals) => { const v = vals.filter(isNum); return v.length ? v.redu
 
 export const RANGES_BODY = [{ value: 30, label: "30 days" }, { value: 60, label: "60 days" }, { value: 90, label: "90 days" }];
 export const RANGES_SLEEP = [{ value: 14, label: "14 days" }, { value: 30, label: "30 days" }, { value: 90, label: "90 days" }];
+
+export const RANGES_RHYTHM = [{ value: 14, label: "14 days" }, { value: 30, label: "30 days" }];
 
 export const STAGES = [
   { key: "deep", label: "Deep", color: "--s1" },
@@ -135,6 +138,34 @@ export function sleepTrend(data, date, count) {
     avgScore: avgOf(rows.map((d) => (d.sleep ? d.sleep.score : null))),
     avgAsleepS: avgOf(rows.map((d) => (d.sleep ? d.sleep.total : null))),
     nights: rows.filter((d) => d.sleep && isNum(d.sleep.total)).length,
+  };
+}
+
+/** Clock text for minutes since midnight (bedtimes after midnight run past 1440: 1470 is 00:30). */
+export function clockMin(min) {
+  if (!isNum(min)) return "–";
+  const t = clockLocal((((Math.round(min) % 1440) + 1440) % 1440) * 60000);
+  return /^\d:/.test(t) ? `0${t}` : t;
+}
+
+const LEVEL_WORD = { steady: ["Steady", "good"], mixed: ["Mixed", "warning"], irregular: ["Irregular", "serious"] };
+
+/** Sleep consistency from `summary.sleep_consistency` for the 14 or 30 night window; null without the block.
+ *  Chart values are hours (a bedtime after midnight is above 24) so the axis can tick on whole and half hours. */
+export function consistencyModel(data, range) {
+  const sc = data && data.summary ? data.summary.sleep_consistency : null;
+  if (!sc || typeof sc !== "object") return null;
+  const w = sc[`last_${range}`] || null;
+  const first = new Date(Date.parse(`${sc.as_of}T12:00:00Z`) - (range - 1) * 86400000).toISOString().slice(0, 10);
+  const nights = (sc.nights || []).filter((x) => x.date >= first);
+  const word = w && LEVEL_WORD[w.level] ? LEVEL_WORD[w.level] : null;
+  const ok = !!(w && word && isNum(w.bed_spread));
+  return {
+    range, ok, word, reason: ok ? "" : (w && w.reason) || "Needs 7 nights with sleep times.",
+    headline: ok ? `Bedtime varies by ${w.bed_spread} min` : "",
+    wakeLine: ok ? `Wake time varies by ${w.wake_spread} min` : "",
+    bedMedian: ok ? clockMin(w.bed_median) : null, wakeMedian: ok ? clockMin(w.wake_median) : null,
+    dates: nights.map((x) => x.date), bed: nights.map((x) => x.bed / 60), wake: nights.map((x) => x.wake / 60),
   };
 }
 

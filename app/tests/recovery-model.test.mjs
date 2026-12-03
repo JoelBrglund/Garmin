@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { setData } from "../src/lib/state.js";
 import {
-  hrvCopy, hrvSeries, isolated, withAlpha, nightDates, nightModel, pickNight, rangeScale, rhrCopy, rhrSeries, sleepTrend, statusWord,
+  clockMin, consistencyModel, hrvCopy, hrvSeries, isolated, withAlpha, nightDates, nightModel, pickNight, rangeScale, rhrCopy, rhrSeries, sleepTrend, statusWord,
 } from "../src/tabs/recovery/model.js";
 
 const day = (date, extra = {}) => ({ date, rhr: 52, hrv: { avg: 55, low: 44, high: 66 }, sleep: { score: 80, total: 27000, deep: 4000, light: 15000, rem: 8000, awake: 1800, needMinutes: 480 }, ...extra });
@@ -95,4 +96,24 @@ test("chart helpers", () => {
   assert.deepEqual(isolated([null, 1, null, 2, 3, null, 4]), [1, 6]);
   assert.equal(withAlpha("#338ced", 0.5), "rgba(51,140,237,0.5)");
   assert.equal(withAlpha("red", 0.5), "red");
+});
+
+test("sleep consistency: headline, medians past midnight, window filter, too few nights", () => {
+  setData({ days: [], timezone: "UTC", timeFormat: "24" });
+  const win = (o = {}) => ({ nights: 10, bed_spread: 42, wake_spread: 18, bed_median: 1410, wake_median: 425, level: "mixed", reason: null, ...o });
+  const nights = [["2026-11-10", 1380, 420], ["2026-12-01", 1470, 430], ["2026-12-02", 1400, 425]].map(([date, bed, wake]) => ({ date, bed, wake }));
+  const d = { summary: { sleep_consistency: { as_of: "2026-12-02", nights, last_14: win(), last_30: win({ nights: 3, bed_spread: null, level: null, reason: "Needs 7 nights with sleep times." }) } } };
+  const c = consistencyModel(d, 14);
+  assert.equal(c.ok, true);
+  assert.equal(c.headline, "Bedtime varies by 42 min");
+  assert.deepEqual(c.word, ["Mixed", "warning"]);
+  assert.equal(c.bedMedian, "23:30");
+  assert.equal(c.wakeMedian, "07:05");
+  assert.deepEqual(c.dates, ["2026-12-01", "2026-12-02"]); // 10 Nov is outside 14 days
+  assert.ok(Math.abs(c.bed[0] - 24.5) < 1e-9);
+  assert.equal(clockMin(1470), "00:30");
+  const few = consistencyModel(d, 30);
+  assert.equal(few.ok, false);
+  assert.equal(few.reason, "Needs 7 nights with sleep times.");
+  assert.equal(consistencyModel({ summary: null }, 14), null);
 });

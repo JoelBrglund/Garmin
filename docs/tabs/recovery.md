@@ -8,7 +8,8 @@ Question the tab answers: how well did I recover, and what is my body doing? Eve
 2. **Heart rate variability**: last night and 3-night average in ms, a status word, one plain sentence against the range (no lead paragraph, no chart key), a range indicator, a 30/60/90 day line chart with the range shaded and the latest value labelled on the chart.
 3. **Resting heart rate**: same structure, with the average and the +/- difference.
 4. **Sleep trend**: 14/30/90 day range, average line, score line, stacked stage hours.
-5. **Details** in folds: overnight body signals (average heart rate, breathing, times awake), more on HRV, what makes up the score.
+5. **Sleep consistency**: 14/30 night range (its own signal, `rhythmRange`), the level word with a status dot (steady, mixed, irregular), "Bedtime varies by N min" and a muted "Wake time varies by N min", median bedtime and median wake time as Barlow numerals, then a bedtime chart and a wake time chart (clock times on the y axis, later is higher, "Show numbers" tables). All numbers come from `summary.sleep_consistency` (see DATA.md); it ends on the newest night, not the picked one. Under 7 nights with times it shows one line, "Needs 7 nights with sleep times." The section is hidden when the summary has no block. Chart values are hours; `Chart` got a `yIncrs` prop for half-hour ticks.
+6. **Details** in folds: overnight body signals (average heart rate, breathing, times awake), more on HRV, what makes up the score.
 
 On screens from 1000 px, HRV and resting heart rate sit side by side, and the two trend charts sit side by side.
 
@@ -26,11 +27,11 @@ On screens from 1000 px, HRV and resting heart rate sit side by side, and the tw
 | file | what |
 |---|---|
 | `index.jsx` | `RecoveryTab` and the section components; layout only |
-| `model.js` | pure logic and every data-dependent sentence: `nightDates`, `nightModel`, `rangeScale`, `hrvSeries`, `rhrSeries`, `sleepTrend`, `hrvCopy`, `rhrCopy`, `statusWord` |
+| `model.js` | pure logic and every data-dependent sentence: `nightDates`, `nightModel`, `rangeScale`, `hrvSeries`, `rhrSeries`, `sleepTrend`, `consistencyModel`, `clockMin`, `hrvCopy`, `rhrCopy`, `statusWord` |
 | `Night.jsx` | the hero card (`BigDuration`, stage bar, figures) |
 | `RangeBar.jsx` | the range indicator (`role="img"` with a full sentence as its name) |
 | (shared `components/Chart.jsx`) | shaded band, direct label on the latest value, dots for isolated readings, stacked bars; `aria-label` and a "Show numbers" table (the table scroller is a focusable labelled region) |
-| `state.js` | tab-local signals: selected night, the two ranges |
+| `state.js` | tab-local signals: selected night, the three ranges |
 
 Shared components used unchanged: `Card`, `SectionTitle`, `DayPicker`, `Segmented`, `Fold`, `Rows`, `Tile`/`Tiles`, `Status`/`StatusDot`, and `Chart`.
 

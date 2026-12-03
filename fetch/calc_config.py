@@ -42,6 +42,15 @@ RD = dict(
     garminBandMaxAgeDays=7,   # use Garmin's HRV band from the last 7 days at most
 )
 
+# Sleep consistency (bedtime and wake time spread, in minutes).
+SC = dict(
+    minNights=7,              # a window needs this many nights with times, else it has no numbers
+    windows=(14, 30),         # nights looked at
+    steadyBelow=30,           # bedtime spread (SD) under 30 min = steady
+    mixedUpTo=60,             # 30 to 60 = mixed, over 60 = irregular
+    afterMidnightBefore=720,  # a bedtime before 12:00 counts as after midnight (+24 h)
+)
+
 HV = dict(
     loadPerSet=4, hardTypes=("normal", "failure", "dropset"), e1rmMaxReps=12, matchSlackMin=45,
     trendTol=0.02, minLifts=3, minSessions=2, volumeTol=0.10, freshHeavySets=4, freshDays=2, pairMinN=8,
