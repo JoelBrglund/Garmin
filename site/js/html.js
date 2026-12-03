@@ -69,10 +69,10 @@ export function stackBar(parts) { // parts: [{label, value, color, text}]
 }
 
 // Circular gauge: the colour follows the score band, the number is always shown too.
+export const ringColor = (score) => `var(${score === null || score === undefined ? "--muted" : score >= 70 ? "--good" : score >= 55 ? "--warning" : score >= 40 ? "--serious" : "--critical"})`;
 export function ringHtml(score) {
   const R = 52, C = 2 * Math.PI * R, frac = score === null ? 0 : Math.max(0, Math.min(1, score / 100));
-  const col = score === null ? "--muted" : score >= 70 ? "--good" : score >= 55 ? "--warning" : score >= 40 ? "--serious" : "--critical";
-  return h`<div class="ring" style="--ring: var(${col})" role="img" aria-label="Readiness ${score === null ? "not available" : `${score} out of 100`}">
+  return h`<div class="ring" style="--ring: ${ringColor(score)}" role="img" aria-label="Readiness ${score === null ? "not available" : `${score} out of 100`}">
     <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="${R}" stroke-width="11"/>
       <circle class="ring-fg" cx="60" cy="60" r="${R}" stroke-width="11" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - frac)).toFixed(1)}"/></svg>
     <span class="ready-score" aria-hidden="true">${score ?? "–"}</span></div>`;

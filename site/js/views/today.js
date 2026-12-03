@@ -4,7 +4,10 @@ import { readiness, trainingStatus } from "../analysis.js";
 import { chartCard } from "../charts.js";
 import { HV } from "../config.js";
 import { freshness } from "../hevy.js";
-import { bandColor, h, meter, ringHtml, rows, status, statusBadge, tile } from "../html.js";
+import { bandColor, h, meter, raw, ringColor, ringHtml, rows, status, statusBadge, tile } from "../html.js";
+import { iconTile, SCHEDULE_TYPE } from "../icons.js";
+import { buildSchedule, schedState, sessionTitle } from "../schedule.js";
+import { planLine, readinessAction } from "../today-copy.js";
 import { byDate, DATA, state } from "../state.js";
 import { css, dayPicker, render, section, sectionTitle } from "../ui.js";
 import {
@@ -28,7 +31,7 @@ function readinessCard(view, day) {
   const r = readiness(day);
   const bars = r.parts.map((p) => h`<div class="focus"><div class="focus-top"><span>${p.label}</span><span><b>${p.score}</b> <small class="muted">${p.detail}</small></span></div>${meter(p.score / 100, bandColor(p.score))}</div>`);
   const card = section(view, h`<div class="card-head"><h2>Readiness</h2></div>
-    <div class="ready">${ringHtml(r.score)}<div class="ready-text">${statusBadge(r, true)}<p class="note">${r.reason}</p></div></div>
+    <div class="ready" style="--ring-c: ${ringColor(r.score)}">${ringHtml(r.score)}<div class="ready-text"><div class="ready-verdict">${statusBadge(r, true)}${r.score === null ? "" : h`<span class="ready-action">${readinessAction(r.score)}</span>`}</div><p class="note">${r.reason}</p></div></div>
     <details><summary>Show details</summary>
       ${bars}
       ${DATA.hevy ? h`<h3 style="margin-top:12px">Muscle freshness</h3>${rows(freshness(day).map((f) => [f.label, h`<span class="status ${f.fresh ? "good" : "warning"}">${f.fresh ? "Fresh" : "Recovering"}</span> <span class="muted small">${f.text}</span>`]))}` : ""}
@@ -38,6 +41,28 @@ function readinessCard(view, day) {
     </details>`);
   const fg = card.querySelector(".ring-fg"); // fill the ring on the next frame so it animates
   if (fg) requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = fg.dataset.offset; }));
+}
+
+// Today's plan from the Schedule planner, as one tappable card that opens the Schedule tab.
+function planCard(view, day) {
+  if (day !== localToday()) return;
+  const plan = buildSchedule({ state: schedState(), today: day });
+  const today = plan.days.find((d) => d.i === 0);
+  if (!today) return;
+  const items = today.items.filter((it) => !it.skipped);
+  const need = items.filter((it) => !it.optional);
+  const line = planLine(plan.rd.score, {
+    required: need.length, remaining: need.filter((it) => !it.done).length,
+    hasHard: need.some((it) => !it.done && (it.hard || it.role === "quality" || it.kind.startsWith("lift"))),
+  });
+  const rowsHtml = items.map((it) => {
+    const mins = (it.done && it.done.minutes) || it.minutes;
+    return h`<span class="plan-row ${it.done ? "done" : ""}">${raw(iconTile(SCHEDULE_TYPE[it.kind]))}<span class="plan-name">${sessionTitle(it)}${it.optional ? h` <span class="plan-tag">Optional</span>` : ""}</span><span class="plan-meta">${mins ? `${mins} min` : ""}${it.done ? h` <span class="plan-done">✓ Done</span>` : ""}</span></span>`;
+  });
+  const card = section(view, h`<button class="plan-btn" aria-label="Today's plan. Open the Schedule.">
+    <span class="plan-head"><span class="plan-title">Today's plan</span><span class="plan-go" aria-hidden="true">Schedule ›</span></span>
+    ${rowsHtml}${line ? h`<span class="plan-line">${line}</span>` : ""}</button>`, "card plan-card");
+  card.querySelector(".plan-btn").addEventListener("click", () => { state.tab = "schedule"; render(); });
 }
 
 // Small card for the Today tab.
@@ -54,6 +79,7 @@ export function renderToday(view) {
   const sl = d.sleep, hrv = d.hrv;
 
   readinessCard(view, state.day);
+  planCard(view, state.day);
 
   // Recovery: how well the body bounced back overnight
   sectionTitle(view, "Recovery");

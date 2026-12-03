@@ -1,4 +1,4 @@
-// Drawing the whole page: title, warnings banner, the active tab's view; and the tab buttons.
+// Drawing the whole page: title, notices, the active tab's view; and the tab buttons.
 
 import { DATA, state } from "../state.js";
 import { showUpdated } from "../status.js";
@@ -20,8 +20,7 @@ export function renderApp() {
   document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
   $("#view-title").textContent = TITLES[state.tab];
   showUpdated();
-  setHtml($("#warnings"), h`${(DATA.errors || []).length
-    ? h`<div class="banner">Some data couldn't be loaded on the last update: ${DATA.errors.map((e) => e.split(":")[0]).join(", ")}.</div>` : ""}${
+  setHtml($("#warnings"), h`${
     state.tab === "today" && latestDate() < localToday() ? h`<div class="banner">Garmin hasn't received today's data from your watch yet, so this shows ${relDay(latestDate()) === "Yesterday" ? "yesterday" : fmtDay(latestDate())}'s data. Open the Garmin Connect app on your phone to sync the watch, then press refresh.</div>` : ""}${
     DATA.demo ? h`<div class="banner">Preview: the lifting data is made up to show how Hevy would look. Your Garmin data is real and unchanged.</div>` : ""}`);
   const view = $("#view");
