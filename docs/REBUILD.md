@@ -50,9 +50,7 @@ app/
   through `lib/state.js` (`DATA`), which `state/store.js#setData` keeps in step. Tests call `setData(fixture)` first.
   Ported unchanged from `site/js/`: `util`, `config`, `schedule`, `schedule-actions`, `today-copy`, `branch`, `crypto`;
   `calendar-sync` lost its DOM card (now `tabs/schedule/CalendarCard.jsx`); `icons` is now data only (`lib/icons.js`, same glyph paths).
-- **Not ported (being replaced by the Python data layer):** `analysis.js`, `hevy.js`. `lib/analysis.js` is a TEMPORARY STUB that
-  returns neutral values so `schedule.js` still imports; replace it with a reader of the new data fields (keep the shape noted in the file).
-  `tests/js/schedule.test.mjs` depends on the real analysis and is not ported yet; port it when the stub is replaced.
+- **Not ported (replaced by the Python data layer):** `analysis.js`, `hevy.js`. The planner (`lib/schedule.js`) reads `summary.recovery.verdict.level` and `summary.training` through `planInputs()`; the stub `lib/analysis.js` is gone (see `docs/tabs/schedule.md`).
 - `src/components/` knows nothing about Garmin data. Tabs compose components; components never import from `tabs/`.
 - `src/services/` hold side effects (network, storage, timers). Components call them; they write signals.
 - Imports go downward only: `tabs` and `shell` -> `components`, `services`, `state`, `lib`; `services` -> `state`, `lib`; `lib` -> `lib`.

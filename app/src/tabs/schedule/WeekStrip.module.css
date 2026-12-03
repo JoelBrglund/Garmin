@@ -1,0 +1,21 @@
+/* The week strip. Seven equal columns; below 340 px it bleeds into the page gutter so each column stays 44 px wide. */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; --wb: 20px; }
+.day { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; min-height: 44px; padding: 10px 0 10px; border: 2px solid transparent; border-radius: 16px; background: none; color: var(--muted); }
+.today { border-color: var(--accent); background: var(--surface); }
+.name { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.num { font: 700 1.625rem/1 var(--font-num); color: var(--text); }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; width: calc(var(--wb) * 2 + 4px); min-height: calc(var(--wb) * 2 + 4px); margin-top: 3px; }
+.badge { display: block; border-radius: 6px; }
+.badge svg { width: var(--wb); height: var(--wb); }
+.done { outline: 2px solid var(--text); outline-offset: 1px; }
+.skipped { opacity: 0.4; }
+.rest { font-size: 0.75rem; color: var(--muted); padding-top: 2px; }
+.bar { position: relative; width: 8px; height: 40px; margin-top: 6px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar i { position: absolute; inset: auto 0 0 0; background: var(--text-2); border-radius: 4px; }
+.today .bar i { background: var(--text); }
+.load { font: 600 0.875rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--text-2); }
+@media (max-width: 340px) { .week { margin-inline: -10px; gap: 0; --wb: 16px; } }
+@media (min-width: 640px) { .week { --wb: 26px; gap: 6px; } .num { font-size: 1.875rem; } .bar { height: 52px; width: 10px; } }
+@media (hover: hover) and (pointer: fine) { .day:not(.today):hover { background: var(--hover); } }
+@media (prefers-reduced-motion: no-preference) { .day { transition: background-color 0.12s ease-out; } }
+@media (forced-colors: active) { .today { border-color: Highlight; } .bar { background: GrayText; } .bar i { background: CanvasText; } .done { outline-color: CanvasText; } }

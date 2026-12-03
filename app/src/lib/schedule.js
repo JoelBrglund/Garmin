@@ -1,8 +1,7 @@
-// The training plan: building the 7-day schedule from the fixed week, load history and readiness, plus the
+// The training plan: building the 7-day schedule from the fixed week, load history and the recovery verdict, plus the
 // matching of Garmin sessions to planned ones. No DOM; it reads the saved plan state through schedState() (storage is
 // only touched when a function is called, never at import time). Tuning lives in config.js (SCH, TEMPO).
 
-import { readiness, trainingStatus } from "./analysis.js";
 import { SCH, TEMPO } from "./config.js";
 import { DATA } from "./state.js";
 import {
@@ -10,7 +9,6 @@ import {
   actTime,
   addDays,
   dayDate,
-  fmtDay,
   humanize,
   isStrength,
   isSwim,
@@ -19,6 +17,26 @@ import {
   nz,
   store
 } from "./util.js";
+
+/* ---------- What the plan reads from the data layer ----------
+   The planner no longer works out readiness or training status itself. It reads two results the Python summary already
+   holds (docs/DATA.md): the recovery verdict level (go / steady / easy / unknown) and the aerobic training numbers.
+   Without a summary it plans from the standard week and the fallback target. */
+const DAY_MS = 86400000;
+export function planInputs(today) {
+  const sum = DATA.summary || null, rec = sum && sum.recovery, tr = sum && sum.training;
+  const verdict = rec && rec.verdict && rec.verdict.level;
+  const fresh = rec && rec.date && (dayDate(today) - dayDate(rec.date)) / DAY_MS <= SCH.verdictMaxAgeDays; // an old verdict says nothing about today
+  const level = SCH.levels.includes(verdict) && fresh ? verdict : "unknown";
+  const load = (tr && tr.load) || {};
+  const train = {
+    key: (tr && tr.status && tr.status.key) || null,
+    ratio: nz(load.ratio) ? load.ratio : null,
+    chronic: nz(load.cardio_weekly_avg_28d) ? load.cardio_weekly_avg_28d : 0,
+    load7: nz(load.cardio_7d) ? load.cardio_7d : 0,
+  };
+  return { level, train };
+}
 
 // Which Garmin activities count as each planned session (climbing isn't on Garmin: you tick it).
 const SCH_MATCH = {
@@ -207,7 +225,7 @@ function addShortestExtras(ctx, slots, runCap) {
   let runPlanned = days.filter((d) => has(d, "run")).length;
   const bikeEasy = loadPerMin("bike", false);
   slots.forEach((d) => {
-    if (readyLow && d.i <= 1) { d.notes.push("Readiness is low, so no extra cardio today."); return; }
+    if (readyLow && d.i <= 1) { d.notes.push("Recovery says take it easy, so no extra cardio today."); return; }
     const isTempo = d.date === tempoDate, lo = G.addOn[0];
     const runOk = G.mult >= 1 && !readyLow && !isTempo && runPlanned === 0 && !recentRun && !legs.legsTired(d); // keeps treadmill running low
     const kind = runOk ? "run" : "bike", perMin = runOk ? loadPerMin("run", false) : isTempo ? loadPerMin("bike", true) : bikeEasy;
@@ -232,8 +250,8 @@ function lengthenExtras(ctx, runCap) {
 }
 // A free day gets an optional easy session only when the week is still clearly short of its target.
 function addFreeDaySession(ctx) {
-  const { days, G, rd, readyLow, target, ceiling } = ctx;
-  if (!G.freeDay || !(rd.score === null || rd.score >= SCH.freeDayReadiness)) return;
+  const { days, G, verdict, readyLow, target, ceiling } = ctx;
+  if (!G.freeDay || !SCH.freeDayLevels.includes(verdict)) return;
   const bikeEasy = loadPerMin("bike", false);
   const fd = days.find((d) => d.items.length === 0 && !(d.i <= 1 && readyLow));
   const gap = target - planTotal(ctx);
@@ -275,15 +293,11 @@ function finishDays(days, G) {
   });
 }
 
-// Warnings for the current layout (never blocking).
+// Warnings for the current layout (never blocking). Only "no rest day" is left. The old "lower lift the day before your
+// harder swim" and "two hard sessions in a row" warnings could never fire: the harder swim is by definition on a day with
+// fresh legs, and the one tempo bike is kept two days from it. They were removed (docs/tabs/schedule.md).
 function planWarnings(days, today) {
   const warnings = [];
-  const hardOn = (d) => d.items.some((x) => x.hard && !x.skipped);
-  days.forEach((d, i) => {
-    const next = days[i + 1];
-    if (next && hardOn(d) && hardOn(next)) warnings.push({ date: d.date, text: `Two hard sessions in a row (${fmtDay(d.date)} and ${fmtDay(next.date)}). Leave a day between them.` });
-    if (next && has(d, "lift-lower") && next.items.some((x) => x.role === "quality")) warnings.push({ date: d.date, text: `Lower lift the day before your harder swim (${fmtDay(d.date)} to ${fmtDay(next.date)}). Your legs may be tired for it.` });
-  });
   if (days.every((d) => d.items.some((x) => x.base))) warnings.push({ date: today, text: "No rest day in the next 7 days." });
   return warnings;
 }
@@ -292,7 +306,7 @@ function planWarnings(days, today) {
 function whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level }) {
   const why = [`${G.label}: about ${planned} cardio load planned against a target of ${Math.round(target)} (your 4-week average is ${Math.round(ts.chronic)}).`];
   if (planned > target * 1.03) why.push(`Each extra session starts at its shortest length, so the week lands a little above the target but under the safe limit of ${Math.round(ceiling)}.`);
-  if (readyLow) why.push("Readiness is low, so the next two days stay easy.");
+  if (readyLow) why.push("Recovery says take it easy, so the next two days stay easy.");
   if (ts.ratio > 1.5) why.push("Recent load is high, so the plan eases off.");
   if (ts.ratio !== null && ts.ratio < 0.8) why.push("Recent load is low, so the plan builds back gradually.");
   if (deload) why.push("Easier week: you've had three normal weeks in a row, so this one is about 70% with lighter lifts and short optional cardio.");
@@ -305,13 +319,13 @@ export function buildSchedule(opts = {}) {
   const goal = opts.goal || st.goal;
   const deload = goal === "improve" && deloadDue(today, st);
   const G = goalSettings(goal, deload);
-  const ts = trainingStatus(), rd = readiness();
-  const readyLow = rd.score !== null && rd.score < SCH.lowReadiness;
+  const { level: verdict, train: ts } = planInputs(today);
+  const readyLow = SCH.lowLevels.includes(verdict);
   const days = emptyWeek(today, st);
   const legs = legTracker(days, st);
   const qDate = markStandardSessions(days, st, G, legs.legsTired);
   const { target, ceiling, doneToday } = cardioTarget(today, G, ts, readyLow);
-  const ctx = { st, today, G, days, rd, readyLow, qDate, legs, target, ceiling, doneToday };
+  const ctx = { st, today, G, days, verdict, readyLow, qDate, legs, target, ceiling, doneToday };
 
   // Extra cardio after upper lifts and climbing (30-45 min, never after lower lifts or on swim days).
   const runCap = runCapFor(today);
@@ -325,14 +339,15 @@ export function buildSchedule(opts = {}) {
   const planned = Math.round(planTotal(ctx));
   const minutes = days.reduce((s, d) => s + d.items.filter((it) => !it.skipped && it.minutes).reduce((x, it) => x + it.minutes, 0), 0);
   const why = whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level });
-  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, why, ts, rd, readyLow, qDate, today };
+  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, why, ts, verdict, readyLow, qDate, today };
 }
 
-export function suggestGoal(ts, rd) {
-  if ((rd.score !== null && rd.score < SCH.lowReadiness) || ts.key === "overreaching" || (ts.ratio !== null && ts.ratio > 1.5))
-    return { goal: "recover", reason: "Your readiness is low or recent load is high." };
+// A goal to suggest from the training numbers (planInputs().train) and the recovery verdict level.
+export function suggestGoal(ts, level) {
+  if (SCH.lowLevels.includes(level) || ts.key === "overreaching" || (ts.ratio !== null && ts.ratio > 1.5))
+    return { goal: "recover", reason: "Recovery says take it easy, or recent load is high." };
   if (ts.key === "unproductive") return { goal: "maintain", reason: "Your fitness signals are slipping at normal load, so hold steady and recover well before pushing." };
-  if (ts.key === "detraining" || ts.key === "recovery") return { goal: "improve", reason: "Recent load is low and you're recovered, so it's time to build back." };
+  if (ts.key === "detraining" || ts.key === "recovery") return { goal: "improve", reason: "Recent load is low, so this is a good time to build back." };
   return { goal: "improve", reason: "Load and recovery both look good for building." };
 }
 

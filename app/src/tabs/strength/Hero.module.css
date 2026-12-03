@@ -1,0 +1,20 @@
+.hero { display: grid; gap: 4px; }
+.status { margin-bottom: 2px; }
+.reason { margin: 4px 0 6px; font-size: 1rem; line-height: 1.5; max-width: 60ch; color: var(--text); }
+.sub { margin: 22px 0 10px; font: 600 1.25rem/1.1 var(--font-display); letter-spacing: 0.01em; color: var(--text-2); }
+.ratio { margin-top: 10px; }
+.track { position: relative; height: 16px; }
+.track::before { content: ""; position: absolute; inset: 6px 0; border-radius: 2px; background: var(--track); }
+.band { position: absolute; top: 3px; height: 10px; border-radius: 3px; background: var(--muted); }
+.dot { position: absolute; top: 0; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--text); border: 3px solid var(--bg); outline: 1px solid var(--text); }
+.ends { position: relative; height: 1.1rem; margin-top: 2px; font-size: 0.75rem; color: var(--muted); }
+.ends span { position: absolute; transform: translateX(-50%); }
+.ends span:first-child { transform: none; left: 0; }
+.folds { margin-top: 18px; }
+.signal { display: grid; gap: 2px; text-align: right; }
+.lifts { margin: 14px 0 2px; }
+@media (forced-colors: active) {
+  .track::before { background: GrayText; } .band { background: CanvasText; }
+  .dot { background: Highlight; outline-color: CanvasText; border-color: Canvas; forced-color-adjust: none; }
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 18px 16px; }

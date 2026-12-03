@@ -147,7 +147,7 @@ The schedule planner, adherence, calendar sync and schedule state, display forma
 ## Old browser code that the summary makes redundant
 
 `analysis.js`: `vo2Points`, `vo2Summary`, `runEfficiency`, `loadFocus`, `trainingStatus` (+ its helpers `loadSummary`, `addFitnessSignals`, `fitnessTrend`, `classifyStatus`), `readiness`. `hevy.js`: `linkHevy`, `hevyStats`, `hevyLoad`, `effLoad`, `strengthEvents`, `loadEvents`, `liftHistory`, `recentPRs`, `freshness`, `gymStatus`, `strengthSwimLink`, `muscleSets`, `groupSets`. `util.js`: `weekly`, `baseline`/`vsBaseline` for the Today tiles, `statsFor`/`swimPaceStat`/`runPaceStat` numbers in `views/activities.js` (formatting stays). `views/fitness.js`: `vo2Series` smoothing, `effSeries`, `weeklyLoadData`, `loadByActivity`/`loadFocusRows` sums, fitness age gap, weight tile maths. `views/today.js`: the readiness card, `wk()` weekly sums. `today-copy.js`: `readinessAction`, `planLine` use the score (see open issues).
-**Not yet replaceable:** `schedule.js` calls `readiness()` and `trainingStatus()` itself (`SCH.lowReadiness`, `suggestGoal`), so those two must stay in the browser until the planner is moved to the verdict (`recovery.verdict.level`: `easy` ~ low readiness).
+**Planner:** `schedule.js` now reads `recovery.verdict.level` (`easy` takes the place of low readiness) and `training.load` / `training.status.key` from the summary (`planInputs()`). Nothing in the browser computes readiness or training status any more.
 
 ## Differences from the old browser numbers
 
