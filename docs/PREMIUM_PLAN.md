@@ -24,6 +24,20 @@ Goal: the app should feel designed by a person, not generated. No new features. 
 
 Skills now available: `ui-design-review:ui-review` and `ui-polish` (step 1 and fixes), `mobile-app-design:ios-review` and `ios-screens` (iPhone feel, step 5), `design-skills:design-elevation`, `interaction-design` and `ux-writing` (steps 4 and 7). The UXKIN servers are blocked by the network proxy, so `ui-compare` uses platform conventions only.
 
+## Direction from the owner (2026-12-03)
+
+Stay close to the Garmin Connect look, and borrow selectively. The references below were named by the owner. The notes on each come from general knowledge, not from looking at the apps, so treat them as a starting point and check the result by eye.
+
+- **Garmin Connect (base):** the metric charts and the way a day is laid out. Keep that familiarity.
+- **Stamina:** the activity icons. Borrow the idea of one distinct, consistent icon per activity type (the current solid badges are the place to improve). Do not copy the green checkboxes or the glow around colours.
+- **Hevy:** the strength logging and exercise lists. Reference for the Strength tab.
+- **Strava:** the activity log rows and the workout detail. Reference for the log-to-sheet transition.
+- **Suunto:** clean, calm data screens. Reference for spacing and restraint.
+
+Hard bans: no glow or blur around colours, no green checkbox or tick marks as decoration, no gradient fills behind data (a flat or very subtle area fill under a line is fine).
+
+Out of scope for tonight: customization (reorder or hide cards, choose charts). It is a feature, not polish. Estimate 5 to 8 % of usage. Do it as its own step after this pass.
+
 ## Estimate
 
 - Time: 3 to 5 hours of wall clock with two agents at a time.
