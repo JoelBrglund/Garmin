@@ -22,6 +22,8 @@ Goal: the app should feel designed by a person, not generated. No new features. 
 7. **Copy pass.** Rewrite Python verdict sentences with the `ai-writing-signs` and `ux-copy` skills. Update `golden_js.json` deliberately.
 8. **Verify.** `npm run check`, Python tests, all e2e scripts, snapshot `--record` after reviewing every screenshot by eye, 320 to 1280 px, 200 % text, reduced motion, forced colours.
 
+Skills now available: `ui-design-review:ui-review` and `ui-polish` (step 1 and fixes), `mobile-app-design:ios-review` and `ios-screens` (iPhone feel, step 5), `design-skills:design-elevation`, `interaction-design` and `ux-writing` (steps 4 and 7). The UXKIN servers are blocked by the network proxy, so `ui-compare` uses platform conventions only.
+
 ## Estimate
 
 - Time: 3 to 5 hours of wall clock with two agents at a time.
