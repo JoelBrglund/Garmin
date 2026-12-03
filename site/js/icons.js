@@ -3,6 +3,8 @@
 // 24 x 24 grid, 1.75 stroke, round caps and joins, colour from `currentColor`.
 // Pure strings: no DOM, window or storage access.
 
+import { actColorVar } from "./util.js";
+
 const open = '<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" '
   + 'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
 const svg = (body) => open + body + "</svg>";
@@ -30,6 +32,8 @@ const ICONS = {
   // fallback: a pulse line (also the Activities tab icon)
   generic: svg('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
   heart: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>'),
+  // neutral outline triangle for notes that need a look ("Worth a look"); no fill, so no colour of its own
+  warning: svg('<path d="M12 4 21.5 19.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".4"/>'),
   clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
 };
 
@@ -61,13 +65,8 @@ export function activityIcon(typeKey) {
   return ICONS[iconName(typeKey)];
 }
 
-/** The --act-* token for a type, or null for types without an activity colour (same rules as actColorVar in the app). */
-export function activityColorVar(typeKey) {
-  const t = String(typeKey || "").toLowerCase();
-  if (/stair/.test(t)) return null;
-  return /swim/.test(t) ? "--act-swim" : /run/.test(t) ? "--act-run" : /cycl|bik|ride/.test(t) ? "--act-bike"
-    : t === "strength_training" ? "--act-strength" : /walk|hik/.test(t) ? "--act-walk" : /climb|bould/.test(t) ? "--act-climb" : null;
-}
+/** The --act-* token for a type, or null for types without an activity colour (one source of truth: actColorVar in util.js). */
+export const activityColorVar = actColorVar;
 
 /** Schedule session kinds ("lift-upper", "swim", "climb", ...) as Garmin type keys, so one icon set serves both. */
 export const SCHEDULE_TYPE = Object.freeze({

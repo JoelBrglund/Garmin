@@ -215,8 +215,8 @@ describe("day helpers and classifiers", () => {
     const c = U.actColorVar;
     assert.deepEqual(["lap_swimming", "running", "indoor_cycling", "strength_training", "walking", "rock_climbing", "yoga"].map(c),
       ["--act-swim", "--act-run", "--act-bike", "--act-strength", "--act-walk", "--act-climb", null]);
-    // Pins current behaviour: Garmin's "bouldering" type (used by the fixture) matches /climb/ not at all, so it gets no colour.
-    assert.equal(c("bouldering"), null);
+    // Garmin's "bouldering" type is climbing too (it used to get no colour); stair climbing is not.
+    assert.deepEqual(["bouldering", "indoor_climbing", "stair_climbing"].map(c), ["--act-climb", "--act-climb", null]);
   });
   test("actTime: swims count elapsed time (rests included), others the duration", () => {
     assert.equal(U.actTime({ type: "lap_swimming", elapsedDuration: 3600, duration: 3000 }), 3600);

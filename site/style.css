@@ -405,3 +405,18 @@ th { color: var(--muted); font-weight: 500; border-top: 0; }
 .icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.25em; }
 .act-icon { color: var(--text); }
 .act-icon .icon { width: 24px; height: 24px; vertical-align: 0; }
+
+/* Inline icons next to text (chips, headings, sheet rows, notes): icon and label share one centred line */
+.with-icon { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.with-icon > .icon { margin: 0; vertical-align: 0; }
+p.note.with-icon { display: flex; align-items: flex-start; }
+p.note.with-icon > .icon { margin-top: 0.1em; color: var(--text-2); }
+.chip .with-icon { gap: 6px; }
+.chip .with-icon > .icon { width: 1.125rem; height: 1.125rem; }
+#sheet-title .with-icon { gap: 10px; }
+#sheet-title .icon { width: 1.5rem; height: 1.5rem; }
+.sess-icon { display: inline-flex; color: var(--text); }
+.sess-icon .icon { width: 1.25rem; height: 1.25rem; vertical-align: 0; }
+.act-stats .icon { width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 2px; color: var(--text-2); }
+.add-kind b .icon { width: 1.25rem; height: 1.25rem; }
+.act-stats > span { white-space: nowrap; }

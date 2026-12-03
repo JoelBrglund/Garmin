@@ -2,11 +2,11 @@
 
 import { chartCard } from "../charts.js";
 import { exName, hevyLoad, hevyStats, lift, volText } from "../hevy.js";
-import { h, joinHtml, rowItems, rows, setHtml, stackBar, tile } from "../html.js";
+import { h, joinHtml, raw, rowItems, rows, setHtml, stackBar, tile } from "../html.js";
+import { activityIcon, icon, iconTile } from "../icons.js";
 import { DATA, state } from "../state.js";
 import { $, css, render, section } from "../ui.js";
 import {
-  actColorVar,
   actDate,
   actTime,
   addDays,
@@ -34,11 +34,6 @@ import {
 
 /* ---------- Activities ---------- */
 
-const ACT_ICON = { running: "🏃", trail_running: "🏃", treadmill_running: "🏃", walking: "🚶", hiking: "🥾",
-  cycling: "🚴", road_biking: "🚴", mountain_biking: "🚵", indoor_cycling: "🚴", lap_swimming: "🏊", open_water_swimming: "🏊",
-  strength_training: "🏋️", yoga: "🧘", cardio: "❤️", hiit: "🔥", rowing: "🚣", indoor_rowing: "🚣",
-  cross_country_skiing: "⛷️", resort_skiing: "⛷️", elliptical: "⚙️", stair_climbing: "🪜" };
-
 function swimPace(mps) { // per 100 m (or 100 yd)
   const per = metric() ? 100 : 91.44;
   return nz(mps) && mps > 0 ? `${dur(per / mps, "clock")} ${metric() ? "/100 m" : "/100 yd"}` : "–";
@@ -63,15 +58,15 @@ function actSummary(a) {
     if (a.totalSets) st.push(["Sets", num(a.activeSets ?? a.totalSets)]);
     if (a.totalReps) st.push(["Reps", num(a.totalReps)]);
   }
-  if (a.averageHR) st.push(["♥", `${num(a.averageHR)} bpm`]);
+  if (a.averageHR) st.push([h`${raw(icon("heart"))}<span class="sr-only">Heart rate </span>`, `${num(a.averageHR)} bpm`]);
   if (a.trainingEffectLabel) st.push(["", humanize(a.trainingEffectLabel)]);
-  return h`${st.map(([k, v]) => h`<span>${k ? k + " " : ""}<b>${v}</b></span>`)}`;
+  return h`${st.map(([k, v]) => h`<span>${k ? h`${k} ` : ""}<b>${v}</b></span>`)}`;
 }
 
 function actItem(a) {
   const when = `${fmtDay(a.startTimeLocal.slice(0, 10))} · ${clockStr(a.startTimeLocal)}`;
   return h`<button class="act" data-act="${a.activityId}">
-    <span class="act-icon" style="--c: var(${actColorVar(a.type) || "--accent"})" aria-hidden="true">${ACT_ICON[a.type] || "⏱️"}</span>
+    ${raw(iconTile(a.type))}
     <span><span class="act-name">${a.activityName || humanize(a.type)}</span>
     <span class="act-meta"> · ${humanize(a.type)}</span>
     <div class="act-meta">${when}${a.locationName ? " · " + a.locationName : ""}</div>
@@ -224,7 +219,7 @@ function openActivity(id) {
   const cards = [overviewCard(a, u), heartRateCard(a, u), trainingEffectCard(a, u), runningCards(a, u), swimmingCard(a, u),
     strengthCard(a, u), elevationCard(a, u), splitsCard(a, u), otherFieldsCard(a, used)];
 
-  $("#sheet-title").textContent = `${ACT_ICON[a.type] || ""} ${a.activityName || humanize(a.type)}`;
+  setHtml($("#sheet-title"), h`<span class="with-icon">${raw(activityIcon(a.type))}<span>${a.activityName || humanize(a.type)}</span></span>`);
   setHtml($("#sheet-body"), h`<div class="grid2" style="grid-template-columns:1fr">${cards}</div>`);
   $("#sheet").hidden = false;
   $("#sheet-body").parentElement.scrollTop = 0;
@@ -240,7 +235,7 @@ export function bindActivities() {
 export function renderActivities(view) {
   const types = [...new Set(DATA.activities.map((a) => a.type))];
   const chips = section(view, h`${["all", ...types].map((t) =>
-    h`<button class="chip ${state.actType === t ? "active" : ""}" data-type="${t}">${t === "all" ? "All" : `${ACT_ICON[t] || ""} ${humanize(t)}`}</button>`)}`, "chips");
+    h`<button class="chip ${state.actType === t ? "active" : ""}" data-type="${t}">${t === "all" ? "All" : h`<span class="with-icon">${raw(activityIcon(t))}<span>${humanize(t)}</span></span>`}</button>`)}`, "chips");
   chips.querySelectorAll(".chip").forEach((b) => b.onclick = () => { state.actType = b.dataset.type; render(); });
   const list = DATA.activities.filter((a) => state.actType === "all" || a.type === state.actType);
 

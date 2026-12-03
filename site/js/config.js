@@ -106,12 +106,12 @@ export const SCH = {
     recover: "Ease off: about 70% of your usual load, with short optional easy cardio and lighter lifts.",
   },
   kinds: {
-    "lift-upper": { label: "Upper lift", color: "--act-strength", icon: "🏋️" },
-    "lift-lower": { label: "Lower lift", color: "--act-strength", icon: "🏋️" },
-    swim: { label: "Swim", color: "--act-swim", icon: "🏊" },
-    climb: { label: "Rock climbing", color: "--act-climb", icon: "🧗" },
-    bike: { label: "Bike", color: "--act-bike", icon: "🚴" },
-    run: { label: "Run", color: "--act-run", icon: "🏃" },
+    "lift-upper": { label: "Upper lift", color: "--act-strength" },
+    "lift-lower": { label: "Lower lift", color: "--act-strength" },
+    swim: { label: "Swim", color: "--act-swim" },
+    climb: { label: "Rock climbing", color: "--act-climb" },
+    bike: { label: "Bike", color: "--act-bike" },
+    run: { label: "Run", color: "--act-run" },
   },
 };
 

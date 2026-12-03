@@ -12,9 +12,13 @@ import {
   suggestGoal,
   zoneText
 } from "../schedule.js";
-import { h, setHtml } from "../html.js";
+import { h, raw, setHtml } from "../html.js";
+import { activityIcon, icon, SCHEDULE_TYPE } from "../icons.js";
 import { $, render, section } from "../ui.js";
 import { dayDate, dur, fmtDay, localToday, num } from "../util.js";
+
+// The line icon of a plan session kind (the same set as the Activities list).
+const kindIcon = (k) => raw(activityIcon(SCHEDULE_TYPE[k]));
 
 // Add any session to a day. Bike and run ask how long.
 function openAddSheet(date, pickKind) {
@@ -27,7 +31,7 @@ function openAddSheet(date, pickKind) {
   } else {
     setHtml($("#sheet-body"), h`${Object.entries(SCH.kinds).map(([k, v]) => {
       const mins = k === "bike" || k === "run" ? "you choose" : `${SCH.minutes[k]} min`;
-      return h`<button class="move-day add-kind" style="--c: var(${v.color})" data-kind="${k}" ${cur.includes(k) ? "disabled" : ""}><b>${v.icon} ${v.label}</b><br><span class="muted small">${cur.includes(k) ? "Already on this day" : mins}</span></button>`;
+      return h`<button class="move-day add-kind" style="--c: var(${v.color})" data-kind="${k}" ${cur.includes(k) ? "disabled" : ""}><b class="with-icon">${kindIcon(k)}<span>${v.label}</span></b><br><span class="muted small">${cur.includes(k) ? "Already on this day" : mins}</span></button>`;
     })}`);
     $("#sheet-body").querySelectorAll(".add-kind").forEach((b) => b.addEventListener("click", () => {
       if (b.dataset.kind === "bike" || b.dataset.kind === "run") openAddSheet(date, b.dataset.kind); else finish(b.dataset.kind);
@@ -74,7 +78,7 @@ function sessionHtml(it, date) {
   if (it.kind === "climb" && it.done) menu.unshift(h`<button class="link-btn" data-sch="done" data-id="${it.id}">Undo done</button>`);
   const quick = it.kind === "climb" && !it.done ? h`<button class="link-btn quick" data-sch="done" data-id="${it.id}"><span class="q-text">Mark done</span></button>` : "";
   return h`<div class="sess compact ${it.skipped ? "skipped" : ""} ${it.done ? "done" : ""}" style="--c: var(${k.color})">
-    <div class="sess-top"><span aria-hidden="true">${k.icon}</span><b>${title}</b>${chip}<span class="sess-dur">${mins ? mins + " min" : ""}</span>${quick}
+    <div class="sess-top"><span class="sess-icon">${kindIcon(it.kind)}</span><b>${title}</b>${chip}<span class="sess-dur">${mins ? mins + " min" : ""}</span>${quick}
       <button class="more-btn" data-sch="more" aria-label="More options for ${title}">⋯</button></div>
     <div class="sess-actions" hidden>${it.text ? h`<p class="sess-detail">${it.text}</p>` : ""}${menu}</div></div>`;
 }
@@ -88,7 +92,7 @@ export function renderSchedule(view) {
   const seg = Object.entries(SCH.goals).map(([k, g]) => h`<button class="seg-btn ${k === plan.goal ? "active" : ""}" data-sch="goal" data-goal="${k}" aria-pressed="${k === plan.goal}">${g.label}${k === sug.goal ? h`<span class="sug-dot" role="img" aria-label="suggested right now" title="Suggested right now"></span>` : ""}</button>`);
   section(view, h`<div class="card-head"><h2>Training plan${plan.deload ? h` <span class="chip-status">Easier week</span>` : ""}</h2><span class="plan-stats"><span><b>${num(plan.planned)}</b> cardio load</span><span><b>${dur(plan.minutes * 60)}</b> planned</span></span></div>
     <div class="seg" role="group" aria-label="Training goal">${seg}</div>`);
-  if (plan.warnings.length) section(view, h`<h2>Worth a look</h2>${plan.warnings.map((w) => h`<p class="note">⚠️ ${w.text}</p>`)}`);
+  if (plan.warnings.length) section(view, h`<h2>Worth a look</h2>${plan.warnings.map((w) => h`<p class="note with-icon">${raw(icon("warning"))}<span>${w.text}</span></p>`)}`);
   plan.days.forEach((d) => {
     const isToday = d.i === 0;
     section(view, h`<div class="card-head"><h2>${fmtDay(d.date)}</h2><span class="head-right"><span class="muted small">${isToday ? "Today" : d.i === 1 ? "Tomorrow" : ""}</span><button class="link-btn" data-sch="add" data-date="${d.date}" aria-label="Add a session on ${fmtDay(d.date)}">＋ Add</button></span></div>

@@ -49,6 +49,20 @@ test("unknown, empty and stair types fall back to the generic icon", () => {
   assert.equal(icon("nope"), icon("generic"));
 });
 
+test("warning is a neutral outline icon", () => {
+  assert.ok(ICON_NAMES.includes("warning"));
+  assert.doesNotMatch(icon("warning"), /fill="(?!none)/);
+});
+
+test("every schedule kind maps to a type with an icon and the same colour as its config token", async () => {
+  const { SCH } = await import("../../site/js/config.js");
+  for (const [k, v] of Object.entries(SCH.kinds)) {
+    assert.ok(SCHEDULE_TYPE[k], k);
+    assert.equal(activityColorVar(SCHEDULE_TYPE[k]), v.color, k);
+    assert.notEqual(iconName(SCHEDULE_TYPE[k]), "generic", k);
+  }
+});
+
 test("utility icons exist", () => {
   assert.ok(ICON_NAMES.includes("heart"));
   assert.ok(ICON_NAMES.includes("clock"));
@@ -78,5 +92,5 @@ test("no hard-coded colours and no emoji in the module", () => {
 test("module has no DOM, window or storage access", () => {
   const code = SRC.replace(/\/\/.*$/gm, "");
   assert.ok(!/\b(document|window|localStorage|sessionStorage|navigator)\b/.test(code));
-  assert.ok(!/^import /m.test(code));
+  assert.deepEqual(code.match(/^import .*$/gm), ['import { actColorVar } from "./util.js";']); // only the pure util helpers
 });

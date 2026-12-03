@@ -127,8 +127,9 @@ export function judge(cur, prev, tol, { relative = true, lowerIsBetter = false }
 
 export const isStrength = (a) => a.type === "strength_training";
 
-export const actColorVar = (type) => /swim/.test(type) ? "--act-swim" : /run/.test(type) ? "--act-run" : /cycl|bik|ride/.test(type) ? "--act-bike"
-  : type === "strength_training" ? "--act-strength" : /walk|hik/.test(type) ? "--act-walk" : /climb/.test(type) ? "--act-climb" : null;
+// Stair climbing is not rock climbing, and Garmin calls indoor wall climbing "bouldering" or "indoor_climbing".
+export const actColorVar = (type) => /stair/.test(type) ? null : /swim/.test(type) ? "--act-swim" : /run/.test(type) ? "--act-run" : /cycl|bik|ride/.test(type) ? "--act-bike"
+  : type === "strength_training" ? "--act-strength" : /walk|hik/.test(type) ? "--act-walk" : /climb|bould/.test(type) ? "--act-climb" : null;
 
 export const isSwim = (a) => /swim/.test(a.type);
 export const isRun = (a) => /run|walk|hik/.test(a.type);
