@@ -53,7 +53,7 @@ Hard bans: no glow or blur around colours, no green checkbox or tick marks as de
 
 Out of scope for tonight: customization (reorder or hide cards, choose charts). It is a feature, not polish. Estimate 5 to 8 % of usage. Do it as its own step after this pass.
 
-Ponytail plugin (owner added it, github.com/DietrichGebert/ponytail, MIT): it is an always-on prompt that pushes the agent toward less code. If it is loaded, set it to `lite` or `off` during the polish run (`/ponytail off`), because this run adds code on purpose (shared chart, motion, swipe, icons). Use `/ponytail-review branch` once at the end, on the finished diff, as a check for needless code. Do not use `/ponytail-audit` or `band import`. The plugin's hooks were not read, so do not rely on it.
+Ponytail plugin (owner added it, github.com/DietrichGebert/ponytail, MIT): it is an always-on prompt that pushes the agent toward less code. If it is loaded, set it to `lite` (`/ponytail lite`) and keep it there for the whole run (owner decision), because this run adds code on purpose (shared chart, motion, swipe, icons). Do not run `/ponytail-review`, `/ponytail-audit` or `band import`. The plugin's hooks were not read, so do not rely on it.
 
 ## Estimate
 
