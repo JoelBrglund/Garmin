@@ -35,6 +35,10 @@ Dark only: there is no light theme and no theme toggle (do not add `prefers-colo
 - **Security rules for the UI:** CSP in `site/index.html` (add the origin of any outside resource to the matching directive; fonts are `'self'`); keep JavaScript in `.js` files (no inline `<script>` or `onclick=`); Garmin text goes through `h`/`esc()`.
 - After bigger UI changes re-run an accessibility audit (axe-core, 44 px targets, no sideways scroll from 320 to 1280 px and at 200 % text, keyboard, reduced motion, forced colors) and `tools/ui` snapshots (dark only).
 
+## Rebuild in progress
+
+A new build-based app (Vite + Preact + uPlot + CSS Modules) is being built in `app/` next to the live `site/`; architecture, rules and commands are in [docs/REBUILD.md](docs/REBUILD.md). The live site and workflow are unchanged until the cutover.
+
 ## Where to find details
 
 [docs/DESIGN.md](docs/DESIGN.md) is the decision log (what each feature does and why, with constants and function names):

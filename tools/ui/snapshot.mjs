@@ -4,8 +4,11 @@
    node tools/ui/snapshot.mjs --record   write the baseline to tools/ui/baseline/ (deliberate, visible change only)
    node tools/ui/snapshot.mjs --check    re-render and compare with the baseline; exit code 1 on any difference
 
-   Options: --site-src DIR (site folder to test, default ./site), --out DIR (where --check writes the new
+   Options: --site-src DIR (site folder to test, default ./site; use app/dist for the rebuilt app, see below), --out DIR (where --check writes the new
    renders of failing snapshots), --only TEXT (only snapshots whose name contains TEXT; check only).
+   Profiles: a folder without app.js (a Vite build, e.g. --site-src app/dist) is tested with the "app" profile: its tabs
+   (today, recovery, training, schedule, strength), no tab-specific interactions yet, and its own baseline folder
+   tools/ui/baseline-app/. The default (site/) keeps the old tabs, interactions and tools/ui/baseline/.
    Everything runs on a synthetic fixture (make_fixture.py) in a scratch copy of the site; no network. */
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -26,19 +29,22 @@ const { chromium } = loadPlaywright();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../..");
-const BASELINE = path.join(HERE, "baseline");
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const RECORD = args.includes("--record"), CHECK = args.includes("--check");
 if (RECORD === CHECK) { console.error("Use exactly one of --record or --check (see tools/ui/README.md)."); process.exit(2); }
 const SITE_SRC = path.resolve(opt("--site-src", path.join(REPO, "site")));
+const APP = !fs.existsSync(path.join(SITE_SRC, "app.js")); // a Vite build (app/dist) instead of the old site/
+const BASELINE = path.join(HERE, APP ? "baseline-app" : "baseline");
 const ONLY = opt("--only", "");
 const OUT = path.resolve(opt("--out", path.join(os.tmpdir(), "garmin-ui-actual")));
 const PIXEL_TOLERANCE = 8; // per channel, out of 255
 const PASSPHRASE = "test passphrase 1234";
 
 const SCHEMES = ["dark"], WIDTHS = [390, 1280]; // the app is dark only; the scheme stays in the snapshot names (dark-390/...)
-const TABS = [["today", "Today"], ["sleep", "Sleep"], ["activities", "Activities"], ["trends", "Fitness"], ["schedule", "Schedule"], ["strength", "Strength"]];
+const TABS = APP
+  ? [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"], ["strength", "Strength"]]
+  : [["today", "Today"], ["sleep", "Sleep"], ["activities", "Activities"], ["trends", "Fitness"], ["schedule", "Schedule"], ["strength", "Strength"]];
 // Full-page PNGs for every tab at phone and desktop width; DOM + layout digest cover the rest.
 const wantPng = () => true;
 
@@ -88,8 +94,8 @@ async function domOf(page) {
   const html = await page.evaluate(() => {
     const part = (label, el) => (el ? `<!-- ${label} -->\n${el.outerHTML}` : "");
     const sheet = document.getElementById("sheet");
-    return [part("topbar", document.querySelector(".topbar")), part("warnings", document.getElementById("warnings")), part("view", document.getElementById("view")),
-      part("tabbar", document.querySelector(".tabbar")), sheet && !sheet.hidden ? part("sheet", sheet) : "<!-- sheet closed -->"].join("\n");
+    return [part("topbar", document.querySelector(".topbar, #app > header")), part("warnings", document.getElementById("warnings")), part("view", document.getElementById("view")),
+      part("tabbar", document.querySelector(".tabbar, #app > nav")), sheet && !sheet.hidden ? part("sheet", sheet) : "<!-- sheet closed -->"].join("\n");
   });
   const digest = await page.evaluate(DIGEST);
   if (process.env.UI_DUMP_DIGEST) fs.appendFileSync(process.env.UI_DUMP_DIGEST, `@@${page.__name || ""}\n${digest}\n`);
@@ -116,7 +122,7 @@ async function runCombo(browser, base, scheme, width) {
     await page.fill("#pass", PASSPHRASE);
     await page.uncheck("#remember"); // otherwise the passphrase is stored and the next page skips the lock screen
     await page.click("#unlock-btn");
-    await page.waitForFunction(() => !document.getElementById("app").hidden && document.querySelector("#view").children.length > 0);
+    await page.waitForFunction(() => document.getElementById("app") && !document.getElementById("app").hidden && document.querySelector("#view").children.length > 0);
     return page;
   };
   const settle = async (page) => {
@@ -140,7 +146,7 @@ async function runCombo(browser, base, scheme, width) {
     }
     shots.push(s);
   };
-  const tab = async (page, id) => { await page.click(`.tabbar button[data-tab="${id}"]`); await page.waitForFunction((t) => document.getElementById("view").dataset.tab === t, id); };
+  const tab = async (page, id) => { await page.click(`nav button[data-tab="${id}"]`); await page.waitForFunction((t) => document.getElementById("view").dataset.tab === t, id); };
   const openAll = (page) => page.evaluate(() => document.querySelectorAll("#view details").forEach((d) => { d.open = true; }));
 
   // (a) every tab, plus the same tab with every <details> opened
@@ -152,6 +158,7 @@ async function runCombo(browser, base, scheme, width) {
     await take(page, `${id}--all-open`);
   }
   await page.close();
+  if (APP) { await ctx.close(); return { shots, problems }; } // the rebuilt tabs add their own interaction snapshots as they are built
 
   // (b) interactions, on a fresh page (fresh state and an empty localStorage)
   const p = await openApp("interactions");

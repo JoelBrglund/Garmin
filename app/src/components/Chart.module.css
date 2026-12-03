@@ -1,0 +1,10 @@
+.chart { position: relative; width: 100%; min-width: 0; touch-action: pan-y; }
+.canvas { width: 100%; }
+.canvas :global(.u-over), .canvas :global(.u-under) { touch-action: pan-y; }
+.readout { margin: 4px 0 0; min-height: 1.4em; }
+.numbers > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-2); font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.numbers > summary::-webkit-details-marker { display: none; }
+.numbers > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin: 0 6px 0 2px; flex: none; opacity: 0.8; }
+.numbers[open] > summary::before { transform: rotate(45deg); opacity: 1; }
+.numbers[open] > summary { color: var(--text); }
+.numbers .table-wrap { max-height: 16rem; overflow-y: auto; }

@@ -1,0 +1,24 @@
+.btn { border: 0; background: var(--surface-2); color: var(--text); border-radius: 10px; min-height: 36px; padding: 7px 14px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.btn:disabled { opacity: 0.6; }
+.quick { min-height: 32px; padding: 4px 12px; font-size: 0.8125rem; }
+@media (pointer: coarse) { .btn, .quick { min-height: 44px; } }
+
+.icon { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: grid; place-items: center; color: var(--text-2); }
+.icon svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+.icon svg :global(.s) { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.busy { color: var(--text); }
+.busy svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .icon:hover { background: var(--hover); }
+  .btn:hover { background: var(--surface-3); }
+}
+.btn:active, .icon:active { background-color: var(--press); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .icon { transition: background-color 0.12s ease-out, transform 0.12s ease-out, color 0.12s ease-out; }
+  .btn:active, .icon:active { transform: scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) { .busy svg { animation: none; opacity: 0.5; } }
+@media (prefers-contrast: more) { .btn { outline: 1px solid var(--text-2); } }
+@media (forced-colors: active) { .btn { border: 1px solid CanvasText; } }
