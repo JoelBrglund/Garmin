@@ -1,6 +1,7 @@
 // The two status lines under the title: the refresh progress/result line and "Updated ... ago".
 
 import { DATA } from "./state.js";
+import { h, setHtml } from "./html.js";
 import { $ } from "./ui.js";
 import { ago } from "./util.js";
 
@@ -17,5 +18,5 @@ export function setStatus(text, kind = "", clearAfter = 0) {
 
 export function showUpdated() {
   const age = (Date.now() - new Date(DATA.generatedAt)) / 3600000;
-  $("#updated").innerHTML = `Updated ${ago(DATA.generatedAt)}` + (age > 8 ? ` <span class="stale">· not updating - check GitHub Actions</span>` : "");
+  setHtml($("#updated"), h`Updated ${ago(DATA.generatedAt)}${age > 8 ? h` <span class="stale">· not updating - check GitHub Actions</span>` : ""}`);
 }

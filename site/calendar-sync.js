@@ -10,8 +10,9 @@
 
 import { calendarWanted } from "./js/schedule.js";
 import { DATA } from "./js/state.js";
+import { h } from "./js/html.js";
 import { section } from "./js/ui.js";
-import { esc, store } from "./js/util.js";
+import { store } from "./js/util.js";
 
 const CAL = {
   key: "garmin-calendar-sync-v1",
@@ -23,7 +24,7 @@ const CAL = {
 const calRun = { timer: null, retryTimer: null, busy: false, dirty: false, retries: 0, status: "idle", message: "", pending: null, offline: false };
 
 function calConfig() {
-  const c = typeof DATA !== "undefined" && DATA && DATA.calendar;
+  const c = DATA && DATA.calendar;
   return c && /^https:\/\/script\.google\.com\//.test(c.url || "") && c.secret ? c : null;
 }
 function calLoad() {
@@ -77,7 +78,7 @@ function calScheduleRetry() {
 
 // Make the calendar match the plan. reason: "edit" | "open" | "retry" | "manual"
 async function calendarSync(reason = "edit") {
-  if (!calConfig() || typeof DATA === "undefined" || !DATA) return;
+  if (!calConfig()) return;
   if (calRun.busy) { calRun.dirty = true; return; }
   const w = calendarWanted(), sig = calSig(w), last = calLoad();
   if (reason !== "manual" && last.sig === sig) { if (calRun.status !== "ok") calSetStatus("idle"); return; } // nothing changed
@@ -103,7 +104,7 @@ async function calendarSync(reason = "edit") {
 // A device that has never synced does not start on its own (it could overwrite the calendar kept by your other device):
 // it remembers the plan it saw first, and starts syncing once you change something here, or press Sync now.
 export function calendarSyncSoon(reason = "edit") {
-  if (!calConfig() || typeof DATA === "undefined" || !DATA) return;
+  if (!calConfig()) return;
   const last = calLoad();
   if (!last.sig) {
     let sig; try { sig = calSig(calendarWanted()); } catch { return; }
@@ -118,10 +119,10 @@ window.addEventListener("online", () => { if (calRun.status === "retry") { calRu
 
 export function calendarCard(view) {
   const on = !!calConfig();
-  const el = section(view, `<details id="cal-card"><summary>Google Calendar · <span id="cal-status" role="status">${esc(calStatusText())}</span></summary>
-    ${on ? `<p class="note">Your next 7 days of training are kept in Google Calendar as a separate all-day event for each session, for example “Lower lift 60 min” and “Swim 60 min”, in their own “Training” calendar. It updates by itself whenever the plan changes, and only ever touches events it created.</p>
+  const el = section(view, h`<details id="cal-card"><summary>Google Calendar · <span id="cal-status" role="status">${calStatusText()}</span></summary>
+    ${on ? h`<p class="note">Your next 7 days of training are kept in Google Calendar as a separate all-day event for each session, for example “Lower lift 60 min” and “Swim 60 min”, in their own “Training” calendar. It updates by itself whenever the plan changes, and only ever touches events it created.</p>
       <p class="note"><button class="link-btn" id="cal-sync" data-cal="sync">Sync now</button> <button class="link-btn" id="cal-test" data-cal="test">Test connection</button></p>`
-    : `<p class="note">Not connected. Follow calendar-bridge/SETUP.md in the project to turn this on (about 10 minutes, once).</p>`}</details>`);
+    : h`<p class="note">Not connected. Follow calendar-bridge/SETUP.md in the project to turn this on (about 10 minutes, once).</p>`}</details>`);
   el.querySelectorAll("[data-cal]").forEach((b) => b.addEventListener("click", async () => {
     if (b.dataset.cal === "sync") { calRun.retries = 0; calendarSync("manual"); return; }
     calSetStatus("syncing");

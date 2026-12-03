@@ -126,3 +126,10 @@ Units and 12/24 h time follow the Garmin profile (`units`, `timeFormat` in the d
 ## Charts
 
 Charts: colors come from CSS tokens in `style.css` (light + dark mode). Single-series charts get an end label; multi-series charts use a legend and the tap/hover tooltip instead. Every chart card has a "Show numbers" table.
+
+## Code structure notes
+
+- **HTML escaping:** `site/js/html.js` has the tag `h` (escapes every `${value}`; nested `h` results and arrays of them pass through), `raw()` for fixed markup, `joinHtml(list, sep)` and `setHtml(el, html)`, the only `innerHTML` assignment (it throws on plain strings). Production code does not call `esc()` outside `html.js`. Never name a local `h`, it shadows the tag.
+- **Long functions were split without behaviour change** (checked with the UI snapshots, unit tests and differential runs against the previous code): `buildSchedule` (`schedule.js`: `goalSettings`, `markStandardSessions`, `cardioTarget`, `extraCardioSlots`, `pickTempoDate`, `addShortestExtras`, `lengthenExtras`, `progressBike`, `planWarnings`, `whyText`, ...), `chart` (`charts.js`: geometry, axes, bars, lines, tooltip), `openActivity` (one card builder per section), `trainingStatus` (`analysis.js`: `loadSummary`, `addFitnessSignals`, `fitnessTrend`, `classifyStatus`), `statusDetail`/`renderTrends` (`views/fitness.js`). `tempoSet` is exported for tests.
+- **Template whitespace matters:** the UI snapshots compare the DOM byte for byte, so keep the indentation inside moved `h` templates.
+- **JS tests:** `tests/js/*.test.mjs`, see CLAUDE.md "Testing changes".

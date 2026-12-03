@@ -2,8 +2,9 @@
 
 import { DATA, state } from "../state.js";
 import { showUpdated } from "../status.js";
+import { h, setHtml } from "../html.js";
 import { $, render } from "../ui.js";
-import { esc, fmtDay, latestDate, localToday, relDay } from "../util.js";
+import { fmtDay, latestDate, localToday, relDay } from "../util.js";
 import { renderActivities } from "./activities.js";
 import { renderTrends } from "./fitness.js";
 import { renderSchedule } from "./schedule.js";
@@ -19,12 +20,12 @@ export function renderApp() {
   document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
   $("#view-title").textContent = TITLES[state.tab];
   showUpdated();
-  $("#warnings").innerHTML = ((DATA.errors || []).length
-    ? `<div class="banner">Some data couldn't be loaded on the last update: ${DATA.errors.map((e) => esc(e.split(":")[0])).join(", ")}.</div>` : "")
-    + (state.tab === "today" && latestDate() < localToday() ? `<div class="banner">Garmin hasn't received today's data from your watch yet, so this shows ${esc(relDay(latestDate()) === "Yesterday" ? "yesterday" : fmtDay(latestDate()))}'s data. Open the Garmin Connect app on your phone to sync the watch, then press refresh.</div>` : "")
-    + (DATA.demo ? `<div class="banner">Preview: the lifting data is made up to show how Hevy would look. Your Garmin data is real and unchanged.</div>` : "");
+  setHtml($("#warnings"), h`${(DATA.errors || []).length
+    ? h`<div class="banner">Some data couldn't be loaded on the last update: ${DATA.errors.map((e) => e.split(":")[0]).join(", ")}.</div>` : ""}${
+    state.tab === "today" && latestDate() < localToday() ? h`<div class="banner">Garmin hasn't received today's data from your watch yet, so this shows ${relDay(latestDate()) === "Yesterday" ? "yesterday" : fmtDay(latestDate())}'s data. Open the Garmin Connect app on your phone to sync the watch, then press refresh.</div>` : ""}${
+    DATA.demo ? h`<div class="banner">Preview: the lifting data is made up to show how Hevy would look. Your Garmin data is real and unchanged.</div>` : ""}`);
   const view = $("#view");
-  view.innerHTML = "";
+  view.replaceChildren();
   view.dataset.tab = state.tab;
   ({ today: renderToday, sleep: renderSleep, activities: renderActivities, schedule: renderSchedule, trends: renderTrends, strength: renderStrength })[state.tab](view);
   window.scrollTo(0, 0);

@@ -92,26 +92,31 @@ function loadFocus(day) {
   return { ...out, total: out.low + out.high + out.an };
 }
 
-export function trainingStatus(day = latestDate()) {
-  const age = (d) => (dayDate(day) - dayDate(d)) / 86400000;
-  // Aerobic status looks at cardio only (swim, run, walk, bike); lifting has its own gauges.
-  const acts = DATA.activities.filter((a) => age(actDate(a)) >= 0 && !isStrength(a));
-  const inWin = (list, get, lo, hi) => list.filter((x) => { const g = age(get(x)); return g >= lo && g < hi; });
-  const loadSum = (lo, hi) => inWin(acts, actDate, lo, hi).reduce((s, a) => s + (a.activityTrainingLoad || 0), 0);
-  const days = DATA.days.filter((d) => age(d.date) >= 0);
+// Days from `d` to `day` (positive = d is in the past).
+const daysBefore = (day, d) => (dayDate(day) - dayDate(d)) / 86400000;
+// The items whose date lies between lo (inclusive) and hi (exclusive) days before `day`.
+const inWindow = (day, list, get, lo, hi) => list.filter((x) => { const g = daysBefore(day, get(x)); return g >= lo && g < hi; });
 
+// Load numbers for the status: this week's cardio load against the 4-week weekly average (Garmin's own acute / chronic load add up lifting too).
+function loadSummary(day) {
+  // Aerobic status looks at cardio only (swim, run, walk, bike); lifting has its own gauges.
+  const acts = DATA.activities.filter((a) => daysBefore(day, actDate(a)) >= 0 && !isStrength(a));
+  const loadSum = (lo, hi) => inWindow(day, acts, actDate, lo, hi).reduce((s, a) => s + (a.activityTrainingLoad || 0), 0);
+  const days = DATA.days.filter((d) => daysBefore(day, d.date) >= 0);
   const load7 = loadSum(0, 7), chronic = loadSum(0, 28) / 4;
   const ratio = chronic > 0 ? load7 / chronic : null;
   const prevRatio = chronic > 0 ? loadSum(7, 14) / chronic : null;
-  const workouts = inWin(acts, actDate, 0, 28).length;
-  // Garmin's own acute/chronic numbers add up every activity, lifting included; shown next to the cardio-only ones.
-  const allLoad = (lo, hi) => DATA.activities.filter((a) => { const g = age(actDate(a)); return g >= lo && g < hi; }).reduce((s, a) => s + (a.activityTrainingLoad || 0), 0);
-  const res = { day, load7, chronic, ratio, workouts, signals: [], trend: null, focus: loadFocus(day), totalLoad7: allLoad(0, 7), totalChronic: allLoad(0, 28) / 4 };
+  const workouts = inWindow(day, acts, actDate, 0, 28).length;
+  const allLoad = (lo, hi) => DATA.activities.filter((a) => { const g = daysBefore(day, actDate(a)); return g >= lo && g < hi; }).reduce((s, a) => s + (a.activityTrainingLoad || 0), 0);
+  return { acts, days, load7, chronic, ratio, prevRatio, workouts, totalLoad7: allLoad(0, 7), totalChronic: allLoad(0, 28) / 4 };
+}
 
-  // --- Fitness signals (swimming leads) ---
+// Fitness signals (swimming leads): each compares the last weeks with the weeks before and votes up / flat / down.
+// Pushes them onto res.signals and returns the recovery numbers the status rules also need.
+function addFitnessSignals(res, day, { acts, days }) {
   const swims = acts.filter((a) => isSwim(a) && a.distance >= TS.swimMinDist && a.averageHR && (a.movingDuration || a.duration));
   const swimWin = (val) => {
-    const cur = inWin(swims, actDate, 0, 28).map(val), prev = inWin(swims, actDate, 28, 56).map(val);
+    const cur = inWindow(day, swims, actDate, 0, 28).map(val), prev = inWindow(day, swims, actDate, 28, 56).map(val);
     return cur.filter(nz).length >= TS.swimMinN && prev.filter(nz).length >= TS.swimMinN ? [median(cur), median(prev)] : null;
   };
   const add = (key, label, weight, verdict, detail) => res.signals.push({ key, label, weight, verdict, detail });
@@ -124,13 +129,13 @@ export function trainingStatus(day = latestDate()) {
   if (sw) add("swolf", "SWOLF (per 25 m)", 1, judge(sw[0], sw[1], TS.swimTol, { lowerIsBetter: true }),
     `${num(sw[0], 1)} now vs ${num(sw[1], 1)} before (lower is better)`);
 
-  const rhrAvg = (lo, hi) => avg(inWin(days, (d) => d.date, lo, hi).map((d) => d.rhr));
+  const rhrAvg = (lo, hi) => avg(inWindow(day, days, (d) => d.date, lo, hi).map((d) => d.rhr));
   const rhrNow = rhrAvg(0, 14), rhrPrev = rhrAvg(14, 56);
-  const rhrCount = inWin(days, (d) => d.date, 0, 14).filter((d) => nz(d.rhr)).length;
+  const rhrCount = inWindow(day, days, (d) => d.date, 0, 14).filter((d) => nz(d.rhr)).length;
   if (nz(rhrNow) && nz(rhrPrev) && rhrCount >= 7) add("rhr", "Resting heart rate", 1,
     judge(rhrNow, rhrPrev, TS.rhrTol, { relative: false, lowerIsBetter: true }), `${num(rhrNow, 1)} bpm now vs ${num(rhrPrev, 1)} before`);
 
-  const hrvAvg = (lo, hi) => avg(inWin(days, (d) => d.date, lo, hi).map((d) => d.hrv?.avg));
+  const hrvAvg = (lo, hi) => avg(inWindow(day, days, (d) => d.date, lo, hi).map((d) => d.hrv?.avg));
   const hrvNow = hrvAvg(0, 7), hrvPrev = hrvAvg(7, 49);
   const latestHrv = [...days].reverse().find((d) => d.hrv)?.hrv;
   const hrvLow = !!latestHrv && (/^(LOW|POOR)/.test(latestHrv.status || "")
@@ -142,15 +147,19 @@ export function trainingStatus(day = latestDate()) {
 
   const rv = vo2Summary("run", day);
   if (rv.trend) add("runVo2", "Running VO2 max", 1, rv.trend.verdict, `${num(rv.trend.now, 1)} now vs ${num(rv.trend.before, 1)} before`);
+  return { rhrNow, rhrPrev, hrvLow };
+}
 
-  // Weighted vote: improving +weight, declining -weight.
-  if (res.signals.length >= 2) {
-    const W = res.signals.reduce((s, x) => s + x.weight, 0);
-    const score = res.signals.reduce((s, x) => s + x.weight * (x.verdict === "up" ? 1 : x.verdict === "down" ? -1 : 0), 0) / W;
-    res.trend = score > TS.trendCut ? "up" : score < -TS.trendCut ? "down" : "flat";
-  }
+// Weighted vote: improving +weight, declining -weight. Needs at least two signals.
+function fitnessTrend(signals) {
+  if (signals.length < 2) return null;
+  const W = signals.reduce((s, x) => s + x.weight, 0);
+  const score = signals.reduce((s, x) => s + x.weight * (x.verdict === "up" ? 1 : x.verdict === "down" ? -1 : 0), 0) / W;
+  return score > TS.trendCut ? "up" : score < -TS.trendCut ? "down" : "flat";
+}
 
-  // --- Status (first match wins) ---
+// The status (first matching rule wins): no status, overreaching, detraining, recovery, unproductive, peaking, productive, maintaining.
+function classifyStatus(res, { days, workouts, ratio, prevRatio, rhrNow, rhrPrev, hrvLow }) {
   const set = (key, label, tone, reason) => Object.assign(res, { key, label, tone, reason });
   const trendText = { up: "your fitness signals are improving", down: "your fitness signals are slipping", flat: "your fitness signals are steady" }[res.trend] || "";
   const rhrRose = nz(rhrNow) && nz(rhrPrev) && rhrNow - rhrPrev >= TS.rhrRise;
@@ -172,6 +181,14 @@ export function trainingStatus(day = latestDate()) {
   else if (res.trend === "up" && ratio >= TS.productiveMin)
     set("productive", "Productive", "good", `Load is solid (${num(ratio, 2)}×) and ${trendText}. Keep going.`);
   else set("maintaining", "Maintaining", "", `Load is in your normal range (${num(ratio, 2)}×) and ${trendText}.`);
+}
+
+export function trainingStatus(day = latestDate()) {
+  const L = loadSummary(day);
+  const res = { day, load7: L.load7, chronic: L.chronic, ratio: L.ratio, workouts: L.workouts, signals: [], trend: null, focus: loadFocus(day), totalLoad7: L.totalLoad7, totalChronic: L.totalChronic };
+  const recovery = addFitnessSignals(res, day, L);
+  res.trend = fitnessTrend(res.signals);
+  classifyStatus(res, { ...L, ...recovery });
   return res;
 }
 

@@ -16,7 +16,6 @@ import {
   isSwim,
   localToday,
   median,
-  mondayOf,
   nz,
   store
 } from "./util.js";
@@ -61,7 +60,7 @@ export function zoneText(n) { // heart-rate range of zone n (from your Garmin zo
   return nz(lo) && nz(hi) ? ` (${lo}–${hi} bpm)` : "";
 }
 
-function tempoSet(step, minutes) {
+export function tempoSet(step, minutes) {
   const main = minutes - step.warm - step.cool, rep = Math.floor((main - (step.reps - 1) * step.gap) / step.reps);
   if (rep < 2) return `Warm up easily, then ride hard but controlled for about ${Math.max(5, Math.round(minutes / 3))} min, then cool down. (${minutes} min in total.)`;
   const left = main - step.reps * rep - (step.reps - 1) * step.gap, warm = step.warm + Math.ceil(left / 2), cool = step.cool + Math.floor(left / 2);
@@ -89,7 +88,7 @@ function deloadDue(today, st) {
 // Completed hard bike sessions (Garmin training effect 3+) from `since` until today.
 const hardBikesSince = (since, today) => DATA.activities.filter((a) => SCH_MATCH.bike(a) && (a.aerobicTrainingEffect || 0) >= 3 && actDate(a) >= since && actDate(a) <= today).length;
 
-function describe(it, G, weekNo) {
+function describe(it, G) {
   if (it.kind === "swim") return ""; // team session: the coach sets it
   if (it.kind === "bike") return it.role === "tempo" ? tempoSet(TEMPO[(it.level || 1) - 1], it.minutes) : `Easy bike in zone 2${zoneText(2)}. You should be able to hold a conversation.`;
   if (it.kind === "run") return `Easy run in zone 2${zoneText(2)}, conversational pace.${it.base ? "" : " Short and easy to keep treadmill mileage low."}`;
@@ -97,25 +96,34 @@ function describe(it, G, weekNo) {
   return G.lift || "";
 }
 
-export function buildSchedule(opts = {}) {
-  const st = opts.state || schedState(), today = opts.today || localToday();
-  const goal = opts.goal || st.goal, goalBase = SCH.goals[goal];
-  // Improve builds for three normal weeks, then the next week is easier (about 70% of target, lighter lifts, short optional cardio).
-  const deload = goal === "improve" && deloadDue(today, st);
-  const G = deload ? { ...goalBase, mult: SCH.deload.mult, addOn: SCH.goals.recover.addOn, tempo: false, freeDay: false, lift: SCH.goals.recover.lift } : goalBase;
-  const ts = trainingStatus(), rd = readiness();
-  const readyLow = rd.score !== null && rd.score < SCH.lowReadiness;
-  const days = [...Array(7)].map((_, i) => {
-    const date = addDays(today, i);
-    return { i, date, items: baseKinds(date, st).map((kind) => ({ kind, base: true })), notes: [], warnings: [] };
-  });
-  const has = (d, k) => d.items.some((x) => x.kind === k);
-  const prevLower = (d) => (d.i > 0 ? has(days[d.i - 1], "lift-lower") : baseKinds(addDays(d.date, -1), st).includes("lift-lower"));
-  const legsTired = (d) => has(d, "lift-lower") || prevLower(d);
-  const soon = (d) => d.i <= 1;
-  const weekNo = Math.floor(dayDate(mondayOf(today)) / 604800000);
+/* ---------- Building the week ----------
+   buildSchedule() runs these steps in order; the shared pieces (days, goal settings, target, ceiling) travel in `ctx`. */
 
-  // Swims are team sessions. Behind the scenes the swim where the legs are fresh (Thursday) counts as the hard one, the other as easy.
+const has = (d, k) => d.items.some((x) => x.kind === k);
+// Cardio load planned for the week so far: what is already done today plus every session not done or skipped.
+const planTotal = ({ days, doneToday }) => doneToday + days.reduce((s, d) => s + d.items.filter((it) => !it.done && !it.skipped && nz(it.load)).reduce((x, it) => x + it.load, 0), 0);
+
+// Improve builds for three normal weeks, then the next week is easier (about 70% of target, lighter lifts, short optional cardio).
+function goalSettings(goal, deload) {
+  const goalBase = SCH.goals[goal];
+  return deload ? { ...goalBase, mult: SCH.deload.mult, addOn: SCH.goals.recover.addOn, tempo: false, freeDay: false, lift: SCH.goals.recover.lift } : goalBase;
+}
+
+// The next 7 days with the standard sessions of each day.
+const emptyWeek = (today, st) => [...Array(7)].map((_, i) => {
+  const date = addDays(today, i);
+  return { i, date, items: baseKinds(date, st).map((kind) => ({ kind, base: true })), notes: [], warnings: [] };
+});
+
+// Legs count as tired on a lower-lift day and the day after it.
+function legTracker(days, st) {
+  const prevLower = (d) => (d.i > 0 ? has(days[d.i - 1], "lift-lower") : baseKinds(addDays(d.date, -1), st).includes("lift-lower"));
+  return { prevLower, legsTired: (d) => has(d, "lift-lower") || prevLower(d) };
+}
+
+// Gives every standard session its id, done/skipped state, length, load and text. Swims are team sessions: behind the
+// scenes the swim where the legs are fresh (Thursday) counts as the hard one, the other as easy. Returns the hard swim's date.
+function markStandardSessions(days, st, G, legsTired) {
   const hardSwim = days.find((d) => has(d, "swim") && !legsTired(d));
   const qDate = hardSwim ? hardSwim.date : null;
   days.forEach((d) => d.items.forEach((it) => {
@@ -134,10 +142,13 @@ export function buildSchedule(opts = {}) {
       it.perMin = loadPerMin(it.kind, false);
       it.load = Math.round(it.minutes * it.perMin);
     }
-    it.text = describe(it, G, weekNo);
+    it.text = describe(it, G);
   }));
+  return qDate;
+}
 
-  // Cardio target for the 7 days, kept close to what your body is used to.
+// Cardio target for the 7 days, kept close to what your body is used to, and the safe ceiling above it.
+function cardioTarget(today, G, ts, readyLow) {
   const doneToday = DATA.activities.filter((a) => actDate(a) === today && !isStrength(a)).reduce((s, a) => s + (a.activityTrainingLoad || 0), 0);
   // One easy week among the last four (planned or not) shouldn't drag the target down: build from the other three weeks.
   // (A near-empty week, like time off, is not an easy week: that one keeps the careful ramp-back below.)
@@ -150,89 +161,114 @@ export function buildSchedule(opts = {}) {
   target *= adj;
   // Never plan more than 15% above your recent average (recover: 5% above its target).
   const ceiling = G.mult >= 1 ? (basis > 0 ? basis : 250) * 1.15 * adj : target * 1.05;
-  const counts = (it) => !it.done && !it.skipped && nz(it.load);
-  const total = () => doneToday + days.reduce((s, d) => s + d.items.filter(counts).reduce((x, it) => x + it.load, 0), 0);
+  return { target, ceiling, doneToday };
+}
 
-  // Extra cardio after upper lifts and climbing (30-45 min, never after lower lifts or on swim days).
+// Days that can take extra cardio after an upper lift or climbing (never after lower lifts, on swim days or on days with a bike/run).
+const extraCardioSlots = (days) => {
   const active = (d, k) => d.items.some((x) => x.kind === k && !x.skipped); // a skipped lift or climb gets no "after" cardio
-  const slots = days.filter((d) => (active(d, "lift-upper") || active(d, "climb")) && !has(d, "lift-lower") && !has(d, "swim") && !has(d, "bike") && !has(d, "run"));
+  return days.filter((d) => (active(d, "lift-upper") || active(d, "climb")) && !has(d, "lift-lower") && !has(d, "swim") && !has(d, "bike") && !has(d, "run"));
+};
+// The one day for the tempo bike: at least 2 days from the harder swim, not after a lower lift, as far from the swim as possible.
+function pickTempoDate({ days, G, readyLow, qDate, legs }, slots) {
+  if (!G.tempo || readyLow) return null;
   const qIdx = qDate ? days.find((d) => d.date === qDate).i : null;
-  let tempoDate = null;
-  if (G.tempo && !readyLow) {
-    const c = slots.filter((d) => (qIdx === null || Math.abs(d.i - qIdx) >= 2) && !prevLower(d))
-      .sort((a, b) => (qIdx === null ? 0 : Math.abs(b.i - qIdx) - Math.abs(a.i - qIdx)) || a.i - b.i);
-    tempoDate = c.length ? c[0].date : null;
-  }
+  const c = slots.filter((d) => (qIdx === null || Math.abs(d.i - qIdx) >= 2) && !legs.prevLower(d))
+    .sort((a, b) => (qIdx === null ? 0 : Math.abs(b.i - qIdx) - Math.abs(a.i - qIdx)) || a.i - b.i);
+  return c.length ? c[0].date : null;
+}
+// Nov-Apr running is on a treadmill, so runs stay short then.
+const runCapFor = (today) => (SCH.winter.includes(dayDate(today).getUTCMonth()) ? SCH.treadmillMin : SCH.outdoorRunMin);
+
+function addOnSession(ctx, d, kind, role, minutes, perMin, optional) {
+  const it = { kind, base: false, role, minutes: Math.min(SCH.addOnMax, minutes), hard: role === "tempo", optional, perMin };
+  it.id = `${d.date}:${kind}`;
+  it.done = doneFor(d.date, kind, ctx.st);
+  it.skipped = !!ctx.st.skip[it.id];
+  it.load = Math.round(it.minutes * perMin);
+  it.text = describe(it, ctx.G);
+  d.items.push(it);
+  return it;
+}
+
+// Pass 1: every eligible lift/climbing day gets a session at its shortest length, as long as the week stays under the ceiling.
+function addShortestExtras(ctx, slots, runCap) {
+  const { days, G, today, readyLow, ceiling, legs } = ctx;
+  const tempoDate = pickTempoDate(ctx, slots);
   const recentRun = DATA.activities.some((a) => SCH_MATCH.run(a) && (dayDate(today) - dayDate(actDate(a))) / 86400000 < SCH.runEveryDays && actDate(a) <= today);
-  const winter = SCH.winter.includes(dayDate(today).getUTCMonth());
   let runPlanned = days.filter((d) => has(d, "run")).length;
   const bikeEasy = loadPerMin("bike", false);
-  const addOn = (d, kind, role, minutes, perMin, optional) => {
-    const it = { kind, base: false, role, minutes: Math.min(SCH.addOnMax, minutes), hard: role === "tempo", optional, perMin };
-    it.id = `${d.date}:${kind}`;
-    it.done = doneFor(d.date, kind, st);
-    it.skipped = !!st.skip[it.id];
-    it.load = Math.round(it.minutes * perMin);
-    it.text = describe(it, G, weekNo);
-    d.items.push(it);
-    return it;
-  };
-  const runCap = winter ? SCH.treadmillMin : SCH.outdoorRunMin;
-  // Pass 1: every eligible lift/climbing day gets a session at its shortest length, as long as the week stays under the ceiling.
   slots.forEach((d) => {
-    if (readyLow && soon(d)) { d.notes.push("Readiness is low, so no extra cardio today."); return; }
+    if (readyLow && d.i <= 1) { d.notes.push("Readiness is low, so no extra cardio today."); return; }
     const isTempo = d.date === tempoDate, lo = G.addOn[0];
-    const runOk = G.mult >= 1 && !readyLow && !isTempo && runPlanned === 0 && !recentRun && !legsTired(d); // keeps treadmill running low
+    const runOk = G.mult >= 1 && !readyLow && !isTempo && runPlanned === 0 && !recentRun && !legs.legsTired(d); // keeps treadmill running low
     const kind = runOk ? "run" : "bike", perMin = runOk ? loadPerMin("run", false) : isTempo ? loadPerMin("bike", true) : bikeEasy;
     const minutes = runOk ? Math.min(lo, runCap) : lo;
-    if (total() + minutes * perMin > ceiling) { d.notes.push("An extra session here would push this week's load too high."); return; }
+    if (planTotal(ctx) + minutes * perMin > ceiling) { d.notes.push("An extra session here would push this week's load too high."); return; }
     if (runOk) runPlanned++;
-    addOn(d, kind, kind === "run" ? "easy" : isTempo ? "tempo" : "easy", minutes, perMin, G.addOn[0] < 30);
+    addOnSession(ctx, d, kind, kind === "run" ? "easy" : isTempo ? "tempo" : "easy", minutes, perMin, G.addOn[0] < 30);
   });
-  // Pass 2: lengthen those sessions (never above 45 min or the ceiling) while the week is short of its target.
-  for (let grew = true; grew && total() < target;) {
+}
+// Pass 2: lengthen those sessions (never above 45 min or the ceiling) while the week is short of its target.
+function lengthenExtras(ctx, runCap) {
+  const { days, G, target, ceiling } = ctx;
+  for (let grew = true; grew && planTotal(ctx) < target;) {
     grew = false;
     for (const d of days) for (const it of d.items) {
-      if (it.base || it.skipped || it.done || total() >= target) continue;
+      if (it.base || it.skipped || it.done || planTotal(ctx) >= target) continue;
       const cap = Math.min(G.addOn[1], SCH.addOnMax, it.kind === "run" ? runCap : SCH.addOnMax);
-      if (it.minutes + 5 > cap || total() + 5 * it.perMin > ceiling) continue;
+      if (it.minutes + 5 > cap || planTotal(ctx) + 5 * it.perMin > ceiling) continue;
       it.minutes += 5; it.load = Math.round(it.minutes * it.perMin); grew = true;
     }
   }
-  // A free day gets an optional easy session only when the week is still clearly short of its target.
-  if (G.freeDay && (rd.score === null || rd.score >= SCH.freeDayReadiness)) {
-    const fd = days.find((d) => d.items.length === 0 && !(soon(d) && readyLow));
-    const gap = target - total();
-    const minutes = Math.max(30, Math.min(45, Math.round(gap / bikeEasy / 5) * 5));
-    if (fd && gap > target * 0.12 && total() + minutes * bikeEasy <= ceiling) addOn(fd, "bike", "easy", minutes, bikeEasy, true);
-  }
-  // Volume maxed out (every extra session at its longest, target still not reached)? Then the weekly bike session gets harder instead.
-  // Progression counts from the day the volume first maxed out (st.capSince, saved by the page); it restarts after two months without a hard bike.
+}
+// A free day gets an optional easy session only when the week is still clearly short of its target.
+function addFreeDaySession(ctx) {
+  const { days, G, rd, readyLow, target, ceiling } = ctx;
+  if (!G.freeDay || !(rd.score === null || rd.score >= SCH.freeDayReadiness)) return;
+  const bikeEasy = loadPerMin("bike", false);
+  const fd = days.find((d) => d.items.length === 0 && !(d.i <= 1 && readyLow));
+  const gap = target - planTotal(ctx);
+  const minutes = Math.max(30, Math.min(45, Math.round(gap / bikeEasy / 5) * 5));
+  if (fd && gap > target * 0.12 && planTotal(ctx) + minutes * bikeEasy <= ceiling) addOnSession(ctx, fd, "bike", "easy", minutes, bikeEasy, true);
+}
+
+// Volume maxed out (every extra session at its longest, target still not reached)? Then the weekly bike session gets harder instead.
+// Progression counts from the day the volume first maxed out (st.capSince, saved by the page); it restarts after two months without a hard bike.
+function progressBike(ctx, runCap) {
+  const { days, st, today, G, target, ceiling, readyLow } = ctx;
   const capSince = st.capSince && !(hardBikesSince(addDays(today, -56), today) === 0 && st.capSince <= addDays(today, -56)) ? st.capSince : null;
   const allItems = days.flatMap((d) => d.items);
   const tempoItem = allItems.find((it) => it.role === "tempo" && !it.skipped && !it.done);
   const extras = allItems.filter((it) => !it.base && !it.skipped && !it.done);
   const maxed = extras.length > 0 && extras.every((it) => it.minutes >= Math.min(G.addOn[1], it.kind === "run" ? runCap : SCH.addOnMax));
-  const capped = maxed && !readyLow && total() < target * 0.97;
+  const capped = maxed && !readyLow && planTotal(ctx) < target * 0.97;
   let level = 1;
   if (tempoItem) {
     const hardRate = loadPerMin("bike", true);
     if (capSince) level = Math.min(TEMPO.length, 1 + Math.floor(hardBikesSince(capSince, today) / SCH.hardBikeEvery));
     const loadAt = (lv) => Math.round((lv > 1 ? SCH.addOnMax : tempoItem.minutes) * hardRate * SCH.tempoLoad[lv - 1]);
-    while (level > 1 && total() - tempoItem.load + loadAt(level) > ceiling) level--; // never past the safe ceiling
+    while (level > 1 && planTotal(ctx) - tempoItem.load + loadAt(level) > ceiling) level--; // never past the safe ceiling
     if (level > 1) tempoItem.minutes = SCH.addOnMax; // the harder sessions need the full 45 minutes
     tempoItem.level = level; tempoItem.perMin = hardRate * SCH.tempoLoad[level - 1];
     tempoItem.load = Math.round(tempoItem.minutes * tempoItem.perMin);
-    tempoItem.title = TEMPO[level - 1].name; tempoItem.text = describe(tempoItem, G, weekNo);
+    tempoItem.title = TEMPO[level - 1].name; tempoItem.text = describe(tempoItem, G);
   }
+  return { tempoItem, level, capped };
+}
+
+// Rest-day notes and the text of the lifts.
+function finishDays(days, G) {
   days.forEach((d) => {
     if (d.items.length === 0 && !d.notes.length) d.notes.push("Rest day.");
     d.items.filter((it) => it.kind.startsWith("lift")).forEach((it) => {
       it.text = `${it.kind === "lift-upper" ? "Upper body" : "Lower body"} lift. ${G.lift || (it.kind === "lift-lower" ? "Keep the swim easy afterwards." : "")}`.trim();
     });
   });
+}
 
-  // Warnings for the current layout (never blocking).
+// Warnings for the current layout (never blocking).
+function planWarnings(days, today) {
   const warnings = [];
   const hardOn = (d) => d.items.some((x) => x.hard && !x.skipped);
   days.forEach((d, i) => {
@@ -241,9 +277,11 @@ export function buildSchedule(opts = {}) {
     if (next && has(d, "lift-lower") && next.items.some((x) => x.role === "quality")) warnings.push({ date: d.date, text: `Lower lift the day before your harder swim (${fmtDay(d.date)} to ${fmtDay(next.date)}): your legs may be tired for it.` });
   });
   if (days.every((d) => d.items.some((x) => x.base))) warnings.push({ date: today, text: "No rest day in the next 7 days." });
+  return warnings;
+}
 
-  const planned = Math.round(total());
-  const minutes = days.reduce((s, d) => s + d.items.filter((it) => !it.skipped && it.minutes).reduce((x, it) => x + it.minutes, 0), 0);
+// The "how the plan is made" sentence under the plan.
+function whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level }) {
   const why = [`${G.label}: about ${planned} cardio load planned against a target of ${Math.round(target)} (your 4-week average is ${Math.round(ts.chronic)}).`];
   if (planned > target * 1.03) why.push(`Each extra session starts at its shortest length, so the week lands a little above the target but under the safe limit of ${Math.round(ceiling)}.`);
   if (readyLow) why.push("Readiness is low, so the next two days stay easy.");
@@ -251,7 +289,35 @@ export function buildSchedule(opts = {}) {
   if (ts.ratio !== null && ts.ratio < 0.8) why.push("Recent load is low, so the plan builds back gradually.");
   if (deload) why.push("Easier week: you've had three normal weeks in a row, so this one is about 70% with lighter lifts and short optional cardio.");
   if (tempoItem && level > 1) why.push(`Weekly volume is maxed out, so the bike session is now "${TEMPO[level - 1].name}" (step ${level} of ${TEMPO.length}).`);
-  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, why: why.join(" "), ts, rd, readyLow, qDate, today };
+  return why.join(" ");
+}
+
+export function buildSchedule(opts = {}) {
+  const st = opts.state || schedState(), today = opts.today || localToday();
+  const goal = opts.goal || st.goal;
+  const deload = goal === "improve" && deloadDue(today, st);
+  const G = goalSettings(goal, deload);
+  const ts = trainingStatus(), rd = readiness();
+  const readyLow = rd.score !== null && rd.score < SCH.lowReadiness;
+  const days = emptyWeek(today, st);
+  const legs = legTracker(days, st);
+  const qDate = markStandardSessions(days, st, G, legs.legsTired);
+  const { target, ceiling, doneToday } = cardioTarget(today, G, ts, readyLow);
+  const ctx = { st, today, G, days, rd, readyLow, qDate, legs, target, ceiling, doneToday };
+
+  // Extra cardio after upper lifts and climbing (30-45 min, never after lower lifts or on swim days).
+  const runCap = runCapFor(today);
+  addShortestExtras(ctx, extraCardioSlots(days), runCap);
+  lengthenExtras(ctx, runCap);
+  addFreeDaySession(ctx);
+  const { tempoItem, level, capped } = progressBike(ctx, runCap);
+  finishDays(days, G);
+  const warnings = planWarnings(days, today);
+
+  const planned = Math.round(planTotal(ctx));
+  const minutes = days.reduce((s, d) => s + d.items.filter((it) => !it.skipped && it.minutes).reduce((x, it) => x + it.minutes, 0), 0);
+  const why = whyText({ G, planned, target, ceiling, ts, readyLow, deload, tempoItem, level });
+  return { goal, deload, capped, tempoLevel: level, G, days, target: Math.round(target), ceiling: Math.round(ceiling), planned, minutes, warnings, why, ts, rd, readyLow, qDate, today };
 }
 
 export function suggestGoal(ts, rd) {
