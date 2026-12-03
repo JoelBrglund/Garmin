@@ -28,6 +28,7 @@ from garmin_personal_api import GarminPersonalApiClient, HttpError, PersonalApiA
 
 import encrypt
 import fetch_hevy
+import summarize
 
 REPO = Path(__file__).resolve().parents[1]
 LOCAL_KEY_FILE = REPO.parent / "Garmin API.env"
@@ -279,6 +280,19 @@ def merge_activities(prev_activities: list[dict], new_activities: list[dict], hi
     return list(kept.values()) + [a for a in new_activities if a.get("activityId") is None]
 
 
+def make_summary(data: dict, today: date) -> dict | None:
+    """The derived `summary` block. Never raises: on any failure the type is logged (no health data) and None is
+    returned, so the site falls back to its own calculations."""
+    try:
+        summary = summarize.summarise(data, today.isoformat())
+        if summary.get("errors"):
+            print(f"WARNING summary sections failed: {', '.join(summary['errors'])}", file=sys.stderr)
+        return summary
+    except Exception as e:
+        print(f"WARNING summary failed: {type(e).__name__}", file=sys.stderr)
+        return None
+
+
 def main() -> None:
     key = load_api_key()
     with PersonalApiAuthenticator() as auth:
@@ -391,6 +405,7 @@ def main() -> None:
     }
     if hevy:
         data["hevy"] = hevy
+    data["summary"] = make_summary(data, today)
     OUT_FILE.parent.mkdir(exist_ok=True)
     OUT_FILE.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"Saved {len(data['days'])} days and {len(activities)} activities to {OUT_FILE.relative_to(REPO)}"

@@ -462,6 +462,15 @@ class EndToEndTests(unittest.TestCase):
             self.run_main()
         self.assertEqual(self.daily_range()[0][1], self.today - timedelta(days=fg.HISTORY_DAYS - 1))
 
+    def test_summary_is_written_and_a_failing_summary_never_fails_the_run(self):
+        d = self.run_main()
+        self.assertEqual(d["summary"]["version"], 1)
+        self.assertEqual(d["summary"]["as_of"], d["days"][-1]["date"])
+        with mock.patch.object(fg.summarize, "summarise", side_effect=RuntimeError("boom")):
+            d = self.run_main()
+        self.assertIsNone(d["summary"])
+        self.assertTrue(d["days"])  # the raw data is still saved
+
     def test_previous_data_from_http(self):
         self.run_main()
         good = fg.OUT_FILE.read_bytes()

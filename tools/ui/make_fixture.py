@@ -6,6 +6,7 @@ byte-identical JSON. With --site-copy DIR it also copies site/ into DIR and adds
 
     python3 tools/ui/make_fixture.py --json out.json
     python3 tools/ui/make_fixture.py --site-copy /tmp/scratch-site [--site-src site]
+    python3 tools/ui/make_fixture.py --json out.json --variant no-swims    # same data with parts missing
 """
 from __future__ import annotations
 
@@ -286,6 +287,83 @@ def build() -> dict:
     }
 
 
+# ---------- variants: the same synthetic data with parts taken away ----------
+# Used by tests/test_summarize.py to prove the summary copes with what real accounts lack (no weigh-ins, no swims, a
+# short history...). Each function edits the data in place; apply with `variant(data, name)`.
+def _drop_acts(data, test):
+    data["activities"] = [a for a in data["activities"] if not test(a)]
+
+
+def _v_no_weight(d):
+    for row in d["days"]:
+        for k in ("weightKg", "bmi", "bodyFat", "muscleMassKg"):
+            row.pop(k, None)
+
+
+def _v_no_swims(d):
+    _drop_acts(d, lambda a: "swim" in a["type"])
+
+
+def _v_no_running(d):
+    _drop_acts(d, lambda a: "run" in a["type"])
+
+
+def _v_short_history(d):  # 20 days of days and the activities inside them
+    d["days"] = d["days"][-20:]
+    first = d["days"][0]["date"]
+    _drop_acts(d, lambda a: a["startTimeLocal"][:10] < first)
+    d["hevy"]["workouts"] = [w for w in d["hevy"]["workouts"] if w["start"][:10] >= first]
+
+
+def _v_missing_hrv_sleep(d):  # every other day has no HRV, and no sleep for two of three nights
+    for i, row in enumerate(d["days"]):
+        if i % 2:
+            row.pop("hrv", None)
+        if i % 3:
+            row.pop("sleep", None)
+
+
+def _v_no_hevy(d):
+    d.pop("hevy", None)
+
+
+def _v_no_heart_rate(d):  # activities without heart rate (watch worn loosely, or no strap)
+    for a in d["activities"]:
+        for k in ("averageHR", "maxHR"):
+            a.pop(k, None)
+    for row in d["days"]:
+        row["rhr"] = None
+
+
+def _v_no_activities(d):
+    d["activities"] = []
+
+
+def _v_no_days(d):
+    d["days"] = []
+
+
+def _v_bare(d):  # only dates: what a failed download could leave behind
+    d["days"] = [{"date": r["date"]} for r in d["days"]]
+    d["activities"] = [{k: v for k, v in a.items() if k in ("activityId", "startTimeLocal", "type")} for a in d["activities"]]
+    d.pop("hevy", None)
+    d["fitnessAge"] = None
+    d["hrZones"] = None
+
+
+VARIANTS = {
+    "no-weight": _v_no_weight, "no-swims": _v_no_swims, "no-running": _v_no_running, "short-history": _v_short_history,
+    "missing-hrv-sleep": _v_missing_hrv_sleep, "no-hevy": _v_no_hevy, "no-heart-rate": _v_no_heart_rate,
+    "no-activities": _v_no_activities, "no-days": _v_no_days, "bare": _v_bare,
+}
+
+
+def variant(data: dict, name: str) -> dict:
+    """Apply a named variant to `data` (in place) and return it."""
+    VARIANTS[name](data)
+    return data
+
+
 def write_site_copy(src: Path, dest: Path, data: dict) -> None:
     import encrypt  # fetch/encrypt.py
 
@@ -302,9 +380,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", help="write the plain fixture JSON here (outside the repo)")
     ap.add_argument("--site-copy", help="copy the site into this (scratch) folder and add data.enc")
+    ap.add_argument("--variant", choices=sorted(VARIANTS), help="take parts away (see VARIANTS), e.g. no-swims")
     ap.add_argument("--site-src", default=str(REPO / "site"), help="site folder to copy (default: the repo's site/)")
     args = ap.parse_args()
     data = build()
+    if args.variant:
+        variant(data, args.variant)
     if args.json:
         Path(args.json).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     if args.site_copy:
@@ -312,7 +393,7 @@ def main() -> None:
         if REPO in dest.parents or dest == REPO:
             sys.exit("Refusing to write the encrypted fixture inside the repository.")
         write_site_copy(Path(args.site_src), dest, data)
-    print(f"fixture: {len(data['days'])} days, {len(data['activities'])} activities, {len(data['hevy']['workouts'])} hevy workouts")
+    print(f"fixture: {len(data['days'])} days, {len(data['activities'])} activities, {len((data.get('hevy') or {}).get('workouts') or [])} hevy workouts")
 
 
 if __name__ == "__main__":
