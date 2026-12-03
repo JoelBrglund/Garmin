@@ -35,25 +35,40 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      # Node for the build. Pinned to a commit like every other action (v6.2.0); cache = npm's download cache, keyed on the lockfile.
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      # Exact versions from package-lock.json; fails if the lockfile and package.json disagree. --ignore-scripts: no
+      # dependency may run install scripts in this job (it later holds secrets).
+      - name: Install npm packages
+        working-directory: app
+        run: npm ci --ignore-scripts
+
       # Stops the run (nothing is published) if the code is broken. No secrets are used here.
-      # Only on pushes: scheduled and manual runs use code that was already checked when it was pushed (saves ~15 s).
+      # On pushes: the full gate (eslint, JavaScript unit tests, vite build, build checks: no inline code, precache list,
+      # size budget) plus the Python checks. Scheduled and manual runs use code that was checked when it was pushed, so they
+      # only build (saves about 15 s).
       - name: Check code
         if: github.event_name == 'push'
         run: |
           node --version
-          # The site is made of ES modules (site/app.js + site/js/**): check every .js file under site/ as a module.
-          find site -name '*.js' -print0 | xargs -0 -n1 sh -c 'node --input-type=module --check < "$0"'
-          # JavaScript unit tests (node:test, no packages). The shell expands the glob; `node --test tests/js` alone fails on Node 22.
-          node --test tests/js/*.test.mjs
+          (cd app && npm run check)
           python -m compileall -q fetch scripts
           if [ -d tests ]; then python -m unittest discover -s tests -v; fi
 
-      # Cache name = hash of the code files only (not the data), so installed apps update on code changes only.
-      - name: Stamp service worker version
-        run: python scripts/stamp_sw.py
+      # Builds app/dist (also writes dist/sw.js with a cache name that is a hash of the code files only, so installed apps
+      # update on code changes only, never on data-only runs).
+      - name: Build app
+        if: github.event_name != 'push'
+        working-directory: app
+        run: npm run build
 
       - name: Fetch Garmin data
         env:
@@ -72,11 +87,13 @@ jobs:
           DASHBOARD_REFRESH_TOKEN: ${{ secrets.DASHBOARD_REFRESH_TOKEN }}
           GOOGLE_CALENDAR_URL: ${{ secrets.GOOGLE_CALENDAR_URL }}
           GOOGLE_CALENDAR_SECRET: ${{ secrets.GOOGLE_CALENDAR_SECRET }}
-        run: python fetch/encrypt.py
+        run: |
+          mkdir -p site   # encrypt.py writes site/data.enc; the site/ folder is gone after the cutover
+          python fetch/encrypt.py
 
       # Fast path for the refresh button: the encrypted file goes to a branch called "data" as ONE commit with no
       # parent (force-pushed, so the repository does not grow), seconds after the fetch instead of after the Pages deploy.
-      # It is built from site/data.enc only (git plumbing, the working tree is not touched), and the step stops
+      # It is built from site/data.enc only (encrypt.py still writes there) (git plumbing, the working tree is not touched), and the step stops
       # if the commit holds anything else, so data/data.json can never get onto the branch. The push does not start
       # this workflow (it only runs for pushes to main). If it fails the site is still published and the app falls back to Pages.
       - name: Publish encrypted data to the data branch
@@ -95,12 +112,16 @@ jobs:
           test -z "$(git rev-list --parents -n 1 "$commit" | cut -s -d' ' -f2-)"
           git push --force origin "$commit:refs/heads/data"
 
-      - name: Remove unencrypted data before publishing
-        run: rm -rf data
+      # data.enc is added AFTER the build so it never changes the service-worker cache name.
+      - name: Add encrypted data to the build and remove unencrypted data
+        run: |
+          cp site/data.enc app/dist/data.enc
+          rm -rf data
+          test ! -e app/dist/data.json
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: app/dist
 
   deploy:
     needs: build

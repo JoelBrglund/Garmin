@@ -17,8 +17,7 @@
 .ic { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 10px; }
 .tabbar button.active { color: var(--text); font-weight: 700; }
 .tabbar button.active .ic { background: var(--text); color: var(--ink); }
-@media (max-width: 430px) { .tabbar { padding-left: max(2px, env(safe-area-inset-left)); padding-right: max(2px, env(safe-area-inset-right)); } .tabbar button { font-size: 0.875rem; letter-spacing: 0; } }
-@media (max-width: 359px) { .tabbar button { font-size: 0.8125rem; } }
+@media (max-width: 430px) { .tabbar { padding-left: max(2px, env(safe-area-inset-left)); padding-right: max(2px, env(safe-area-inset-right)); } .tabbar button { font-size: max(0.75rem, min(0.875rem, 3.4vw)); letter-spacing: 0; } }
 @media (min-width: 900px) {
   .tabbar {
     top: 0; bottom: 0; right: auto; left: 0; width: var(--sidebar-w); display: flex; flex-direction: column; gap: 4px;

@@ -255,7 +255,7 @@ function firstDiff(a, b) {
   const t0 = Date.now();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "garmin-ui-"));
   const siteCopy = path.join(tmp, "site");
-  execFileSync(process.env.PYTHON || "python3", [path.join(HERE, "make_fixture.py"), "--site-copy", siteCopy, "--site-src", SITE_SRC], { stdio: ["ignore", "pipe", "inherit"] });
+  execFileSync(process.env.PYTHON || "python3", [path.join(HERE, "make_fixture.py"), ...(SITE_SRC.includes("app") ? ["--with-summary"] : []), "--site-copy", siteCopy, "--site-src", SITE_SRC], { stdio: ["ignore", "pipe", "inherit"] });
   const server = await serve(siteCopy);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
