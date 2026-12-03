@@ -20,30 +20,26 @@ The owner is a beginner: explain unfamiliar technical concepts in plain English 
 Live site: https://joelbrglund.github.io/Garmin/ (repo: github.com/JoelBrglund/Garmin, public). Pushing to `main` rebuilds and publishes it automatically (~2 min). Secrets and Pages (source: GitHub Actions) are already set up.
 ## Design system rules (keep to this when changing the UI)
 
-Everything lives in `site/style.css`; full text and the phone/browser audit notes are in [docs/DESIGN.md](docs/DESIGN.md#design-system-details).
+Dark only: there is no light theme and no theme toggle (do not add `prefers-color-scheme` or `data-theme`). Everything lives in `site/style.css` (tokens, fonts, base, components, layout); the design plan, token table, contrast numbers, component cheat-sheet and icon rules are in [docs/DESIGN.md](docs/DESIGN.md#visual-foundation-dec-2026-dark-only).
 
-- **Colour only for meaning.** Chrome is neutral ink; hues are for data, status and activity type. The one interface colour is `--accent` (focus ring, "today" marker).
-- **Contrast is a rule:** text >= 4.5:1, chart/status colours >= 3:1, light and dark. Check any new colour. Muted text `#6a6a6f` light / `#9a9aa0` dark; strength yellow `#f2b705` only beside a text label.
-- **Tokens:** colours, radii (card 20, tile 16, control 12) and the 4 px grid are CSS tokens in `style.css`, with light and dark values; activity colours are `--act-*`.
-- **Type** in `rem` (follows the iPhone text size); scale 1.75 / 1.125 / 1 / 0.9375 / 0.8125 / 0.75 (never smaller); tabular numbers.
-- **Touch + keyboard:** every control >= 44 x 44 px, `:focus-visible` 3 px ring, `touch-action: manipulation`.
-- **Motion** is small and disabled by `prefers-reduced-motion`; also handle `prefers-contrast: more`, `forced-colors`, safe-area insets.
-- **Hierarchy:** most important first (Readiness hero, today's plan card, then Recovery, Workouts, Training, Trends); secondary detail in `<details>`.
-- **Icons** are one inline-SVG line set in `js/icons.js` (24 grid, `currentColor`), never emoji. In lists the icon sits in ink on a 20 % tint of the activity colour (`iconTile()`), because activity-colour icons fail contrast in light mode. A global `svg { display: block }` exists, so an icon inside text needs `display: inline-block`.
-- **Elevation tiers:** base (`.card`, `--elev-1`), raised (hero cards, today's day card, `--elev-2`) and quiet (tiles inside cards, flat). Big numerals use `--font-num` (`ui-rounded`).
-- **Readiness ring** takes its state colour from `ringColor()` (`--ring-c`) and has a soft glow.
-- **Press feedback** (scale, transitions) only inside `prefers-reduced-motion: no-preference`; hover styles only for a fine pointer.
-- **Wide Schedule:** a two-column grid from 1100 px (still capped at 760 px between 900 and 1099 px).
+- **Look:** true-black page; depth = surface lightness (`--page` < `--surface` < `--surface-2` < `--surface-3`) plus hairlines (`--line`), never shadows. A `.card` is a flush section with a hairline above it; only objects are filled (`.card.raised`, readiness, today's plan; at most one or two per screen) and only tappable tiles. Tiles are flat figures separated by space. No ALL-CAPS tracked labels, no middle-dot meta chains of more than needed, no `›` appended to links.
+- **Colour only for meaning.** Chrome is chalk (`--text`, `--accent #f3f3f0`) and grey; hue is for data, status and activity type. Contrast is a rule: text >= 4.5:1, chart/status colours >= 3:1 on their surface (table in DESIGN.md); check any new colour (series colours with the dataviz validator, `--mode dark`).
+- **Type:** Barlow Condensed (self-hosted in `site/fonts/`, OFL, listed in `sw.js` SHELL) for titles, section headers, status words and every big numeral (`--font-num`, tabular); system font for text. Sizes in `rem` (follows the iPhone text size), never below 0.75rem.
+- **Icons** (`js/icons.js`): solid pictograms filled with `currentColor`, no hard-coded colours, never emoji. `activityIcon(typeKey)` is a self-contained badge (activity-colour tile + `--ink` glyph, size it with CSS); `iconTile()` wraps it for 44 px rows; `icon(name)` is the bare glyph (heart, clock, warning). Check new icons at 20 to 64 px. A global `svg { display: block }` exists, so an icon inside text needs `.with-icon`.
+- **Touch + keyboard:** every control >= 44 x 44 px, `:focus-visible` 3 px chalk ring, `touch-action: manipulation`.
+- **Motion** is small: press feedback only inside `prefers-reduced-motion: no-preference`, hover only for a fine pointer; the readiness ring sweep is the one orchestrated moment. Also handle `prefers-contrast: more`, `forced-colors`, safe-area insets.
+- **Hierarchy:** most important first (Readiness hero, today's plan card, then Recovery, Workouts, Training, Trends); secondary detail in `<details>`. Section headers: `sectionTitle()`.
+- **Wide Schedule:** a two-column grid from 1100 px (capped at 760 px between 900 and 1099 px). Tab bar (phones) becomes a sidebar at 900 px.
 - **Charts:** hand-drawn SVG with `aria-label` and a "Show numbers" table; colours from CSS tokens.
-- **Security rules for the UI:** CSP in `site/index.html` (add the origin of any outside resource to the matching directive); keep JavaScript in `.js` files (no inline `<script>` or `onclick=`); Garmin text goes through `esc()`.
-- After bigger UI changes re-run an accessibility audit (axe-core, 44 px targets, no sideways scroll from 320 to 1280 px, keyboard, reduced motion).
+- **Security rules for the UI:** CSP in `site/index.html` (add the origin of any outside resource to the matching directive; fonts are `'self'`); keep JavaScript in `.js` files (no inline `<script>` or `onclick=`); Garmin text goes through `h`/`esc()`.
+- After bigger UI changes re-run an accessibility audit (axe-core, 44 px targets, no sideways scroll from 320 to 1280 px and at 200 % text, keyboard, reduced motion, forced colors) and `tools/ui` snapshots (dark only).
 
 ## Where to find details
 
 [docs/DESIGN.md](docs/DESIGN.md) is the decision log (what each feature does and why, with constants and function names):
 
 - Incremental fetch modes and `FULL_REFRESH_DAYS`
-- Design system details, phone audit, accessibility checking
+- Visual foundation (dark-only look, tokens, components, icons), older design system notes, phone audit, accessibility checking
 - Tabs (Today, Sleep, Activities, Fitness), swims, running efficiency, workout details, units
 - Refresh button and the watch-sync check
 - VO2 max method and calibration (`VO`)

@@ -7,7 +7,8 @@ This is the decision log: the detailed "what and why" for every feature, formula
 ## Contents
 
 - [Incremental fetch](#incremental-fetch)
-- [Design system details](#design-system-details)
+- [Visual foundation](#visual-foundation-dec-2026-dark-only): the current look (tokens, type, components, icons); supersedes the older Design system details where they differ
+- [Design system details](#design-system-details): older notes, partly superseded
 - [Tabs](#tabs): Today, Fitness and bouldering colour (Dec 2026) are subsections
 - [Swims use total time](#swims-use-total-time)
 - [Running efficiency](#running-efficiency)
@@ -32,9 +33,74 @@ Full text of step 1 of "How it works" in `CLAUDE.md`:
 
 `fetch/fetch_garmin.py` downloads data with Garmin's official **Personal API** (`garmin-connect-personal-api-python`) and writes `data/data.json` (up to 365 days). **It is incremental:** it reads the last published `data.enc` from GitHub Pages (decrypted with `DASHBOARD_PASSPHRASE`, or a local `data/data.json` when present), re-downloads only the last `INCREMENTAL_DAYS` (14) from Garmin and keeps older days/activities from the previous data (about 5 Garmin calls instead of 40+). Re-downloaded days are laid over the old rows, so a data type that fails keeps its previous values. It falls back to a **full download** when there is no usable previous data (also a wrong passphrase), the history length changed, the last run is more than 11 days old, the last full download is `FULL_REFRESH_DAYS` (7) days old (safety net for Garmin revisions of old days), or `FULL_FETCH=1` (Run workflow → tick "Download the whole year"). `data.json` stores `fullAt` and `historyDays` for this. Hevy is always fetched in full. The log says which mode ran. Tested with a fake Garmin client (not in the repo).
 
+## Visual foundation (Dec 2026, dark only)
+
+Owner brief: dislikes the activity icons, likes dark mode, wants only dark mode, everything else may change. `site/style.css` was rewritten (tokens, fonts, base, lock, shell, navigation, surfaces, components, charts, sheet, icons, tab-specific, motion, contrast/forced colours) and `site/js/icons.js` replaced.
+
+### Design plan and rejected choices
+
+Subject: a serious athlete's training log (swim, lift, climb, bike) read on a phone, often after a session. Concept: **a log on black, not a stack of cards.** Sections run edge to edge on a true-black page and are separated by space and hairlines; fill is reserved for the few "objects" (readiness ring, today's plan, a sleep score) and for things you can tap. Boldness is spent in two connected places: big condensed numerals (scoreboard feel) and the solid, brightly coloured activity badges, which are the only saturated colour besides data. Everything else is chalk and grey.
+
+Rejected: (1) keeping the iOS grouped cards (`#1c1c1e` rounded box around every block): the "one identical rounded-card kit" tell, and it flattens hierarchy; (2) near-black tinted surfaces with a neon accent (the common dark dashboard): replaced by true black (OLED, merges with the iPhone status bar) and a chalk accent; (3) a blue interface accent: it collided with the swim colour, so the interface colour is chalk (focus ring, "today", selected chip); (4) glow on the readiness ring and a shadow ladder: dropped (one accessory removed); (5) ALL-CAPS tracked section labels: section headers are sentence case in the display face; (6) Big Shoulders Display for numerals: more distinctive but too narrow and awkward `1`/kerning for times like 1:42.7; Barlow Condensed has proper tabular figures and still reads like a pool timing board; (7) stroke-weight uniform stick figures for the icons (style A): looked toy-like; tapered capsule figures (style B: broad torso, thin hands and feet) read as athletes at 20 px and were kept; (8) white glyphs on the tiles: fail 3:1 on yellow, green and teal, so one near-black glyph (`--ink`) is used on every tile (>= 7:1).
+
+### Tokens (all in `:root`, one set, `color-scheme: dark`)
+
+| Group | Tokens |
+|---|---|
+| Surfaces (lightness = elevation) | `--page #000000` < `--surface #121214` (raised objects) < `--surface-2 #1c1c20` (controls, tappable tiles) < `--surface-3 #2a2a30` (pressed, selected, tooltip); `--sheet #17171a`; `--fill`/`--fill-2` alias surface-2/3; `--bg` = the surface the current block sits on (cards, raised cards and sheets redefine it; chart dots and gauge dots use it) |
+| Text | `--text #f3f3f0` (chalk), `--text-2 #cbcbd1`, `--muted #9d9da6`, `--ink #0b0b0d` (text on chalk and on activity tiles) |
+| Lines | `--line` (hairline, 12 % white), `--grid` 8 %, `--axis` 40 %, `--track` 14 % |
+| Interface colour | `--accent #f3f3f0` (focus ring, today marker, selected chip), `--accent-wash` |
+| Chart series | `--s1 #338ced --s2 #e76624 --s3 #00a888 --s4 #d28e05` (dataviz validator, dark: all checks PASS, on `#000` and `#161618`); the previous dark series failed the lightness band |
+| Heart-rate zones | `--o1..--o5 #2b5f9e #3f78bf #5a93d6 #7fb0ea #a9cdf7` (ordinal: monotone lightness, one hue; validator PASS) |
+| Status | `--good #46d67f --warning #ffb340 --serious #ff8a4c --critical #ff6b66`, text variants `--good-text`, `--critical-text` |
+| Activity | `--act-strength #f5c431 --act-run #ff6a5c --act-swim #4a95f2 --act-bike #86e39a --act-climb #d48cf2 --act-walk #29c0c8 --act-other #9d9da6` |
+| Type | `--font-ui` (system), `--font-display` / `--font-num` (Barlow Condensed) |
+| Shape | `--radius 20`, `--r-hero 24` (raised cards), `--r-tile 14`, `--r-ctl 12`; 4 px grid; `--hover`, `--press` |
+
+Contrast (WCAG ratios, computed): text on page / surface / surface-2 / surface-3: `--text` 18.9 / 16.8 / 15.3 / 12.8; `--text-2` 13.0 / 11.6 / 10.5 / 8.8; `--muted` 7.8 / 7.0 / 6.3 / 5.3; `--good-text` >= 9.2; `--critical-text` >= 6.3; `--ink` on chalk 17.7. Graphics on page / surface / surface-2: series 4.9 to 7.6; zone ramp lightest-step o1 3.2 / 2.9 / 2.6 (ordinal ramp rule: >= 2); status 6.1 to 11.8; activity colours 6.0 to 13.5; ink glyph on each activity tile 6.4 to 12.6 (>= 3 required). The six activity colours are identity colours for badges, not a chart palette: against the categorical validator they fail the lightness band (tiles are deliberately brighter) and the deutan separation of walking/climbing (5.7), which is acceptable because the icon shape and a text label always accompany them (Load by activity has a legend with values).
+
+### Typography
+
+Barlow Condensed 600 and 700 (latin subset woff2, 22 KB each, SIL OFL 1.1; licence text in `site/fonts/OFL.txt`, source @fontsource/barlow-condensed 5.3.0), `font-display: swap`, both preloaded in `index.html`, both in the `SHELL` list of `sw.js` (`tests/js/shell.test.mjs` checks fonts too). It is used for the page title (2.25rem), card titles (1.375rem), section headers (1.625rem), day picker, tab labels, status words, all big numerals (`--font-num`, tabular) and chart end labels. Body text, labels and units stay in the system font (SF on iPhone). Scale in rem: 4.75 hero numeral, 2.5 tile numeral, 2.25 title, 1.625 section, 1.375 card title, 1.25 numerals in rows, 1 body, 0.9375 secondary, 0.875 notes, 0.8125 footnote, 0.75 caption (minimum). Units sit next to numerals in muted system type (`small`). No all-caps labels.
+
+### Layout rules and components (class names stay the same; per-tab work should use these)
+
+- **Section header:** `sectionTitle(view, "Recovery")` (`h2.section-title`): sentence case, display face, space above, no rule.
+- **Flush card** (`.card`, or `section.card`): hairline above (`border-top`), no fill, no radius; the first card after a section title, a day picker or at the top of the view has no rule (`--rule: transparent`). Cards inside `.grid2` get two columns from 720 px. Use these for lists, charts, anything that is a section of the log.
+- **Raised card** (`.card.raised`, also applied automatically to a card whose first child is `.ready` or `.hero`, to `.card.day.today` and to `.plan-card`): `--surface` fill, hairline outline, radius 24, padding 20. Use at most one or two per screen.
+- **Tiles** (`.tiles` > `.tile` with `.label`, `.value`, `.sub`, optional `.gauge`/`.spark`): flat figures, no box; whitespace separates them; two columns on a phone (`minmax(150px)`), a tile with a gauge spans the row. Only tappable tiles (`button.glance-tile`) are filled (`--surface-2`).
+- **Hero stat** (`.hero` with `.label`, `.value`): 4.75rem numeral.
+- **Readiness ring** (`ringHtml`, `.ready`, `.ring`, `.ring-fg`, `.ready-text`): bold 12 px stroke, status colour via `--ring`, number in the display face; the stroke sweeping to its value on load is the one orchestrated motion; no glow.
+- **Gauge** (`gaugeHtml`): normal range band plus a dot.
+- **Controls:** `.chip` (pill, selected = chalk fill with ink text), `.seg`/`.seg-btn` (segmented control), `.link-btn` (+ `.quick`), `.btn` (primary chalk button), `.more-btn`, `.icon-btn`, `.daypicker`, `.chip-status` (+ `.missed`, `.done`), `.status` (+ `.good .warning .serious .critical`, `.ts-big`).
+- **Rows:** `.rows` > `.row` (label left, value right), `.act` (44 px badge + name/meta/stats), `.sess`, `.past-row`: flush rows divided by hairlines.
+- **Disclosure:** `<details><summary>`: chevron row, `.fold` for chart cards (title in the display face, latest value right).
+- **Sheet:** `#sheet` / `.sheet-card` (`--sheet` surface, hairline, radius 28, sticky head). **Tooltip:** `.tooltip` on `--surface-3`.
+- **Navigation:** bottom tab bar (translucent black, hairline, chalk bar over the active tab, display-face labels that fit six tabs at 320 px), left sidebar from 900 px (active = `--surface-2` with a chalk bar). **Header:** `.topbar` (title, "Updated" line, data chip, refresh and lock buttons).
+- **Charts:** hairline grid at 8 %, axis at 40 %, 2.5 px lines, soft area, end label in the display face, dots outlined with `--bg`.
+- **Motion:** press feedback (background, small scale) only inside `prefers-reduced-motion: no-preference`; hover only for `(hover: hover) and (pointer: fine)`; the ring sweep, a 0.2 s reveal of opened `<details>` and the sheet rise are the only animations.
+- **Accessibility kept:** text >= 4.5:1, graphics >= 3:1, 44 px targets, 3 px chalk `:focus-visible` ring, `scroll-padding-bottom` for the fixed tab bar, `.note .link-btn` wrapping, no sideways scroll 320-1280 px and at 200 % text, forced-colors and `prefers-contrast: more` blocks at the end of the file, safe-area insets, CSP unchanged (fonts come from `'self'`).
+
+### Icon system (`site/js/icons.js`)
+
+- **Glyphs** are solid pictograms on a 24 x 24 grid, filled with `currentColor`. Human figures (run, treadmill, swim, bike, indoor bike, climbing, walking, rowing, yoga) are skeletons of tapered capsules (broad torso, thin hands and feet) emitted as plain filled paths; props (belt, rail, wall and holds, flywheel, boat) are filled shapes; water, bike wheels/frame and the pulse line are round-capped strokes in `currentColor`. Strength is a solid dumbbell. Utility glyphs: heart, clock, warning (solid; the exclamation mark and clock hands are cut-outs).
+- **`activityIcon(typeKey)`** returns a **badge**: a rounded square (`rx 6.5`) in the activity colour (`style="fill: var(--act-x)"`) with the glyph at 0.74 scale in `--ink` (`.ic-glyph`). It is self-contained, so it can sit in a row, chip, heading or sheet title; size it with CSS (`.icon` is 1.25rem; `.act-icon` 44 px; chips 1.5rem; sheet title 2rem; schedule sessions 1.75rem). Types without an activity colour (yoga, rowing, stairs, unknown) use the neutral `--act-other` tile.
+- **`iconTile(typeKey)`** = the badge in `<span class="act-icon">` (44 px) for list rows and Today's plan. **`icon(name)`** is the bare glyph (inherits text colour; used for heart in stats rows and the warning in notes, coloured by CSS). `iconName()` maps Garmin type keys; indoor cycling and spinning get their own `indoorbike` glyph. `SCHEDULE_TYPE` still maps Schedule kinds to type keys.
+- **Rules for new icons:** draw on the 24 grid, fill with `currentColor`, no hard-coded colours (tested), keep the same limb weights as the existing figures, check it at 20, 24, 32, 48 and 64 px on its tile, ink on the tile colour must be >= 3:1 (compute it), and add it to `tests/js/icons.test.mjs`. The figures were generated from joint coordinates (capsule paths) and pasted as static strings; there is no build step.
+- Known gap: `actColorVar()` in `util.js` has no colour for rowing and yoga, so they get the neutral tile.
+
+### What was removed
+
+The light theme and every `prefers-color-scheme` / `data-theme` branch, the light `theme-color` meta tags (one `#000000`), `color-scheme: light dark` (now `dark`), the light manifest colours, iOS status bar `default` (now `black`), the shadow variables (`--shadow`, `--shadow-pop`, `--elev-*`), the "Premium layer", "Today tab polish" and "QA fixes" patch sections (merged into the right places), the card box for every block, the tinted session cards, the ring glow, the thin line activity icons and `scrollbar` theming (`color-scheme: dark` makes native controls and scrollbars dark). `tools/ui/snapshot.mjs` renders dark only.
+
+### Charts guard
+
+`chartGeometry()` ignores a transient `clientWidth` below 100 px (headless full-page capture and tab switches briefly report 1 px and gave negative `<rect>` widths).
+
 ## Design system details
 
-The short rules are in `CLAUDE.md`; this is the full text.
+Older notes. Light mode, the shadows/elevation tiers, the line icons and the "Premium layer" described here were replaced by the Visual foundation above; the rules about contrast, rem type, touch targets, motion and checking still hold.
 
 Researched against Apple's Human Interface Guidelines (layout, typography, color, charting data; iOS 26 tab bar guidance), WCAG 2.2 and web.dev's installed-app guidance. All of it lives in `site/style.css`.
 

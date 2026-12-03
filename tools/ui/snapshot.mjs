@@ -37,10 +37,10 @@ const OUT = path.resolve(opt("--out", path.join(os.tmpdir(), "garmin-ui-actual")
 const PIXEL_TOLERANCE = 8; // per channel, out of 255
 const PASSPHRASE = "test passphrase 1234";
 
-const SCHEMES = ["light", "dark"], WIDTHS = [390, 1280];
+const SCHEMES = ["dark"], WIDTHS = [390, 1280]; // the app is dark only; the scheme stays in the snapshot names (dark-390/...)
 const TABS = [["today", "Today"], ["sleep", "Sleep"], ["activities", "Activities"], ["trends", "Fitness"], ["schedule", "Schedule"], ["strength", "Strength"]];
-// Full-page PNGs only for these (every tab at phone/light and desktop/dark); DOM + layout digest cover the rest.
-const wantPng = (scheme, width) => (scheme === "light" && width === 390) || (scheme === "dark" && width === 1280);
+// Full-page PNGs for every tab at phone and desktop width; DOM + layout digest cover the rest.
+const wantPng = () => true;
 
 /* ---------- static server ---------- */
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
