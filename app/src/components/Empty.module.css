@@ -1,0 +1,3 @@
+.empty { display: grid; justify-items: start; gap: 6px; padding: 6px 0; }
+.glyph { width: 28px; height: 28px; color: var(--muted); }
+.empty p { margin: 0; }

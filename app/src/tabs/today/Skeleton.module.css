@@ -1,0 +1,6 @@
+/* Same spacing as the real cards, so nothing jumps when the data arrives. */
+.picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero { display: grid; gap: 12px; justify-items: start; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; margin-top: 12px; }
+.reading { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.rows { display: grid; gap: 8px; margin-top: 12px; }

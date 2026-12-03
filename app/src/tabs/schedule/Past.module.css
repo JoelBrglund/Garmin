@@ -4,5 +4,4 @@
 .badge svg { width: 1.75rem; height: 1.75rem; }
 .name { flex: 1 1 7rem; min-width: 0; }
 .name b { font-weight: 600; margin-right: 6px; }
-.row .act { min-height: 44px; }
 @media (forced-colors: active) { .row { border-color: CanvasText; } }

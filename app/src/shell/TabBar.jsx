@@ -1,5 +1,6 @@
 // Navigation: a bar at the bottom on phones, a sidebar from 900 px (same buttons, CSS decides). Five tabs.
 // The Strength tab only shows when the data has Hevy workouts (data.hevy), as before.
+import { goTab } from "../services/motion.js";
 import { data, tab, TABS } from "../state/store.js";
 import s from "./TabBar.module.css";
 
@@ -19,7 +20,7 @@ export function TabBar() {
         const on = tab.value === t.id;
         return (
           <button key={t.id} type="button" data-tab={t.id} class={on ? s.active : ""} aria-current={on ? "page" : undefined}
-            hidden={t.id === "strength" && !hasHevy} onClick={() => { tab.value = t.id; }}>
+            hidden={t.id === "strength" && !hasHevy} onClick={() => goTab(t.id)}>
             <span class={s.ic}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[t.id]}</svg></span>{t.label}
           </button>
         );

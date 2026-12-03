@@ -1,6 +1,7 @@
 // Bottom sheet (a modal dialog): open it with openSheet(title, () => <Body/>). Traps focus, closes on Escape or a tap
 // on the backdrop, and puts focus back on the control that opened it. Mounted once, in App.
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { MOTION_MS, reducedMotion, sheetFrom } from "../lib/motion.js";
 import { sheet } from "../state/store.js";
 import { IconButton } from "./Button.jsx";
 import s from "./Sheet.module.css";
@@ -16,12 +17,21 @@ export function closeSheet() {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
+// The card grows from the tapped row; with no usable row (or on a wide screen, where the card is centred) it slides up a little.
+function openFromRow(card, opener) {
+  if (!card?.animate || reducedMotion()) return;
+  const f = matchMedia("(min-width: 720px)").matches ? null : sheetFrom(opener?.getBoundingClientRect(), card.getBoundingClientRect(), innerHeight);
+  const from = f ? { transform: `translate(${f.x}px, ${f.y}px) scale(${f.sx}, ${f.sy})`, opacity: 0.4 } : { transform: "translateY(40px)", opacity: 0.4 };
+  card.animate([from, { transform: "none", opacity: 1 }], { duration: MOTION_MS, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+}
+
 export function Sheet() {
   const cur = sheet.value;
   const card = useRef(null);
   useLayoutEffect(() => { // layout effect: the trap is live in the same frame the dialog appears
     if (!cur) return;
     card.current?.querySelector("button")?.focus({ preventScroll: true });
+    openFromRow(card.current, cur.opener);
     const onKey = (e) => {
       if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
       if (e.key !== "Tab" || !card.current) return;

@@ -1,7 +1,6 @@
-.btn { border: 0; background: var(--surface-2); color: var(--text); border-radius: 10px; min-height: 36px; padding: 7px 14px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.btn { border: 0; background: var(--surface-2); color: var(--text); border-radius: 10px; min-height: 44px; padding: 10px 14px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .btn:disabled { opacity: 0.6; }
-.quick { min-height: 32px; padding: 4px 12px; font-size: 0.8125rem; }
-@media (pointer: coarse) { .btn, .quick { min-height: 44px; } }
+.quick { padding: 8px 12px; font-size: 0.8125rem; }
 
 .icon { width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: grid; place-items: center; color: var(--text-2); }
 .icon svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }

@@ -1,6 +1,7 @@
 .rows { display: grid; }
-.row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
 .row:first-child { border-top: 0; }
 .row span:first-child { color: var(--text-2); }
-.row span:last-child { text-align: right; font-weight: 550; }
+.row span { min-width: 0; overflow-wrap: anywhere; }
+.row span:last-child { text-align: right; font-weight: 550; margin-left: auto; }
 @media (forced-colors: active) { .row { border-color: CanvasText; } }

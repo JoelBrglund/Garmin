@@ -1,0 +1,5 @@
+/* A flat surface block. The only motion is a slow fade in and out; no moving gradient. */
+.block { display: block; max-width: 100%; border-radius: 8px; background: var(--surface-2); }
+@media (prefers-reduced-motion: no-preference) { .block { animation: pulse 1.6s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: 0.55; } }
+@media (forced-colors: active) { .block { background: GrayText; opacity: 0.4; } }
