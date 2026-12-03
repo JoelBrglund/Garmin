@@ -183,7 +183,7 @@ def gym_status(ctx, day: str) -> dict:
         res.update(key=key, label=label, tone=tone, reason=reason)
 
     if not ctx.hevy:
-        set_("none", "Needs Hevy", "", "Garmin doesn't record exercises, sets or weights. Connect Hevy to track your lifting.")
+        set_("none", "Needs Hevy", "", "Connect Hevy to track your lifting.")
         return res
     ev = [e for e in strength_events(ctx) if days_before(day, e["date"]) >= 0]
 
@@ -235,17 +235,17 @@ def gym_status(ctx, day: str) -> dict:
         set_("none", "No status", "", f"Needs at least {GS['minDays']} days of logged lifting and {GS['minSessions']} sessions in the last 4 weeks.")
     elif rt > GS["over"] or (rt > GS["overStressed"] and lifts_down):
         set_("overreaching", "Overreaching", "critical",
-             f"This week's lifting load is {num(rt, 2)}× your 4-week average" + (" and lifts are dropping" if lifts_down else "") + ". Consider a lighter week.")
+             f"Lifting load is {num(rt, 2)}× your 4-week average." + (" Lifts are dropping." if lifts_down else "") + " Consider a lighter week.")
     elif rt < GS["detrain"] or (rt < GS["recovery"] and prev_ratio is not None and prev_ratio < GS["recovery"]):
-        set_("detraining", "Detraining", "warning", f"Lifting has been well below your usual for a while ({num(rt, 2)}× your 4-week average). Strength fades first.")
+        set_("detraining", "Detraining", "warning", f"Lifting has been well below your usual ({num(rt, 2)}× your 4-week average).")
     elif rt < GS["recovery"]:
-        set_("recovery", "Recovery", "", f"A lighter lifting week ({num(rt, 2)}× your 4-week average), good for absorbing the work.")
+        set_("recovery", "Recovery", "", f"A lighter lifting week ({num(rt, 2)}× your 4-week average).")
     elif res["trend"] is None:
-        set_("none", "No status", "", "Not enough repeated lifts yet to judge progress. Keep logging the same exercises.")
+        set_("none", "No status", "", "Not enough repeated lifts yet to judge progress.")
     elif res["trend"] == "down":
-        set_("unproductive", "Unproductive", "warning", f"Lifting load is normal ({num(rt, 2)}×) but {trend_text}. Check sleep, food and recovery.")
+        set_("unproductive", "Unproductive", "warning", f"Lifting load is normal ({num(rt, 2)}×) and {trend_text}. Check sleep, food and recovery.")
     elif res["trend"] == "up" and rt <= GS["peakMax"]:
-        set_("peaking", "Peaking", "good", f"Lifting load is easy to moderate ({num(rt, 2)}×) and {trend_text}. A good time to test strength.")
+        set_("peaking", "Peaking", "good", f"Lifting load is easy to moderate ({num(rt, 2)}×) and {trend_text}. Good time to test strength.")
     elif res["trend"] == "up" and rt >= GS["productiveMin"]:
         set_("productive", "Productive", "good", f"Lifting load is solid ({num(rt, 2)}×) and {trend_text}. Keep going.")
     else:

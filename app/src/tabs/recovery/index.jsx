@@ -46,7 +46,6 @@ function StageRows({ sleep }) {
           </li>
         ))}
       </ul>
-      <p class="note">Shares are of the {dur(sleep.inBed)} you spent in bed, awake time included.</p>
     </Card>
   );
 }
@@ -62,7 +61,6 @@ function HrvSection({ m }) {
     <>
       <SectionTitle>Heart rate variability</SectionTitle>
       <Card>
-        <p class={s.lead}>The small changes in the time between heartbeats, measured while you sleep. Higher than your usual generally means you are well recovered.</p>
         <Tiles>
           <Tile label="Last night" value={ms(h.last)} unit={h.last !== null ? "ms" : undefined} />
           <Tile label={`${h.nights >= 2 ? h.nights : 3}-night average`} value={ms(h.avg3)} unit={h.avg3 !== null ? "ms" : undefined} />
@@ -82,7 +80,6 @@ function HrvSection({ m }) {
           line={{ label: "HRV", values: series.values, color: "--s1" }}
           band={series.lows ? { lows: series.lows, highs: series.highs } : null}
         />
-        <p class={`${s.key} muted`}>{series.lows ? "Line: your nightly HRV. Shaded: your usual range on each night." : series.count ? "Line: your nightly HRV. No usual range yet. Needs 4 weeks of data for a range." : ""}</p>
       </Card>
     </>
   );
@@ -99,7 +96,6 @@ function RhrSection({ m }) {
     <>
       <SectionTitle>Resting heart rate</SectionTitle>
       <Card>
-        <p class={s.lead}>Your lowest steady heart rate over the day. It tends to rise when you are tired, ill or under strain.</p>
         <Tiles>
           <Tile label="Today" value={r.today !== null ? num(r.today) : dash} unit={r.today !== null ? "bpm" : undefined} />
           <Tile label="Your average" value={r.mean !== null ? num(r.mean, 1) : dash} unit={r.mean !== null ? "bpm" : undefined} />
@@ -119,7 +115,6 @@ function RhrSection({ m }) {
           line={{ label: "Resting HR", values: series.values, color: "--s2" }}
           band={series.lows ? { lows: series.lows, highs: series.highs } : null}
         />
-        <p class={`${s.key} muted`}>{series.lows ? "Line: your resting heart rate. Shaded: your usual range as of this night, drawn across the whole chart." : series.count ? "Line: your resting heart rate. Needs 4 weeks of data for a range." : ""}</p>
       </Card>
     </>
   );
@@ -178,23 +173,8 @@ function Details({ m }) {
       {factors.length > 0 && (
         <Fold id="rec-score" title="What makes up the score">
           <Rows items={factors.map((f) => ({ label: FACTOR_LABELS[f.key], value: <>{f.value !== null && `${num(f.value)}% `}<Status value={f.quality} /></> }))} />
-          <p class="note">Garmin rates each part of the night. The score combines them.</p>
         </Fold>
       )}
-      <Fold id="rec-how" title="How these are worked out">
-        <div class={s.how}>
-          <h3>HRV range</h3>
-          <p>Garmin sends a range it calls balanced. When it does, that is your range. Without it, the range is your average over the last six weeks, plus and minus the usual spread from night to night.</p>
-          <h3>3-night average</h3>
-          <p>The mean of your last three nights. It smooths out one bad night, so the status uses it rather than a single reading.</p>
-          <h3>Resting heart rate range</h3>
-          <p>Your average over the previous 30 days, plus and minus the usual spread. It needs 14 days of readings. Higher than the range means higher than usual, which is the worse direction.</p>
-          <h3>Sleep score and need</h3>
-          <p>Garmin gives each night a score from 0 to 100. Under 60 is poor, and 90 or more is excellent. Your need is Garmin's estimate for your age and recent activity. Under 85% of it counts as short.</p>
-          <h3>Stage shares</h3>
-          <p>Deep, light, REM and awake add up to your time in bed. The big time asleep number leaves out the awake part.</p>
-        </div>
-      </Fold>
     </>
   );
 }

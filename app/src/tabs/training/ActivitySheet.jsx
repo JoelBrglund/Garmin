@@ -35,7 +35,6 @@ function Strength({ m }) {
           ))}
         </ul>
       )}
-      {m.source === "hevy" && m.exercises.some((ex) => ex.sets.some((x) => x.warmup)) && <p class="note">Warm-up sets are grey.</p>}
     </section>
   );
 }

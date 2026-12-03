@@ -5,10 +5,10 @@ Question the tab answers: how well did I recover, and what is my body doing? Eve
 ## Order and why
 
 1. **Last night** (the one memorable element): time asleep as a very large Barlow Condensed numeral on the only raised card, with the stage bar directly under it (it sweeps in once, only without reduced motion). Then score with Garmin's quality word, sleep need, share of need met, and Garmin's feedback sentence (`sleepNote` from `lib/today-copy.js`). Below it the four stage rows (time, share of time in bed, thin bar).
-2. **Heart rate variability**: last night and 3-night average in ms, a status word, one plain sentence against the range, a range indicator, a 30/60/90 day line chart with the range shaded and the latest value labelled on the chart.
+2. **Heart rate variability**: last night and 3-night average in ms, a status word, one plain sentence against the range (no lead paragraph, no chart key), a range indicator, a 30/60/90 day line chart with the range shaded and the latest value labelled on the chart.
 3. **Resting heart rate**: same structure, with the average and the +/- difference.
 4. **Sleep trend**: 14/30/90 day range, average line, score line, stacked stage hours.
-5. **Details** in folds: overnight body signals (average heart rate, breathing, times awake), more on HRV, what makes up the score, how these are worked out.
+5. **Details** in folds: overnight body signals (average heart rate, breathing, times awake), more on HRV, what makes up the score.
 
 On screens from 1000 px, HRV and resting heart rate sit side by side, and the two trend charts sit side by side.
 
@@ -16,7 +16,7 @@ On screens from 1000 px, HRV and resting heart rate sit side by side, and the tw
 
 - **No 0-100 score for HRV or resting HR.** The range indicator shows where the reading sits in the person's own range: the range fills the middle half of the bar, the dot is the reading (`rangeScale`). The status word and a sentence say the same in text. Colour is never the only signal.
 - **HRV status is based on the 3-night average** (that is what `summary` compares with the range). With fewer than 2 nights the single night is used and the text says "Last night's reading".
-- **Chart bands.** HRV uses Garmin's range of each night (`days[].hrv.low/high`), falling back to the selected night's range. Resting HR has no per-day range in the data, so its band is the selected night's range drawn flat; the caption says so.
+- **Chart bands.** HRV uses Garmin's range of each night (`days[].hrv.low/high`), falling back to the selected night's range. Resting HR has no per-day range in the data, so its band is the selected night's range drawn flat.
 - **One body-chart range** (30/60/90) drives both the HRV and resting HR charts, so the two never disagree. The sleep trend has its own (14/30/90).
 - **Stress is left out** of "What makes up the score" (the owner does not want stress shown). Skin temperature and SpO2 are not in the raw data (the fetcher does not download them; the old Sleep tab did not show them either), so there is nothing to show.
 - Stage colours are `--s1..--s4` (deep, light, REM, awake), as in the old Sleep tab. HRV line `--s1`, resting HR `--s2`. No new colours.
@@ -36,7 +36,7 @@ Shared components used unchanged: `Card`, `SectionTitle`, `DayPicker`, `Segmente
 
 ## Text rules
 
-Plain verbs, sentence case, no exclamation marks, no middle dots, no arrows, no vague "-ing" tails. Explain terms once, in the sentence where they appear (HRV, resting heart rate, need). A test (`recovery-model.test.mjs`) checks the generated sentences for banned punctuation. Garmin's own words (quality, labels) pass through `humanize`.
+Plain verbs, sentence case, no exclamation marks, no middle dots, no arrows, no vague "-ing" tails. The page does not explain terms or methods (the "How these are worked out" fold, the lead paragraphs under the HRV and resting heart rate titles, the chart keys and the stage-share note were cut on 2026-12-03). A test (`recovery-model.test.mjs`) checks the generated sentences for banned punctuation. Garmin's own words (quality, labels) pass through `humanize`.
 
 ## Edge cases (all checked in `scripts/e2e-recovery.mjs`)
 

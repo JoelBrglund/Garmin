@@ -28,7 +28,6 @@ export function Load({ load, verdict, weeks }) {
               <RangeBar value={load.ratio} lo={RATIO_BAND.lo} hi={RATIO_BAND.hi} max={RATIO_BAND.max} color="--s1"
                 label={`Cardio load ratio ${num(load.ratio, 2)} times your average. The usual range is ${RATIO_BAND.lo} to ${RATIO_BAND.hi}.`} />
               {load.word && <p class="small"><StatusDot level={load.word.level}>{load.word.text}</StatusDot></p>}
-              <p class="small muted">Your cardio load of the last 7 days divided by your weekly average over 4 weeks. The usual range is {RATIO_BAND.lo} to {RATIO_BAND.hi}.</p>
             </div>
           )}
         </Card>
@@ -56,7 +55,6 @@ export function Load({ load, verdict, weeks }) {
           <WhenOpen>
             <Chart kind="bars" label={`Training load per week, last ${weeks.length} weeks`} dates={weeks.map((w) => w.date)} series={[{ label: "Load", values: weeks.map((w) => w.load), color: "--s1" }]} height={180} />
           </WhenOpen>
-          <p class="note">Garmin's training load for every workout, added up per week. Raise it gradually. The current week is not finished.</p>
         </Fold>
       )}
 

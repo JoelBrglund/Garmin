@@ -71,16 +71,16 @@ Facts: hrv, rhr = resting HR, sleep (statuses above), load. "bad" = hrv below ra
 
 | # | rule id | when | level | text |
 |---|---|---|---|---|
-| 1 | `hrv_rhr` | hrv below and rhr above | easy | HRV is below your range and resting HR is up: take it easy. |
-| 2 | `hrv_sleep` | hrv below and sleep below | easy | HRV is below your range and you slept poorly: take it easy. |
-| 3 | `rhr_sleep` | rhr above and sleep below | easy | Resting HR is up and you slept poorly: take it easy. |
-| 4 | `hrv_load` | hrv below and load heavy | easy | HRV is below your range after heavy training: take it easy. |
-| 5 | `hrv` | hrv below | steady | HRV is below your range: keep today lighter than planned. |
-| 6 | `rhr` | rhr above | steady | Resting HR is higher than usual: keep today controlled. |
-| 7 | `sleep` | sleep below | steady | You slept poorly: keep today controlled. |
-| 8 | `load_heavy` | load heavy | steady | Recent training has been heavier than usual: do not add more. |
-| 9 | `fresh` | load light, hrv in/above, rhr not above, sleep not below | go | Recovered and training has been light: a good day for a hard session. |
-| 10 | `normal` | otherwise | go | Recovery looks normal: train as planned. |
+| 1 | `hrv_rhr` | hrv below and rhr above | easy | HRV is below your range and resting heart rate is up. Take it easy. |
+| 2 | `hrv_sleep` | hrv below and sleep below | easy | HRV is below your range and you slept poorly. Take it easy. |
+| 3 | `rhr_sleep` | rhr above and sleep below | easy | Resting heart rate is up and you slept poorly. Take it easy. |
+| 4 | `hrv_load` | hrv below and load heavy | easy | HRV is below your range after heavy training. Take it easy. |
+| 5 | `hrv` | hrv below | steady | HRV is below your range. Keep today lighter than planned. |
+| 6 | `rhr` | rhr above | steady | Resting heart rate is higher than usual. Keep today controlled. |
+| 7 | `sleep` | sleep below | steady | You slept poorly. Keep today controlled. |
+| 8 | `load_heavy` | load heavy | steady | Recent training was heavier than usual. Do not add more. |
+| 9 | `fresh` | load light, hrv in/above, rhr not above, sleep not below | go | You are recovered and training was light. Good day for a hard session. |
+| 10 | `normal` | otherwise | go | Recovery looks normal. Train as planned. |
 
 Levels: `go` train as planned, `steady` keep it controlled, `easy` take it easy, `unknown`.
 

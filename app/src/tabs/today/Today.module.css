@@ -12,8 +12,7 @@
       "hero readings"
       "plan readings"
       "week workouts"
-      "trends trends"
-      "how how";
+      "trends trends";
   }
   .picker { grid-area: picker; max-width: 420px; }
   .hero { grid-area: hero; }
@@ -22,5 +21,4 @@
   .workouts { grid-area: workouts; }
   .week { grid-area: week; }
   .trends { grid-area: trends; }
-  .how { grid-area: how; max-width: 760px; }
 }

@@ -1,5 +1,5 @@
 // The Training tab: "what have I done and am I getting fitter?"
-// Order: At a glance (verdict + tiles with sparklines), Activities (filter, hours, log by week), Load, Fitness charts, notes.
+// Order: At a glance (verdict + tiles with sparklines), Activities (filter, hours, log by week), Load, Fitness charts.
 // Reads `summary` (docs/DATA.md) plus the raw activities; every part may be missing and the tab still draws something calm.
 import { SectionTitle } from "../../components/Card.jsx";
 import { folds } from "../../components/fold-state.js";
@@ -10,7 +10,6 @@ import { Glance } from "./Glance.jsx";
 import { Load } from "./Load.jsx";
 import { weeklyLoad } from "./log-model.js";
 import { fitnessFolds, glanceTiles, loadModel, verdictModel } from "./model.js";
-import { HowItWorks } from "./How.jsx";
 import s from "./Training.module.css";
 
 let seeded = false;
@@ -42,7 +41,6 @@ export function TrainingTab() {
         </div>
       )}
       {anyFitness && <div class={s.fitness}><SectionTitle>Trends</SectionTitle><Fitness data={d} folds={fold} tileIds={tileIds} /></div>}
-      <div class={s.how}><HowItWorks /></div>
     </div>
   );
 }

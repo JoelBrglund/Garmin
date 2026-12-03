@@ -39,11 +39,11 @@ Without a summary (`null`) the planner uses the standard week and the fallback t
 
 ## Layout (top to bottom)
 
-1. **Training plan**: tiles (cardio load planned with a thin bar against the target, training time), the **week strip** (the one memorable element: seven columns with weekday, date numeral, a badge per session, a load bar and number; today ringed in chalk; ringed badge = done, dimmed = skipped; each column jumps to and focuses its day), the goal segment (Improve, Maintain, Recover; a dot marks the suggested goal), the goal sentence, and "Suggested now ... Switch to X" when the suggestion differs. An "Easier week" chip sits by the title.
+1. **Training plan**: tiles (cardio load planned with a thin bar against the target, training time), the **week strip** (the one memorable element: seven columns with weekday, date numeral, a badge per session, a load bar and number; today ringed in chalk; ringed badge = done, dimmed = skipped; each column jumps to and focuses its day), the goal segment (Improve, Maintain, Recover; a dot marks the suggested goal), and "Suggested now ... Switch to X" when the suggestion differs. An "Easier week" chip sits by the title.
 2. **Worth a look**: only when the planner has a warning (a `Banner`).
 3. **Seven day sections**: weekday in the display face, date, "Today" pill, Add. Today is the raised card (spans both columns from 1100 px). One row per session: badge, title (ellipsis), status chip (Done, Skipped, Optional; a check only on phones), minutes, and a "More options" button (Move, Remove for standard sessions; Skip for extra cardio; Restore for skipped; Mark not done for a ticked climb). Climbing shows a native `select` for the length (90 to 240 min, 15 min steps, `aria-label` "Climbing length, N minutes", focus kept after the change) and a Mark done button (a check on phones).
 4. **Last 7 days** (fold): done and missed counts, rows with status; a missed row offers Skip, Mark done (climbing) and "Add on Sat" for recent swims and lifts; a done climb has its length picker.
-5. **How the plan is made** (fold): goals, the numbers behind this week (`plan.why`), easier week, harder bike, fixed week, running, target, done and missed, "Saved on this device", and "Reset to the standard week".
+5. **Reset plan** (fold, `How.jsx`): only the "Reset to the standard week" button. The "How the plan is made" notes, the goal sentences (`SCH.text`) and `plan.why` were cut on 2026-12-03.
 6. **Google Calendar** (fold, `CalendarCard.jsx`, unchanged): every save goes through `schedSave()`, which calls `calendarSyncSoon("edit")`.
 
 Two columns from 1100 px (the summary is capped at 760 px; days sit in two columns). Add and Move are `Sheet`s (focus trap, Escape, focus back to the opener).
@@ -54,7 +54,7 @@ localStorage key `garmin-schedule-v1`, same shape as before (`goal, moves, done,
 
 ## Decisions
 
-- Removed accessories: the "Tomorrow" label, the long goal descriptions on the page (they are in the fold), and the second line of small print under the tiles; the one-line key under the strip stays because the bars need a name.
+- Removed accessories: the "Tomorrow" label, the long goal descriptions on the page (they are in the fold), and the second line of small print under the tiles; the key under the strip was cut too (2026-12-03).
 - Kept from the old tab: compact one-line rows, no small print on rows, the Add button in each day header.
 - Bike kind uses the indoor bike icon (`SCHEDULE_TYPE.bike`, tested).
 - Texts follow the writing rules (plain verbs, sentence case, no arrows or middle dots). A test scans the generated planner sentences.

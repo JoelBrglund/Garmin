@@ -113,9 +113,9 @@ describe("text", () => {
     const texts = [];
     for (const goal of ["improve", "maintain", "recover"]) {
       const p = buildSchedule({ goal, state: st() });
-      texts.push(p.why, ...p.days.flatMap((d) => [...d.notes, ...d.items.map((it) => it.text)]), ...p.warnings.map((w) => w.text));
+      texts.push(...p.days.flatMap((d) => [...d.notes, ...d.items.map((it) => it.text)]), ...p.warnings.map((w) => w.text));
     }
-    texts.push(...Object.values(SCH.text), suggestGoal({ key: "none", ratio: 2 }, "easy").reason);
+    texts.push(suggestGoal({ key: "none", ratio: 2 }, "easy").reason);
     for (const t of texts.filter(Boolean)) for (const re of BAD) assert.doesNotMatch(t.replace(/(\d)–(\d)/g, "$1-$2"), re, t);
   });
 });
