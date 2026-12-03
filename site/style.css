@@ -499,13 +499,20 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
 .view[data-tab="today"] .ready .ts-big::before { width: 14px; height: 14px; }
 .view[data-tab="today"] .ready-action { font-size: 1.0625rem; margin-top: 4px; }
 .view[data-tab="today"] .ready-text .note { margin-top: 6px; font-size: 0.8125rem; color: var(--muted); }
-.rparts { display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.rp { min-width: 0; display: grid; gap: 0; }
-.rp b { font: 700 1.75rem/1 var(--font-num); letter-spacing: 0.005em; }
-.rp span { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.rp b small { font: 600 0.8125rem/1 var(--font-ui); color: var(--muted); margin-left: 3px; }
-.rp { position: relative; }
-.rp .rp-dot { position: absolute; top: 4px; right: 2px; width: 8px; height: 8px; border-radius: 50%; }
+.rparts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; border-top: 1px solid var(--line); }
+.rp { min-width: 0; display: grid; gap: 4px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+.rp:nth-child(odd) { padding-right: 16px; }
+.rp:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+.rp b { font: 700 2.25rem/1 var(--font-num); letter-spacing: 0.005em; font-variant-numeric: tabular-nums; }
+.rp b small { font: 600 0.9375rem/1 var(--font-ui); color: var(--muted); margin-left: 4px; }
+.rp-l { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--muted); }
+.rp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.rparts + details { margin-top: 4px; }
+@media (min-width: 600px) {
+  .rparts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rp, .rp:nth-child(odd), .rp:nth-child(even) { padding: 14px 16px 12px; border-left: 1px solid var(--line); }
+  .rp:first-child { padding-left: 0; border-left: 0; }
+}
 .card:has(> .ready) details { margin-top: 4px; }
 .plan-go { font-weight: 600; }
 

@@ -27,12 +27,12 @@ import {
 import { actList } from "./activities.js";
 import { gymCard } from "./strength.js";
 
-const PART_SHORT = { hrv: "HRV", sleep: "Sleep", rhr: "Resting HR", load: "Load ratio" };
+const PART_SHORT = { hrv: "HRV", sleep: "Sleep score", rhr: "Resting HR", load: "Load ratio" };
 
 function readinessCard(view, day) {
   const r = readiness(day);
   const bars = r.parts.map((p) => h`<div class="focus"><div class="focus-top"><span>${p.label}</span><span><b>${p.score}</b> <small class="muted">${p.detail}</small></span></div>${meter(p.score / 100, bandColor(p.score))}</div>`);
-  const parts = r.parts.map((p) => h`<div class="rp"><b>${p.value.n}${p.value.unit ? h`<small>${p.value.unit}</small>` : ""}</b><span>${PART_SHORT[p.key] || p.label}</span><i class="rp-dot" style="background:${bandColor(p.score)}"></i></div>`);
+  const parts = r.parts.map((p) => h`<div class="rp"><b>${p.value.n}${p.value.unit ? h`<small>${p.value.unit}</small>` : ""}</b><span class="rp-l"><i class="rp-dot" style="background:${bandColor(p.score)}"></i>${PART_SHORT[p.key] || p.label}</span></div>`);
   const card = section(view, h`<div class="ready" style="--ring-c: ${ringColor(r.score)}">${ringHtml(r.score)}<div class="ready-text"><h2 class="ready-kicker">Readiness</h2>${statusBadge(r, true)}${r.score === null ? "" : h`<span class="ready-action">${readinessAction(r.score)}</span>`}<p class="note">${r.reason}</p></div></div>
     ${parts.length ? h`<div class="rparts" role="group" aria-label="What goes into readiness">${parts}</div>` : ""}
     <details><summary>Show details</summary>
