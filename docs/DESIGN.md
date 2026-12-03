@@ -8,7 +8,7 @@ This is the decision log: the detailed "what and why" for every feature, formula
 
 - [Incremental fetch](#incremental-fetch)
 - [Design system details](#design-system-details)
-- [Tabs](#tabs)
+- [Tabs](#tabs): Today, Fitness and bouldering colour (Dec 2026) are subsections
 - [Swims use total time](#swims-use-total-time)
 - [Running efficiency](#running-efficiency)
 - [Workout details](#workout-details)
@@ -47,13 +47,38 @@ Researched against Apple's Human Interface Guidelines (layout, typography, color
 - **Touch + keyboard:** every control is >= 44 x 44 px, `:focus-visible` shows a 3 px ring, controls use `touch-action: manipulation` and `user-select: none`.
 - **Motion** is small and always disabled by `prefers-reduced-motion`. Also handled: `prefers-contrast: more`, `forced-colors`, safe-area insets, light/dark theme-color metas.
 - **Phone audit (Nov 2026):** chart axes must not repeat labels (VO2 charts show .5 steps when the range is small, whole numbers otherwise); tiles inside cards are two across on a phone (`minmax(150px)`) and a tile holding a range gauge spans the full width; the climbing "Mark done" is a check mark on narrow screens.
-- The day picker shows a second date line only when its main label has no date in it ("Today", "Yesterday"); `#view` carries `data-tab`, and the Schedule is capped at 760 px wide on desktop.
+- The day picker shows a second date line only when its main label has no date in it ("Today", "Yesterday"); `#view` carries `data-tab`. The Schedule is capped at 760 px wide between 900 and 1099 px; from 1100 px it is a two-column grid (day cards in two columns; the plan header, today's card and the disclosures span both).
+- **Icons (Dec 2026):** `site/js/icons.js` is one consistent line set (24 x 24 grid, 1.75 stroke, round caps, `currentColor`) that replaced the emoji; `icon(name)` for utilities (heart, clock, warning), `activityIcon(typeKey)` / `iconName()` for activities, `SCHEDULE_TYPE` maps Schedule kinds to Garmin type keys so both use the same icons. `iconTile()` draws the Activities-list and plan-card icon: ink on a 20 % tint of the activity colour. The activity colours themselves fail 3:1/4.5:1 as thin strokes on white, so the colour lives in the tint, not in the line. CSS: global `svg { display: block }`, so an icon next to text needs `display: inline-block` or a `.with-icon` wrapper (see the "Activity icons" block in `style.css`).
+- **Premium layer (Dec 2026, end of `style.css`):** three elevation tiers: base (`.card`, `--elev-1`), raised (readiness, hero and Aerobic-status cards and today's Schedule card via `:has()`, `--elev-2`, radius 24) and quiet (tiles nested in a card are flat, `--tile-bg`); in dark mode depth is a lighter surface plus a hairline, not shadows. Big numerals use `--font-num` (`ui-rounded`, falling back to the system font), tabular, with quiet units. The readiness ring is larger and bolder. Press feedback: a background change on `:active`, but scale and transitions only inside `prefers-reduced-motion: no-preference`; hover styles only for `(hover: hover) and (pointer: fine)`, so a touch screen never shows a stuck hover. Also: the six-tab bar fits at 320 px, and segmented controls wrap at large text.
 - **Charts:** one soft area fill under single lines, light grid, end-point label, `aria-label` with latest value and range, and a "Show numbers" table (named per chart, keyboard-focusable).
-- **Checking changes:** the browser audit used axe-core (WCAG 2.2 AA + best practice) on every tab in light and dark, 44 px targets, no sideways scrolling from 320 px to 1280 px and at 150% / 200% text, keyboard focus and reduced motion. Zero violations at the time of the redesign; re-run something equivalent after bigger UI changes.
+- **Checking changes:** the browser audit used axe-core (WCAG 2.2 AA + best practice) on every tab in light and dark, 44 px targets, no sideways scrolling from 320 px to 1280 px and at 150% / 200% text, keyboard focus and reduced motion. Zero violations at the time of the redesign; re-run something equivalent after bigger UI changes. The Dec 2026 visual pass (icons, Today, Fitness, premium layer) ended with the same kind of QA pass: axe, 44 px targets, overflow from 320 px, keyboard, reduced motion and forced colors. The UI snapshot tool (`tools/ui/`, see `CLAUDE.md` Testing changes) catches unintended visual changes; its baseline is local-only.
 
 ## Tabs
 
-Four tabs: **Today** (recovery tiles: HRV, resting HR, sleep, overnight breathing compared with the 30-day baseline; 14-day HRV/RHR charts; that day's workouts or the latest one; this week vs last week), **Sleep**, **Activities**, **Fitness** (RHR and HRV with 7-day averages, running efficiency, swim pace, SWOLF, weekly training load, weight, fitness age, HR zones).
+Tabs (Today, Sleep, Activities, Fitness, Schedule, and Strength only when Hevy data exists, so five without a Hevy key): **Today** (recovery tiles: HRV, resting HR, sleep, overnight breathing compared with the 30-day baseline; 14-day HRV/RHR charts; that day's workouts or the latest one; this week vs last week), **Sleep**, **Activities**, **Fitness** (RHR and HRV with 7-day averages, running efficiency, swim pace, SWOLF, weekly training load, weight, fitness age, HR zones).
+
+### Today tab (Dec 2026)
+
+Order: Readiness hero, **Today's plan** card, then Recovery, Workouts, Training, Trends.
+
+- **Readiness hero:** the ring colour comes from `ringColor(score)` (set as `--ring-c`) and gets a soft glow (not in forced-colors mode). Next to the label is a one-line action from `readinessAction()` in `js/today-copy.js`: 85+ "Ready for hard training.", 70+ "Ready to train.", 55+ "Take it a little easier.", 40+ "Go easy today.", below that "Rest or keep it very light."
+- **Today's plan card** (`planCard()` in `views/today.js`): one tappable card that opens the Schedule tab. It lists today's sessions from `buildSchedule()` (skipped ones hidden, optional ones tagged, done ones ticked) and only shows on today's date. The line under them (`planLine()`): no required session = "Rest day"; all done = "Today's sessions are done."; otherwise by readiness 70+ "Good to go", 55-69 "train as planned and keep it controlled", below 55 "Go easy today" (with a hint to shorten or swap the hard session when a lift, quality swim or tempo bike is still planned). The 55 matches `SCH.lowReadiness` in `config.js`, the level where the planner removes optional extra cardio; change them together.
+- **Header data chip** (`js/status.js`) replaces the old full-width banner. When the fetcher reported errors (`DATA.errors`), a small chip such as "Weight not updated" or "3 items not updated" sits after "Updated ...". Tapping it opens one line in `#data-note` ("Weight didn't update. Everything else is current."). `dataIssue()` in `today-copy.js` turns the fetcher's error labels into plain words with a map (`weight`, `sleep`, `hrv` -> HRV, `activities` -> workouts, `daily summaries` -> daily totals, `heart rate (today)` -> today's heart rate, `body battery (today)` -> Body Battery, `hevy` -> Hevy lifts, ...); an unknown label is shown as it is, and more than three become "N items not updated". The chip is hidden when there are no errors.
+
+### Fitness tab (Dec 2026)
+
+Top to bottom: the range chips (30 days, 90 days, 6 months, 1 year), then:
+
+- **At a glance** card: tiles for Running VO2 max, Swim VO2 max, Resting heart rate, Overnight HRV, Weight and Weekly load (a tile is left out when there is no data). Each has the latest value, a short change/average line and a sparkline (`js/spark.js`: tiny line, soft area, end dot, no axes; the 7-day average for heart rate and HRV; screen-reader text "latest X, range A to B"). A tile is a button: tapping it opens and scrolls to its chart below (`openFold()`). The Weekly load tile shows the last-7-days load (including lifting, as on the Aerobic status card) with the 4-week average under it, and a sparkline of the weekly load.
+- **Training:** the Aerobic status card (detail, unchanged) and the weekly load chart.
+- **Recovery:** resting heart rate and overnight HRV charts.
+- **Fitness:** running and swim VO2 max, swim pace and SWOLF.
+- **Body:** weight, fitness age, heart rate zones. A section with no cards also drops its heading.
+- **Folding cards** (`js/fold.js`): each chart is a `<details class="card fold">` whose summary shows the title and the latest value. Which cards are open is kept while the page is open (changing the range redraws the tab but keeps them as they were); it is not saved across reloads. On the first visit only the weekly load chart is open. Cards sit in two columns from 720 px; from 900 px a last odd card spans the full width.
+
+### Bouldering colour
+
+`actColorVar()` in `js/util.js` matches `climb|bould`, so bouldering gets the climbing purple (before, only "climb" did and bouldering showed no colour). Stair climbing is deliberately excluded (no colour, generic icon). `iconName()` in `icons.js` uses the same loose matching and also catches mountaineering.
 
 ## Swims use total time
 
