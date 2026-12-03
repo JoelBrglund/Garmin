@@ -6,7 +6,7 @@
 
    Options: --site-src DIR (the built app to test, default app/dist: run `npm run build` in app/ first), --out DIR (where --check
    writes the new renders of failing snapshots), --only TEXT (only snapshots whose name contains TEXT; check only).
-   Tabs: today, recovery, training, schedule, strength (each also with every <details> open). No tab-specific interactions yet.
+   Tabs: today, recovery, training, schedule (Strength is hidden; each also with every <details> open). No tab-specific interactions yet.
    Everything runs on a synthetic fixture (make_fixture.py) in a scratch copy of the build; no network. */
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -39,7 +39,7 @@ const PIXEL_TOLERANCE = 8; // per channel, out of 255
 const PASSPHRASE = "test passphrase 1234";
 
 const SCHEMES = ["dark"], WIDTHS = [390, 1280]; // the app is dark only; the scheme stays in the snapshot names (dark-390/...)
-const TABS = [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"], ["strength", "Strength"]];
+const TABS = [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"]];
 // Full-page PNGs for every tab at phone and desktop width; DOM + layout digest cover the rest.
 const wantPng = () => true;
 
