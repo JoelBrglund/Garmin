@@ -15,3 +15,10 @@
 .note { margin: 0 max(16px, env(safe-area-inset-left)) 10px; padding: 10px 14px; border-radius: var(--r-tile); background: var(--surface-2); border-left: 3px solid var(--warning); font-size: 0.9375rem; color: var(--text-2); }
 @media (min-width: 900px) { .topbar { padding-top: calc(20px + env(safe-area-inset-top)); } }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--fill); } }
+/* The large title shrinks as the page scrolls, with CSS alone, where the browser can link an animation to scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .titles h1 { animation: collapse linear both; animation-timeline: scroll(root block); animation-range: 0 72px; }
+    @keyframes collapse { to { font-size: 1.5rem; } }
+  }
+}

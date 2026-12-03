@@ -12,8 +12,6 @@
   .card::before { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sheet { animation: fade 0.2s ease both; }
-  .card { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .sheet { animation: fade 0.2s ease both; } /* the card itself animates from Sheet.jsx */
   @keyframes fade { from { opacity: 0; } }
-  @keyframes rise { from { transform: translateY(40px); opacity: 0.4; } }
 }

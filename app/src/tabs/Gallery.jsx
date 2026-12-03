@@ -7,11 +7,13 @@ import { Button } from "../components/Button.jsx";
 import { Card, SectionTitle } from "../components/Card.jsx";
 import { Chart } from "../components/Chart.jsx";
 import { Chip, ChipRow } from "../components/Chip.jsx";
+import { Empty } from "../components/Empty.jsx";
 import { DayPicker } from "../components/DayPicker.jsx";
 import { Fold } from "../components/Fold.jsx";
 import { ActivityTile, Icon } from "../components/Icon.jsx";
 import { Meter, StackBar } from "../components/Meter.jsx";
 import { Rows } from "../components/Rows.jsx";
+import { Skeleton } from "../components/Skeleton.jsx";
 import { Segmented } from "../components/Segmented.jsx";
 import { openSheet } from "../components/Sheet.jsx";
 import { Status, StatusDot } from "../components/StatusDot.jsx";
@@ -44,6 +46,8 @@ export default function Gallery() {
         <StackBar parts={[{ label: "Deep", value: 90, color: "--s1" }, { label: "REM", value: 110, color: "--s3" }, { label: "Light", value: 240, color: "--s4" }]} format={(v) => `${v} min`} />
         <Rows items={[{ label: "Distance", value: "10.2 km" }, { label: "Pace", value: "5:12 /km" }]} />
         <Banner>A notice strip.</Banner>
+        <Empty>An empty state: a small glyph and one short sentence.</Empty>
+        <Skeleton h="44px" r="12px" />
       </Card>
       <Card title="Chart"><Chart label="Resting heart rate, last 30 days" dates={DAYS} unit="bpm" digits={1} series={[{ label: "Resting HR", values: HR, color: "--s1" }]} /></Card>
       <Fold id="g-icons" title="Icons" value="14"><div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>{ICON_NAMES.map((n) => <Icon key={n} name={n} />)}<ActivityTile type="running" /><ActivityTile type="lap_swimming" /></div></Fold>

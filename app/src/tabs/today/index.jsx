@@ -5,9 +5,11 @@ import { Card } from "../../components/Card.jsx";
 import { DayPicker } from "../../components/DayPicker.jsx";
 import { fmtDay, hasDayData, localToday } from "../../lib/util.js";
 import { data, day } from "../../state/store.js";
+import { Skeleton } from "../../components/Skeleton.jsx";
 import { Hero } from "./Hero.jsx";
 import { PlanCard } from "./PlanCard.jsx";
 import { Readings } from "./Readings.jsx";
+import { TodaySkeleton } from "./Skeleton.jsx";
 import { Week } from "./Week.jsx";
 import { Workouts } from "./Workouts.jsx";
 import { hasReadings, readings, todaysPlan, trendSeries, verdictView, weekIsEmpty, weekRows, workoutRow, workoutsFor } from "./model.js";
@@ -17,7 +19,7 @@ const TrendCharts = lazy(() => import("./TrendCharts.jsx"));
 
 export function TodayTab() {
   const d = data.value;
-  if (!d) return null;
+  if (!d) return <TodaySkeleton />;
   const sum = d.summary || null;
   const recDays = Array.isArray(sum?.recovery_days) ? sum.recovery_days : [];
   const dates = recDays.length ? recDays.map((r) => r.date) : (d.days || []).filter(hasDayData).map((x) => x.date);
@@ -71,7 +73,7 @@ export function TodayTab() {
 
       {hasTrend && (
         <Card title="Last 14 days" class={s.trends}>
-          <Suspense fallback={<div class={s.hold} />}><TrendCharts trend={trend} /></Suspense>
+          <Suspense fallback={<Skeleton h="230px" r="12px" />}><TrendCharts trend={trend} /></Suspense>
         </Card>
       )}
 

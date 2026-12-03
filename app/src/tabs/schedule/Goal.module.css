@@ -1,4 +1,4 @@
 .goal { margin-top: 22px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
 .suggest { max-width: 62ch; }
-.goal .switch { margin: 4px 0 0 6px; min-height: 44px; white-space: normal; max-width: 100%; }
+.goal .switch { margin: 4px 0 0 6px; white-space: normal; max-width: 100%; }

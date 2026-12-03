@@ -102,6 +102,15 @@ node ../tools/ui/snapshot.mjs --record   # visual snapshots of app/dist (baselin
 - **Activity icons:** Phosphor Icons 2.1.1 (`@phosphor-icons/core`), fill weight, MIT; licence text in `src/lib/ICONS-LICENSE.md`. Only the SVG paths are copied into `src/lib/icons.js` (no dependency). Mapping: strength barbell, run person-simple-run, treadmill sneaker-move, swim person-simple-swim, bike person-simple-bike, indoorbike bicycle, climbing mountains, walking person-simple-walk, rowing boat, yoga person-simple-tai-chi, generic pulse, heart, clock, warning. Phosphor paths are 256 x 256 and are scaled by a wrapper `<g>`.
 - To upgrade either one, `npm pack` it into a scratch folder outside the repo and copy the files again.
 
+## Motion and touch
+
+`lib/motion.js` (pure: count-up text, sheet start transform, swipe and pull detection, tested in `tests/motion.test.mjs`).
+`components/CountUp.jsx` counts the Today readings up once per page open. `Sheet.jsx` grows the card from the tapped row (Web Animations,
+250 ms). `services/motion.js#goTab` changes tabs inside `document.startViewTransition` where it exists. `DayPicker` listens for horizontal
+swipes on its `<main>` (passive; ignores charts, tables and sideways scrollers). `shell/PullToRefresh.jsx` calls `refresh()` after a pull of
+80 px at the top. The header title shrinks with a CSS scroll-driven animation. Everything is off under `prefers-reduced-motion`.
+Icons and iOS splash images: `python tools/ui/make_icons.py` (Pillow) rewrites `public/icons/` and `public/splash/`; paste its output into the `<link>` list in `index.html` if sizes change.
+
 ## Service worker
 
 `build/sw-plugin.js` runs after the bundle is written, lists every file in `dist/` (never `data.enc`) and writes `dist/sw.js` from
@@ -133,8 +142,6 @@ if the old workflow is wanted (it expects `site/data.enc`; `DATA_ENC_OUT=site/da
 - **Shared `Chart` is small.** `components/Chart.jsx` has no dots, bars, flipped axes or legends, so four tabs have their own local uPlot
   wrappers: `today/TrendCharts.jsx`, `recovery/RChart.jsx`, `training/TChart.jsx` and `strength/LiftChart.jsx`. Candidate refactor: grow
   `Chart` until the local wrappers can go.
-- **Shared `Button` is 36 px tall.** The tabs override it to 44 px. The shared component should be 44 px itself.
-- **`Rows` and `Tiles` overflow in narrow raised cards at 200 % text size.** Wrap or stack them below a width.
 - **Focus after "Move" in the Schedule row menu lands on the page,** not on the moved row. It should return to the row (or its new place).
 - **The old Fitness "Heart rate zones" fold was not ported.** Zones are shown per activity in the activity sheet instead.
 - **The `#demo-hevy` preview was dropped** (it showed the Strength tab for owners without Hevy). The Strength tab is tested through the fixture.

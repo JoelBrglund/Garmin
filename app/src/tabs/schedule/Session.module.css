@@ -27,7 +27,7 @@
 
 /* Mark done on a climb: a check on phones, check and words from 480 px */
 .tick { flex: none; }
-.row > .tick { min-height: 44px; min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.row > .tick { min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .tickIcon { width: 16px; height: 16px; }
 @media (max-width: 479px) {
   .row > .tick { padding: 0; }
@@ -43,7 +43,6 @@
 .menu { padding: 0 0 10px 42px; }
 .detail { margin: 0 0 8px; font-size: 0.875rem; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.menu .act { min-height: 44px; }
 @media (max-width: 400px) { .menu { padding-left: 0; } }
 @media (prefers-contrast: more) { .chip { outline: 1px solid var(--text-2); } }
 @media (forced-colors: active) { .session { border-color: CanvasText; } .chip { border: 1px solid CanvasText; } .lenPick::after { border-top-color: CanvasText; } }

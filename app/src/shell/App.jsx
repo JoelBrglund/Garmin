@@ -4,8 +4,10 @@ import { Sheet } from "../components/Sheet.jsx";
 import { fmtDay, latestDate, localToday, relDay } from "../lib/util.js";
 import { data, phase, tab } from "../state/store.js";
 import { TabView } from "../tabs/index.jsx";
+import { TodaySkeleton } from "../tabs/today/Skeleton.jsx";
 import { Header } from "./Header.jsx";
 import { Lock } from "./Lock.jsx";
+import { PullToRefresh } from "./PullToRefresh.jsx";
 import { TabBar } from "./TabBar.jsx";
 import s from "./App.module.css";
 
@@ -21,7 +23,7 @@ function Notices() {
 }
 
 export function App() {
-  if (phase.value === "boot") return null;
+  if (phase.value === "boot") return <main id="view" class={s.view}><TodaySkeleton /></main>; // decrypting a remembered passphrase takes a moment
   if (phase.value === "locked") return <Lock />;
   return (
     <div id="app" class={s.app}>
@@ -30,6 +32,7 @@ export function App() {
       <main id="view" class={s.view} data-tab={tab.value}><TabView /></main>
       <TabBar />
       <Sheet />
+      <PullToRefresh />
     </div>
   );
 }

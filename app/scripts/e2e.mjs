@@ -2,7 +2,7 @@
 // End-to-end checks of the BUILT app (app/dist) in Chrome via Playwright (global install, as in tools/ui/snapshot.mjs).
 //   npm run build && npm run e2e          (also: --shots DIR to keep screenshots, default $TMPDIR/garmin-app-shots)
 // Serves dist/ under /Garmin/ (like GitHub Pages) with an encrypted synthetic fixture and a mocked GitHub API.
-// Covers: wrong passphrase, unlock, five tabs by click and keyboard at 390 and 1280 px, remember/lock, refresh flow
+// Covers: wrong passphrase, unlock, four tabs by click and keyboard at 390 and 1280 px, remember/lock, refresh flow
 // (branch 200/304/404, workflow dispatch, expired key), axe accessibility, no console errors or CSP violations,
 // offline reload through the service worker.
 import { createRequire } from "node:module";
@@ -126,7 +126,7 @@ for (const width of [390, 1280]) {
   await page.focus("#lock-btn");
   const reached = new Set();
   for (let i = 0; i < 12; i++) { await page.keyboard.press("Tab"); const t = await page.evaluate(() => document.activeElement?.dataset?.tab); if (t) reached.add(t); }
-  ok(reached.size === 5, `${width}px: Tab key reaches all five tabs (${[...reached].join(",")})`);
+  ok(reached.size === TABS.length, `${width}px: Tab key reaches all tabs (${[...reached].join(",")})`);
   await page.click('nav button[data-tab="today"]');
   await page.mouse.move(width - 2, 2);
   await page.screenshot({ path: path.join(SHOTS, `shell-${width}.png`) });

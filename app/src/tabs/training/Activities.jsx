@@ -2,6 +2,7 @@
 // A row opens the detail sheet. The numbers per sport come from `summary.activities.stats` (log-model.js `keyStats`).
 import { Card } from "../../components/Card.jsx";
 import { Button } from "../../components/Button.jsx";
+import { Empty } from "../../components/Empty.jsx";
 import { Chip, ChipRow } from "../../components/Chip.jsx";
 import { Fold } from "../../components/Fold.jsx";
 import { ActivityBadge, ActivityTile } from "../../components/Icon.jsx";
@@ -59,7 +60,7 @@ export function Activities({ data }) {
   const olderN = older.reduce((t, g) => t + g.count, 0);
   const filtered = type !== "all";
 
-  if (!all.length) return <Card title="Activities"><p class="empty">No activities yet. Workouts appear here after your watch syncs with Garmin Connect.</p></Card>;
+  if (!all.length) return <Card title="Activities"><Empty>No activities yet. Workouts appear here after your watch syncs with Garmin Connect.</Empty></Card>;
   return (
     <div class={s.wrap}>
       <ChipRow label="Filter by sport">

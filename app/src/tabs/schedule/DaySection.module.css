@@ -6,7 +6,7 @@
 .weekday { font: 600 1.625rem/1.1 var(--font-display); letter-spacing: 0.01em; color: var(--text); }
 .date { font: 600 1.125rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--muted); white-space: nowrap; }
 .pill { background: var(--text); color: var(--ink); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
-.head .add { margin-left: auto; flex: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; }
+.head .add { margin-left: auto; flex: none; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; }
 .plus { width: 14px; height: 14px; }
 @media (max-width: 359px) {
   .head .add { padding: 0; }

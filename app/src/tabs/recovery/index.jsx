@@ -4,6 +4,7 @@
 import { useMemo } from "preact/hooks";
 import { Card, SectionTitle } from "../../components/Card.jsx";
 import { DayPicker } from "../../components/DayPicker.jsx";
+import { Empty as EmptyState } from "../../components/Empty.jsx";
 import { Fold } from "../../components/Fold.jsx";
 import { Rows } from "../../components/Rows.jsx";
 import { Segmented } from "../../components/Segmented.jsx";
@@ -27,7 +28,7 @@ const ms = (v) => (v === null ? dash : num(v));
 function Empty() {
   return (
     <Card>
-      <p class="empty">No recovery data yet. Sleep, HRV and resting heart rate appear here after your watch syncs with Garmin Connect.</p>
+      <EmptyState>No recovery data yet. Sleep, HRV and resting heart rate appear here after your watch syncs with Garmin Connect.</EmptyState>
     </Card>
   );
 }
