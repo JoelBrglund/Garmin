@@ -450,3 +450,150 @@ p.note.with-icon > .icon { margin-top: 0.1em; color: var(--text-2); }
 @media (forced-colors: active) { .ready .ring-fg { filter: none; } .plan-btn { border: 1px solid CanvasText; } }
 .ready { flex-wrap: wrap; } /* at 200 % text the verdict drops under the ring instead of overflowing */
 .ready-text { flex: 1 1 6rem; }
+
+/* ===== Fitness tab: "At a glance" tiles with sparklines + folding chart cards (views/fitness.js, fold.js, spark.js) ===== */
+/* two across on a phone; with big text (or a 320 px screen) the tiles drop to one column so the labels stay readable */
+.card .glance-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+@media (min-width: 700px) { .card .glance-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .card .glance-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.glance-tile { display: block; width: 100%; min-height: 44px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button.glance-tile:hover { background: var(--fill); }
+.glance-tile .value { font-variant-numeric: tabular-nums; }
+.spark { position: relative; height: 36px; margin-top: 10px; }
+.spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.spark-line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark-area { fill-opacity: 0.16; stroke: none; }
+.spark-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--surface-2); box-sizing: content-box; transform: scale(0.8); }
+.fold-grid { align-items: start; }
+@media (min-width: 900px) { .fold-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.fold { padding: 4px 16px; scroll-margin-top: 12px; }
+.fold > summary { color: var(--text); font-size: 1rem; justify-content: flex-start; min-height: 52px; }
+.fold > summary .fold-title { font-weight: 600; }
+.fold > summary .fold-value { margin-left: auto; padding-left: 12px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.fold > summary .fold-title { min-width: 0; overflow-wrap: anywhere; }
+.fold-body { padding: 4px 0 12px; }
+.fold-body > .card-head:first-child { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .glance-tile { transition: background-color 0.15s ease, transform 0.12s ease; }
+  button.glance-tile:active { transform: scale(0.98); }
+}
+@media (forced-colors: active) { .fold, .glance-tile { border: 1px solid CanvasText; } .spark-line { stroke: CanvasText; } .spark-dot { background: CanvasText !important; } }
+
+
+/* ==========================================================================
+   Premium layer: elevation tiers, rounded numerals, press feedback, wide Schedule
+   Tiers: base (.card) -> raised (hero cards, today's items) ; quiet (nested tiles, flat).
+   Light = layered soft shadows. Dark = lighter surface step + hairline top highlight (no shadows).
+   ========================================================================== */
+:root {
+  --font-num: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --surface-raised: #ffffff; --surface-3: #f2f2f7; --tile-bg: var(--surface-2);
+  --elev-1: var(--shadow);
+  --elev-2: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px rgba(0, 0, 0, 0.05), 0 14px 28px rgba(0, 0, 0, 0.06);
+  --press: var(--fill); --hover: rgba(60, 60, 67, 0.07);
+  --r-hero: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-raised: #252528; --surface-3: #2f2f33; --elev-1: 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --elev-2: 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    --hover: rgba(255, 255, 255, 0.07);
+  }
+}
+:root[data-theme="dark"] {
+  --surface-raised: #252528; --surface-3: #2f2f33; --elev-1: 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --elev-2: 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --hover: rgba(255, 255, 255, 0.07);
+}
+@media (prefers-contrast: more) {
+  :root:root { --elev-1: 0 0 0 1px var(--text-2); --elev-2: 0 0 0 2px var(--text-2); --hover: var(--fill); }
+}
+
+/* base + quiet tiers */
+.card { box-shadow: var(--elev-1); }
+.card .tile { background: var(--tile-bg); box-shadow: none; }
+
+/* raised tier: hero cards (selectors use existing markup; see report for hooks wanted from JS) */
+.card:has(> .ready), .card:has(> .hero), .card:has(> .status.ts-big), .card.day.today {
+  background: var(--surface-raised); box-shadow: var(--elev-2); --tile-bg: var(--surface-3);
+}
+.card:has(> .ready), .card:has(> .hero), .card:has(> .status.ts-big) { border-radius: var(--r-hero); padding: 20px; }
+.card.day.today { box-shadow: var(--elev-2), 0 0 0 2px var(--accent); }
+.card:has(> .ready) > .card-head h2, .card:has(> .status.ts-big) > .card-head h2 { font-size: 1.0625rem; }
+
+/* numerals: rounded, tabular, heavier, tight at large sizes, quiet units */
+.tile .value, .hero .value, .ready-score, .plan-stats b, .focus-top b, .act-stats b {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+}
+.tile .value { font-weight: 700; letter-spacing: -0.025em; }
+.hero .value { font-weight: 800; font-size: 3.75rem; letter-spacing: -0.04em; }
+.tile .value small, .hero .value small, .ready-score small {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-inline-start: 0.1em;
+}
+.tile .value small { font-size: 0.875rem; }
+.hero .value small { font-size: 1.125rem; color: var(--muted); }
+.status.ts-big { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; }
+
+/* Readiness ring: bigger, bolder stroke (CSS overrides the SVG attribute; ring logic untouched) */
+.ring { width: 8.25rem; height: 8.25rem; max-width: 42vw; container-type: inline-size; }
+.ring-track, .ring-fg { stroke-width: 14; }
+.ring .ready-score { font-size: 36cqw; font-weight: 800; letter-spacing: -0.04em; }
+.ready { gap: 16px 20px; flex-wrap: wrap; }
+.ready-text { flex: 1 1 8rem; }
+
+/* interaction: press + hover feedback (motion only when allowed) */
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover, .more-btn:hover, .tabbar button:hover { background: var(--hover); }
+  .chip:not(.active):hover, .seg-btn:not(.active):hover, .daypicker button:not(:disabled):hover, .move-day:not(:disabled):hover { background: var(--fill); }
+  .link-btn:hover { background: var(--fill-2); }
+  .act:hover { background: var(--hover); box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); border-radius: 4px; }
+  details > summary:hover { color: var(--text); }
+  .chip.active:hover, .btn:hover, .lock-card button[type="submit"]:hover { opacity: 0.88; }
+}
+.seg-btn:not(.active):active { background: color-mix(in srgb, var(--seg-active) 55%, transparent); }
+.act:active, .tabbar button:active, .icon-btn:active, .seg-btn:active, .chip:active, .link-btn:active, .more-btn:active, .move-day:active, .daypicker button:active { background-color: var(--press); }
+.chip.active:active { background-color: var(--text); }
+.seg-btn.active:active { background-color: var(--seg-active); }
+@media (prefers-reduced-motion: no-preference) {
+  .act, .more-btn, .seg-btn, .chip, .tabbar button, .tabbar svg, .link-btn { transition: background-color 0.12s ease-out, transform 0.12s ease-out, color 0.12s ease-out, box-shadow 0.12s ease-out; }
+  .act:active, .tabbar button:active, .icon-btn:active, .seg-btn:active, .chip:active, .link-btn:active, .more-btn:active, .move-day:active, .daypicker button:active { transform: scale(0.98); }
+  .tabbar button:active svg { transform: scale(0.94); }
+  @media (min-width: 900px) { .tabbar button:active { transform: scale(0.985); } }
+  details summary::before { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  details[open] > :not(summary) { animation: reveal 0.2s ease-out; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media (prefers-reduced-motion: reduce) { .act, .tabbar button, .tabbar svg { transition: none; } }
+details summary::before { width: 8px; height: 8px; opacity: 0.8; margin: 0 6px 0 2px; }
+details[open] > summary::before { opacity: 1; }
+
+/* Schedule on wide screens: two columns, plan header and disclosures span both */
+@media (min-width: 1100px) {
+  .view[data-tab="schedule"] { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .view[data-tab="schedule"] > :not(.card.day), .view[data-tab="schedule"] > .card.day.today { grid-column: 1 / -1; }
+  .view[data-tab="schedule"] > .card.day.today { padding: 16px 20px 18px; }
+  .view[data-tab="schedule"] > .card.day.today .card-head h2 { font-size: 1.25rem; }
+  .view[data-tab="schedule"] > .card:not(.day) { padding: 4px 20px; }
+  .view[data-tab="schedule"] > .card:not(.day):has(.seg) { padding: 16px 20px; }
+  .view[data-tab="schedule"] > details { background: var(--surface); box-shadow: var(--elev-1); border-radius: var(--radius); padding: 4px 20px; }
+}
+
+@media (forced-colors: active) {
+  .card:has(> .ready), .card:has(> .hero), .card:has(> .status.ts-big), .card.day.today { border: 2px solid CanvasText; }
+  .ring-track { stroke: GrayText; } .ring-fg { stroke: Highlight; }
+  .tabbar button.active { border: 1px solid Highlight; }
+}
+
+/* Very narrow phones: six tabs must fit in the bar (previously the last one was pushed off-screen at 320 px) */
+@media (max-width: 430px) {
+  .tabbar { padding-left: max(2px, env(safe-area-inset-left)); padding-right: max(2px, env(safe-area-inset-right)); }
+  .tabbar button { min-width: 0; letter-spacing: 0; }
+  .tabbar svg { padding: 3px 10px; }
+}
+
+/* Large text: segmented controls wrap instead of overflowing; tab labels truncate instead of overlapping */
+.seg { flex-wrap: wrap; }
+.seg-btn { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 899px) { .tabbar button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } }
+.topbar > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.topbar-actions { flex: none; }

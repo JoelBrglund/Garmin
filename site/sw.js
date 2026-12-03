@@ -3,13 +3,13 @@
 // The cache name below is stamped automatically by scripts/stamp_sw.py (run by the workflow before publishing):
 // it is a hash of the code files, so it changes with every code release and stays the same for data-only runs.
 // No need to bump it by hand; the value committed here is just a working default.
-const CACHE = "garmin-92dc4c5528";
+const CACHE = "garmin-723b89608e";
 const SHELL = [
   "./", "index.html", "style.css", "app.js", "calendar-sync.js", "js/analysis.js", "js/charts.js",
   "js/config.js", "js/crypto.js", "js/hevy.js", "js/html.js", "js/icons.js", "js/lock.js", "js/main.js", "js/prepare.js",
   "js/refresh.js", "js/schedule-actions.js", "js/schedule.js", "js/state.js", "js/status.js", "js/ui.js",
   "js/updates.js", "js/util.js", "js/views/activities.js", "js/views/fitness.js", "js/views/render.js",
-  "js/views/schedule.js", "js/views/sleep.js", "js/views/strength.js", "js/views/today.js", "js/today-copy.js",
+  "js/views/schedule.js", "js/views/sleep.js", "js/views/strength.js", "js/views/today.js", "js/today-copy.js", "js/fold.js", "js/spark.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"
 ];
 

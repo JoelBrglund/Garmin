@@ -1,5 +1,6 @@
 // Hand-drawn SVG charts (no library): the chart itself with its hover tooltip, the "Show numbers" table and the card.
 
+import { foldCard } from "./fold.js";
 import { h, setHtml } from "./html.js";
 import { $, css } from "./ui.js";
 import { num, nz } from "./util.js";
@@ -195,15 +196,16 @@ function bindTooltip(el, g, cfg) {
 function chart(el, cfg) {
   el.classList.add("chart");
   const draw = () => {
+    el._lastW = el.clientWidth;
     const g = chartGeometry(el, cfg);
     if (!g) { setHtml(el, h`<p class="empty">No data for this period.</p>`); return; }
     setHtml(el, chartSvg(g, cfg, `cg${++CHART_ID}`));
     bindTooltip(el, g, cfg);
   };
   draw();
-  el._lastW = el.clientWidth;
+  el._draw = draw;
   if (!el._ro) {
-    el._ro = new ResizeObserver(() => { if (el.clientWidth !== el._lastW) { el._lastW = el.clientWidth; draw(); } });
+    el._ro = new ResizeObserver(() => { if (el.clientWidth !== el._lastW) draw(); });
     el._ro.observe(el);
   }
 }
@@ -223,13 +225,27 @@ function tableView(cfg) {
 }
 
 // Card with a chart (and a table of the numbers underneath). cfg.headRight is HTML (h``); note is plain text.
+// With cfg.fold = { id } the card is a collapsible <details>: the summary shows the title and the latest value, and the chart
+// is drawn again when the card is opened (a closed card has no width to measure).
 export function chartCard(container, title, cfg, note = "") {
-  const card = document.createElement("section");
-  card.className = "card";
   const legend = cfg.series.length > 1
     ? h`<div class="legend" style="margin-bottom:6px">${cfg.series.map((s) => h`<span><i style="background:${s.color}"></i>${s.name}</span>`)}</div>` : "";
-  setHtml(card, h`<div class="card-head"><h2>${title}</h2>${cfg.headRight || ""}</div>${legend}<div class="chart-box"></div>${note ? h`<p class="note">${note}</p>` : ""}${cfg.noTable ? "" : tableView({ ...cfg, title })}`);
-  container.appendChild(card);
-  chart(card.querySelector(".chart-box"), { ...cfg, title });
+  const rest = h`${legend}<div class="chart-box"></div>${note ? h`<p class="note">${note}</p>` : ""}${cfg.noTable ? "" : tableView({ ...cfg, title })}`;
+  let card, box;
+  if (cfg.fold) {
+    const fmt = cfg.yFmt || ((v) => num(v)), v0 = cfg.series[0].values.filter(nz);
+    const f = foldCard(container, { id: cfg.fold.id, title, value: v0.length ? fmt(v0[v0.length - 1]) : "" });
+    card = f.el;
+    setHtml(f.body, h`${cfg.headRight ? h`<div class="card-head">${cfg.headRight}</div>` : ""}${rest}`);
+    box = card.querySelector(".chart-box");
+    card.addEventListener("toggle", () => { if (card.open && box._draw) box._draw(); });
+  } else {
+    card = document.createElement("section");
+    card.className = "card";
+    setHtml(card, h`<div class="card-head"><h2>${title}</h2>${cfg.headRight || ""}</div>${rest}`);
+    container.appendChild(card);
+    box = card.querySelector(".chart-box");
+  }
+  chart(box, { ...cfg, title });
   return card;
 }
