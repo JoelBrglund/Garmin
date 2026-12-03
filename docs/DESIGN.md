@@ -98,6 +98,13 @@ The light theme and every `prefers-color-scheme` / `data-theme` branch, the ligh
 
 `chartGeometry()` ignores a transient `clientWidth` below 100 px (headless full-page capture and tab switches briefly report 1 px and gave negative `<rect>` widths).
 
+### Today and Sleep (Dec 2026 redesign)
+
+- **Today, first screen:** one raised card holds the readiness ring (8.5 rem, 9.5 rem from 600 px), the status word at 2.25-2.5 rem, the action line, the reason, and under a hairline the four scores behind the number (`.rparts`: HRV, Sleep, Resting HR, Training, each a Barlow numeral with a 4 px band-coloured meter). So "how recovered" and "why" are visible without opening anything; the long breakdown and the calculation stay in "Show details". Today's plan card follows (link label "Open schedule", no arrow). The ring is the one memorable element; the rest is flat rows and tiles.
+- **Sleep:** the raised card leads with time asleep as the big numeral (`7h 46m`, units in small muted type, clamp 3 to 4.75 rem) beside the score and quality, a thin meter against the sleep need ("97% of need") and Garmin's feedback sentence. "Stages" are four rows (name, time, share) each with its own 10 px bar on the stage colour (`--s1..--s4`, same as the 30-night chart); percentages are shares of time in bed. Then Details (the night, body overnight, what makes up the score) and Trend (score line first, stage bars second). From 900 px the hero and stages are capped at 44 rem. Rejected: a single stacked stage bar plus legend (the proportions were readable, the numbers were not).
+- **Text rules applied to both tabs:** no middle-dot meta strings (separate lines or commas), no arrows or check glyphs on links, plain labels ("Breathing overnight", "Highest 5-minute HRV", "What makes up the score"). `sleepNote()` in `today-copy.js` turns Garmin's feedback key into a sentence (drops the NEGATIVE_/POSITIVE_ tag, keeps REM and HRV capitals). `planLine`/`readinessAction` wording changed slightly ("Recovery is the plan.", "Train as planned, but keep the effort controlled.", "Rest, or keep it very light."); their golden tests were updated to match. Readiness `reason` text lives in `analysis.js` and was left alone.
+- Status word and numerals shrink with `min(..., vw)` so "Moderate" and the sleep duration never break or overflow at 320 px or 200 % text.
+
 ## Design system details
 
 Older notes. Light mode, the shadows/elevation tiers, the line icons and the "Premium layer" described here were replaced by the Visual foundation above; the rules about contrast, rem type, touch targets, motion and checking still hold.

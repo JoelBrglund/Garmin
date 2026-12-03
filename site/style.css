@@ -486,3 +486,50 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
 .sess.compact .sess-top:has(.len-pick) { column-gap: 4px; }
 .sess.compact .sess-top:has(.len-pick) > :not(b) { flex: none; }
 .sess.compact .sess-top:has(.len-pick) b { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the title gives way (ellipsis); only huge text wraps the row */
+
+/* Today and Sleep */
+/* Today: the readiness ring is the one big object; the four scores behind it sit right under it, so the first screen
+   answers "how recovered am I" (ring, word, action) and "why" (four scores) before any scrolling. */
+.view[data-tab="today"] .ring { width: 8.5rem; height: 8.5rem; max-width: 44vw; }
+.view[data-tab="today"] .ring-track, .view[data-tab="today"] .ring-fg { stroke-width: 11; }
+.view[data-tab="today"] .ready { flex-wrap: wrap; gap: 12px 20px; margin-bottom: 0; }
+.view[data-tab="today"] .ready-text { gap: 2px; flex: 1 1 9rem; }
+.ready-kicker { margin: 0; font: 500 0.8125rem/1.2 var(--font-ui); color: var(--muted); letter-spacing: 0; }
+.view[data-tab="today"] .ready .ts-big { font-size: min(2.25rem, 11vw); line-height: 1; margin-top: 2px; overflow-wrap: break-word; }
+.view[data-tab="today"] .ready .ts-big::before { width: 14px; height: 14px; }
+.view[data-tab="today"] .ready-action { font-size: 1.0625rem; margin-top: 4px; }
+.view[data-tab="today"] .ready-text .note { margin-top: 6px; font-size: 0.8125rem; color: var(--muted); }
+.rparts { display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rp { min-width: 0; display: grid; gap: 0; }
+.rp b { font: 700 1.75rem/1 var(--font-num); letter-spacing: 0.005em; }
+.rp span { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.rp .meter { height: 4px; margin-top: 8px; }
+.card:has(> .ready) details { margin-top: 4px; }
+.plan-go { font-weight: 600; }
+
+/* Sleep: last night's duration is the one big numeral, with the score beside it; stages are rows with their own bars. */
+.hero-sleep .sl-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 12px 24px; align-items: end; }
+.hero-sleep .label { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+.sl-dur { font: 700 clamp(3rem, 17vw, 4.75rem)/0.95 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.sl-dur small, .sl-num small { font: 500 1rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); margin-inline: 0.1em 0.3em; }
+.sl-num small { margin-inline-end: 0; }
+.sl-score { display: grid; gap: 2px; justify-items: start; }
+.sl-num { font: 700 2.5rem/1 var(--font-num); }
+.sl-need { margin-top: 16px; }
+.sl-need .meter { margin-top: 0; height: 6px; }
+.sl-need-text { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 0.8125rem; color: var(--muted); }
+.hero-sleep .note { margin-top: 12px; }
+.stages { display: grid; gap: 14px; }
+.stg { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; }
+.stg-n { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; }
+.stg-n i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.stg-v { font: 700 1.375rem/1 var(--font-num); letter-spacing: 0.005em; text-align: right; }
+.stg-v small { font: 500 0.8125rem/1 var(--font-ui); color: var(--muted); margin-inline-start: 0.4em; }
+.stg-bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.stg-bar > span { display: block; height: 100%; border-radius: 5px; min-width: 3px; }
+.sl-dur { font-variant-numeric: lining-nums proportional-nums; }
+.sl-dur small { margin-inline: 0.05em 0.25em; }
+@media (min-width: 900px) {
+  .view[data-tab="sleep"] .hero-sleep, .view[data-tab="sleep"] .stages, .view[data-tab="sleep"] .stages + .note { max-width: 44rem; }
+}
+@media (min-width: 600px) { .view[data-tab="today"] .ring { width: 9.5rem; height: 9.5rem; } .view[data-tab="today"] .ready .ts-big { font-size: 2.5rem; } }
