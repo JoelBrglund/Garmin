@@ -36,6 +36,8 @@ Stay close to the Garmin Connect look, and borrow selectively. The references be
 
 **Strength tab: hide it, keep the code (owner decision).** Do this first in the run. Remove Strength from the tab bar, the tab list and routing, so the app has four tabs (Today, Recovery, Training, Schedule). Leave `app/src/tabs/strength/`, its tests, its e2e script and docs in place, and note in `docs/REBUILD.md` how to bring it back. If a hash like `#strength` is opened, fall back to Today. Do not polish the Strength code. Make sure no other tab breaks when it is hidden (links to it, the gallery, snapshots, e2e). Update the tab count in tests and docs.
 
+Looking up the apps (owner allowed it): in step 1, search the web for screenshots and design write-ups of Stamina, Hevy, Strava, Suunto and Garmin Connect, and note what to borrow for each change. The network proxy may block some hosts. If screenshots cannot be fetched or viewed, use written descriptions and say so in the report instead of guessing. Never copy assets, icons or text from these apps. Take ideas only, and draw our own icons.
+
 Hard bans: no glow or blur around colours, no green checkbox or tick marks as decoration, no gradient fills behind data (a flat or very subtle area fill under a line is fine).
 
 Out of scope for tonight: customization (reorder or hide cards, choose charts). It is a feature, not polish. Estimate 5 to 8 % of usage. Do it as its own step after this pass.
