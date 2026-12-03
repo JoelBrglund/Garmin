@@ -1,4 +1,4 @@
-/* site/style.css section 4 */
+/* the old style.css (removed, in git history) section 4 */
 .lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
 .card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 32px 24px 24px; display: grid; gap: 14px; text-align: center; }
 .card h1 { font-size: 2rem; }

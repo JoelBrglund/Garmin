@@ -1,4 +1,4 @@
-// The tuning constants in site/js/config.js: shape and internal consistency (not the tuning values themselves).
+// The tuning constants in the old js/config.js: shape and internal consistency (not the tuning values themselves).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./helpers.mjs";

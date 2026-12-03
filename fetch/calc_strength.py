@@ -1,6 +1,6 @@
 """Strength (Hevy) calculations: linking Hevy workouts to Garmin sessions, gym load, 1RM history, gym status.
 
-Ports of site/js/hevy.js. Everything is skipped (returns None) when the data has no Hevy block. Weights are kg.
+Ports of the removed browser module site/js/hevy.js. Everything is skipped (returns None) when the data has no Hevy block. Weights are kg.
 """
 from __future__ import annotations
 

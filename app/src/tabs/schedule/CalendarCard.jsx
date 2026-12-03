@@ -1,4 +1,4 @@
-// The Google Calendar sync card (port of calendarCard() from site/calendar-sync.js; the sync engine is lib/calendar-sync.js).
+// The Google Calendar sync card (port of calendarCard() from the old calendar-sync.js; the sync engine is lib/calendar-sync.js).
 import { useEffect, useState } from "preact/hooks";
 import { Button } from "../../components/Button.jsx";
 import { Fold } from "../../components/Fold.jsx";

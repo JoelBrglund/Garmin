@@ -1,4 +1,4 @@
-// Tests for site/js/branch.js: reading data.enc from the data branch (ETag / 304 / fallback) and the poll loop.
+// Tests for the old js/branch.js: reading data.enc from the data branch (ETag / 304 / fallback) and the poll loop.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { createBranchReader, pollUntil, POLL_MS } from "../src/lib/branch.js";

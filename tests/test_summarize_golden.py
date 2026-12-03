@@ -1,6 +1,7 @@
 """The Python summary must give the same numbers the old browser code did, on the same synthetic fixture.
 
-tests/fixtures/golden_js.json is written by `node tests/js/make_golden.mjs` from the OLD site/js modules. Internal
+tests/fixtures/golden_js.json is FROZEN: it was generated once from the old browser code (the JS modules and
+make_golden.mjs were removed after the cutover, they are in git history, before the cleanup commit). Internal
 (unrounded) values are compared tightly; the rounded public summary is checked against the same numbers.
 """
 import json
@@ -17,7 +18,7 @@ import calc_strength as st  # noqa: E402
 import summarize  # noqa: E402
 
 GOLD = json.loads((ROOT / "tests" / "fixtures" / "golden_js.json").read_text(encoding="utf-8"))
-FIXTURE = json.loads((ROOT / "tests" / "js" / "fixtures" / "data.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "data.json").read_text(encoding="utf-8"))
 
 
 def same(tc, py, js, path="", skip=()):

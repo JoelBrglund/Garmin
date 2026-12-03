@@ -1,6 +1,12 @@
 # Dashboard decision log
 
-Note: the dashboard code was split from one `app.js` into ES modules under `site/js/` (see the Layout section of `CLAUDE.md`); where an entry below says "in `app.js`", look in the module that `CLAUDE.md` lists for that function.
+> **Read this first.** This log was written for the PREVIOUS dashboard (`site/`, plain JavaScript without a build step, removed at the
+> cutover on 2026-12-03; it is in git history). Visual, tab and code details below (`app.js`, `site/js/`, `style.css` sections, "Readiness",
+> the old Sleep, Activities and Fitness tabs, `#demo-hevy`) describe that implementation. The current app's docs are
+> [REBUILD.md](REBUILD.md) (architecture, rules, commands, open items), [DATA.md](DATA.md) (the data and the `summary` block) and
+> [tabs/](tabs/) (one page per tab). Still current here: the design tokens and look ("Visual foundation"), the incremental fetch,
+> the Garmin and Hevy data notes, the schedule and calendar rules, and the reasons behind formulas that Python now computes (VO2 max,
+> training status, aerobic status). Where a link or file name below points at removed code, use the page above instead.
 
 This is the decision log: the detailed "what and why" for every feature, formula and tuning constant. `CLAUDE.md` holds the working rules (how to build, test, deploy and keep things secure); read this file when you change or need to understand a specific feature.
 

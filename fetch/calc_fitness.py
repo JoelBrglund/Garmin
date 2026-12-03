@@ -1,6 +1,6 @@
 """Fitness calculations: VO2 max estimates, running efficiency, training load focus, aerobic training status.
 
-Ports of site/js/analysis.js (vo2Points, vo2Summary, runEfficiency, loadFocus, trainingStatus). Pure functions of a Ctx.
+Ports of the removed browser module site/js/analysis.js (vo2Points, vo2Summary, runEfficiency, loadFocus, trainingStatus). Pure functions of a Ctx.
 Reason / detail strings are kept word for word, so the dashboard text does not change. All values are SI (metres,
 seconds, bpm); the browser formats them for the owner's unit system.
 """

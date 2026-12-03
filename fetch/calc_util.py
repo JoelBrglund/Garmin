@@ -1,6 +1,6 @@
 """Small helpers shared by the summary calculations: missing-value handling, statistics, dates, activity classes.
 
-Everything here is pure (no network, no files). Ports of site/js/util.js. Missing values are None, never NaN.
+Everything here is pure (no network, no files). Ports of the removed browser module site/js/util.js. Missing values are None, never NaN.
 """
 from __future__ import annotations
 

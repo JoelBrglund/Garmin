@@ -1,6 +1,6 @@
 # Data layer: what `data.json` / `data.enc` contains
 
-The fetch pipeline writes one JSON file (encrypted into `site/data.enc`). It has two parts:
+The fetch pipeline writes one JSON file (encrypted into `dist-data/data.enc` by `fetch/encrypt.py`). It has two parts:
 
 1. **Raw data** straight from Garmin (and Hevy): `days`, `activities`, `intraday`, `hevy`, `fitnessAge`, `hrZones` ... Nothing was removed, so charts, the schedule planner, its adherence check and the calendar sync keep reading the same fields as before.
 2. **`summary`**, new: every number the dashboard shows that is worked out from the raw data. It is computed once, in Python, with tests, so the browser only renders. If the calculation fails, `summary` is `null` and the site can fall back (the error type, never any health data, is written to the workflow log).
@@ -160,6 +160,6 @@ The schedule planner, adherence, calendar sync and schedule state, display forma
 
 ## Tests and robustness
 
-- `tests/test_summarize_golden.py` compares Python with `tests/fixtures/golden_js.json`, written by `node tests/js/make_golden.mjs` from the old JS on `tests/js/fixtures/data.json`. Regenerate only if that fixture or the old JS changes.
+- `tests/test_summarize_golden.py` compares Python with `tests/fixtures/golden_js.json`, a frozen file that was generated once from the old browser code on `tests/fixtures/data.json` (the old JS and its generator were removed in the cleanup; they are in git history). Do not regenerate it; if the fixture changes on purpose, update the expected numbers by hand after checking them.
 - `tests/test_summarize.py`: hand-built recovery cases, and fixture variants from `tools/ui/make_fixture.py --variant NAME` (`no-weight`, `no-swims`, `no-running`, `short-history`, `missing-hrv-sleep`, `no-hevy`, `no-heart-rate`, `no-activities`, `no-days`, `bare`), a random-damage test, JSON safety (`allow_nan=False`), no mutation of the input, one failing section not stopping the rest, and the pipeline hook (`summary: null` plus a type-only log line when the summary fails).
 - `tests/test_verdict.py`: one test per verdict rule.

@@ -64,6 +64,18 @@ class EncryptTests(unittest.TestCase):
         with mock.patch.dict(os.environ, env):
             self.assertEqual(encrypt.with_refresh_key(plain), plain)  # calendar needs both
 
+    def test_output_path_is_configurable_and_default_is_ignored_folder(self):
+        import tempfile
+        self.assertEqual(encrypt.OUT_FILE.parent.name, "dist-data")  # default (DATA_ENC_OUT unset when the tests run)
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "data.json", Path(tmp) / "nested" / "data.enc"
+            src.write_text(json.dumps({"days": []}), encoding="utf-8")
+            with mock.patch.object(encrypt, "IN_FILE", src), mock.patch.object(encrypt, "OUT_FILE", out), \
+                    mock.patch.dict(os.environ, {"DASHBOARD_PASSPHRASE": PASS, "DASHBOARD_REFRESH_TOKEN": ""}):
+                encrypt.main()
+            blob = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(encrypt.decrypt(blob, PASS)), {"days": []})
+
 
 if __name__ == "__main__":
     unittest.main()

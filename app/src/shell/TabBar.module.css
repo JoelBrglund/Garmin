@@ -1,4 +1,4 @@
-/* site/style.css section 6 plus the later chrome-icon overrides: tab bar on phones, sidebar from 900 px.
+/* the old style.css (removed, in git history) section 6 plus the later chrome-icon overrides: tab bar on phones, sidebar from 900 px.
    The active tab is a chalk tile with an ink glyph (shape and brightness, not hue). */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;

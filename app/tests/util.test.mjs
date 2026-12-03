@@ -1,4 +1,4 @@
-// Characterisation tests for site/js/util.js (pure helpers; the DOM is never touched).
+// Characterisation tests for the old js/util.js (pure helpers; the DOM is never touched).
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { TODAY, tinyData, useData } from "./helpers.mjs";

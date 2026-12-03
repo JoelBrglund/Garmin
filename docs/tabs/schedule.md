@@ -26,7 +26,7 @@ Without a summary (`null`) the planner uses the standard week and the fallback t
 
 ### Test values
 
-`app/tests/schedule-plan.test.mjs` is the old `tests/js/schedule.test.mjs`. All golden values for the fixture kept their numbers exactly (targets 539 / 490 / 343, planned 547 / 498 / 356, minutes 665 / 635 / 550, the plan layout, the calendar events, adherence rows, the tempo sets). What changed and why:
+`app/tests/schedule-plan.test.mjs` is the old `tests/js/schedule.test.mjs` (removed in the cleanup). All golden values for the fixture kept their numbers exactly (targets 539 / 490 / 343, planned 547 / 498 / 356, minutes 665 / 635 / 550, the plan layout, the calendar events, adherence rows, the tempo sets). What changed and why:
 
 - Tests that used `readiness().score` and `trainingStatus()` now read `planInputs()`; the fixture's numbers are pinned (`ratio 0.84, chronic 461.6, load7 388.1`; the old code gave 462 unrounded, the "why" line still says 462).
 - "low readiness" became "an Easy verdict": the tired-data fixture edit was replaced by setting the verdict level to `easy` (same intended behaviour). The recover target check now expects 10% off (`490 * 0.7 * 0.9`), as before. New tests: old verdict ignored, unknown word and missing summary, `steady` blocks only the free-day session (a 500-load scenario shows it), `suggestGoal` with levels.

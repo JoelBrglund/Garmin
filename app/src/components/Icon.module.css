@@ -1,4 +1,4 @@
-/* Icons (site/style.css section 11). A global `svg { display: block }` exists, so an icon inside text sits in a flex row. */
+/* Icons (the old style.css (removed, in git history) section 11). A global `svg { display: block }` exists, so an icon inside text sits in a flex row. */
 .icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.25em; }
 .tile { fill: var(--c); }
 .glyph { color: var(--ink); fill: currentColor; }

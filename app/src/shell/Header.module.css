@@ -1,4 +1,4 @@
-/* site/style.css section 5 (top bar) */
+/* the old style.css (removed, in git history) section 5 (top bar) */
 .topbar {
   position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));

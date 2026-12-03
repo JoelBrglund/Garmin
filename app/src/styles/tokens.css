@@ -1,4 +1,4 @@
-/* Design tokens (dark only) and the self-hosted display font. Copied unchanged from site/style.css sections 1 and 2.
+/* Design tokens (dark only) and the self-hosted display font. Copied unchanged from the old style.css (removed, in git history) sections 1 and 2.
    Rules and contrast table: docs/DESIGN.md "Visual foundation". */
 /* ---------- 1. Tokens ---------- */
 :root {
@@ -41,6 +41,6 @@
   --hover: rgba(255, 255, 255, 0.07); --press: var(--surface-3);
 }
 
-/* ---------- 2. Fonts (latin subset, OFL; see site/fonts/OFL.txt) ---------- */
+/* ---------- 2. Fonts (latin subset, OFL; see public/fonts/OFL.txt) ---------- */
 @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/barlow-condensed-600.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/barlow-condensed-700.woff2") format("woff2"); }

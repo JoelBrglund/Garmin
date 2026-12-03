@@ -1,5 +1,5 @@
 /* Global base: reset, typography, focus ring, and the few utility classes every component shares.
-   Everything else lives in a CSS Module next to its component. Rules from site/style.css section 3 (+ notes, tables). */
+   Everything else lives in a CSS Module next to its component. Rules from the old style.css (removed, in git history) section 3 (+ notes, tables). */
 * { box-sizing: border-box; }
 html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--page); }
 @supports (font: -apple-system-body) { html { font: -apple-system-body; } } /* follows the iPhone text-size setting */

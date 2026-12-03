@@ -1,6 +1,6 @@
 """Tuning constants for the calculations in the summary block.
 
-These are the same numbers the browser used (site/js/config.js: TS, VO, RD, HV, GS) so the Python results match the old
+These are the same numbers the browser used (the removed site/js/config.js: TS, VO, RD, HV, GS) so the Python results match the old
 dashboard. Change a number here, run the tests, and the next fetch uses it. Plain data only: no code runs on import.
 """
 from __future__ import annotations

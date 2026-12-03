@@ -1,4 +1,4 @@
-// Icon data: the solid 24 x 24 glyph set, ported unchanged from site/js/icons.js (same paths). Pure: no DOM, no JSX.
+// Icon data: the solid 24 x 24 glyph set, ported unchanged from the old js/icons.js (same paths). Pure: no DOM, no JSX.
 // The components that draw them are components/Icon.jsx (Icon, ActivityBadge, ActivityTile).
 //
 // System (docs/DESIGN.md "Visual foundation"): glyphs are SOLID pictograms filled with `currentColor`; human figures are

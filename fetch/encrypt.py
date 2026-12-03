@@ -1,8 +1,9 @@
 """Lock data/data.json with a passphrase so it can be published safely.
 
 Usage (from the repository folder):
-    python fetch/encrypt.py                 # writes site/data.enc
+    python fetch/encrypt.py                 # writes dist-data/data.enc (or DATA_ENC_OUT)
 
+The output path comes from the DATA_ENC_OUT environment variable (default dist-data/data.enc, which git ignores).
 The passphrase comes from the DASHBOARD_PASSPHRASE environment variable; if it isn't set,
 you are asked to type it. The dashboard asks for the same passphrase to unlock the data.
 
@@ -26,7 +27,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 REPO = Path(__file__).resolve().parents[1]
 IN_FILE = REPO / "data" / "data.json"
-OUT_FILE = REPO / "site" / "data.enc"
+OUT_FILE = Path(os.environ.get("DATA_ENC_OUT") or REPO / "dist-data" / "data.enc")  # git ignores dist-data/
 # Higher = slower to guess passphrases, but also slower to unlock. The number is saved with
 # the data, so the browser always uses the right value.
 ITERATIONS = 2_000_000
@@ -82,8 +83,9 @@ def main() -> None:
     passphrase = os.environ.get("DASHBOARD_PASSPHRASE") or getpass.getpass("Dashboard passphrase: ")
     if len(passphrase) < 12:
         sys.exit("Use a passphrase of at least 12 characters (e.g. four random words).")
+    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUT_FILE.write_text(json.dumps(encrypt(with_refresh_key(IN_FILE.read_bytes()), passphrase)), encoding="utf-8")
-    print(f"Encrypted data saved to {OUT_FILE.relative_to(REPO)}")
+    print(f"Encrypted data saved to {OUT_FILE}")
 
 
 if __name__ == "__main__":

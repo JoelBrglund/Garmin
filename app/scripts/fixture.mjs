@@ -13,7 +13,7 @@ export const REPO = path.resolve(HERE, "../..");
 export function makeFixtureEnc(outDir) {
   const py = process.env.PYTHON || "python3";
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "garmin-fixture-"));
-  const site = path.join(scratch, "site");
+  const site = path.join(scratch, "out");
   execFileSync(py, [path.join(REPO, "tools/ui/make_fixture.py"), "--with-summary", "--site-copy", site], { stdio: ["ignore", "ignore", "inherit"] });
   fs.mkdirSync(outDir, { recursive: true });
   const dest = path.join(outDir, "data.enc");

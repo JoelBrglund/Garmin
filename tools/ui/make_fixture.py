@@ -1,11 +1,12 @@
 """Build a deterministic, made-up data.json (same format as fetch/fetch_garmin.py writes) for UI regression tests.
 
 Nothing here is real health data. "Today" is a constant, the random generator is seeded, so two runs produce
-byte-identical JSON. With --site-copy DIR it also copies site/ into DIR and adds an encrypted data.enc
-(passphrase below, very few PBKDF2 rounds so unlocking is instant). It never writes into the repository.
+byte-identical JSON. With --site-copy DIR it writes an encrypted data.enc into DIR (an empty folder is created if needed;
+add --site-src app/dist to copy a built app there first). The passphrase is below, with very few PBKDF2 rounds so unlocking
+is instant. It never writes into the repository.
 
     python3 tools/ui/make_fixture.py --json out.json
-    python3 tools/ui/make_fixture.py --site-copy /tmp/scratch-site [--site-src site]
+    python3 tools/ui/make_fixture.py --site-copy /tmp/scratch-site [--site-src app/dist]
     python3 tools/ui/make_fixture.py --json out.json --variant no-swims    # same data with parts missing
 """
 from __future__ import annotations
@@ -364,12 +365,15 @@ def variant(data: dict, name: str) -> dict:
     return data
 
 
-def write_site_copy(src: Path, dest: Path, data: dict) -> None:
+def write_site_copy(src: Path | None, dest: Path, data: dict) -> None:
     import encrypt  # fetch/encrypt.py
 
     if dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(src, dest, ignore=shutil.ignore_patterns("data.enc", "data.json"))
+    if src is not None:
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("data.enc", "data.json"))
+    else:
+        dest.mkdir(parents=True)
     encrypt.ITERATIONS = TEST_ITERATIONS  # fast unlock; the number travels inside data.enc
     blob = encrypt.encrypt(json.dumps(data, separators=(",", ":")).encode("utf-8"), PASSPHRASE)
     assert blob["iter"] == TEST_ITERATIONS, "encrypt.encrypt no longer honours encrypt.ITERATIONS"
@@ -379,10 +383,10 @@ def write_site_copy(src: Path, dest: Path, data: dict) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", help="write the plain fixture JSON here (outside the repo)")
-    ap.add_argument("--site-copy", help="copy the site into this (scratch) folder and add data.enc")
+    ap.add_argument("--site-copy", help="write data.enc into this (scratch) folder; with --site-src the built app is copied there first")
     ap.add_argument("--variant", choices=sorted(VARIANTS), help="take parts away (see VARIANTS), e.g. no-swims")
     ap.add_argument("--with-summary", action="store_true", help="also add the derived `summary` block (as the real pipeline does) for the rebuilt app")
-    ap.add_argument("--site-src", default=str(REPO / "site"), help="site folder to copy (default: the repo's site/)")
+    ap.add_argument("--site-src", default=None, help="optional: a built app folder (app/dist) to copy into --site-copy first")
     args = ap.parse_args()
     data = build()
     if args.variant:
@@ -396,7 +400,7 @@ def main() -> None:
         dest = Path(args.site_copy).resolve()
         if REPO in dest.parents or dest == REPO:
             sys.exit("Refusing to write the encrypted fixture inside the repository.")
-        write_site_copy(Path(args.site_src), dest, data)
+        write_site_copy(Path(args.site_src) if args.site_src else None, dest, data)
     print(f"fixture: {len(data['days'])} days, {len(data['activities'])} activities, {len((data.get('hevy') or {}).get('workouts') or [])} hevy workouts")
 
 

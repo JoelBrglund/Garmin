@@ -2,9 +2,9 @@
 .env
 *.env
 
-# Unencrypted Garmin data (only the encrypted site/data.enc is published, and only by GitHub Actions)
+# Unencrypted Garmin data (only the encrypted data.enc is published, and only by GitHub Actions)
 data/
-site/data.enc
+dist-data/
 
 # Python
 .venv/

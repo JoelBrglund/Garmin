@@ -1,7 +1,7 @@
 # Rebuild: the new app in `app/`
 
-The dashboard is being rebuilt with a build step. The old `site/` (plain JS, no build) keeps running untouched on `main`
-until the cutover. The new app lives in `app/` and has its own `package.json`. Visual design is unchanged: same dark-only
+The dashboard is a Vite + Preact app in `app/` (own `package.json`). It replaced the old no-build `site/` at the cutover on 2026-12-03
+(see "Workflow and cutover" below). Visual design is unchanged from the old site: same dark-only
 tokens, fonts and components (see [DESIGN.md](DESIGN.md#visual-foundation-dec-2026-dark-only)).
 
 ## Stack and why
@@ -48,7 +48,7 @@ app/
 
 - `src/lib/` is pure logic. It never touches the DOM, `window` or `localStorage` at import time and reads the loaded data
   through `lib/state.js` (`DATA`), which `state/store.js#setData` keeps in step. Tests call `setData(fixture)` first.
-  Ported unchanged from `site/js/`: `util`, `config`, `schedule`, `schedule-actions`, `today-copy`, `branch`, `crypto`;
+  Ported unchanged from the old `site/js/` (removed, in git history): `util`, `config`, `schedule`, `schedule-actions`, `today-copy`, `branch`, `crypto`;
   `calendar-sync` lost its DOM card (now `tabs/schedule/CalendarCard.jsx`); `icons` is now data only (`lib/icons.js`, same glyph paths).
 - **Not ported (replaced by the Python data layer):** `analysis.js`, `hevy.js`. The planner (`lib/schedule.js`) reads `summary.recovery.verdict.level` and `summary.training` through `planInputs()`; the stub `lib/analysis.js` is gone (see `docs/tabs/schedule.md`).
 - `src/components/` knows nothing about Garmin data. Tabs compose components; components never import from `tabs/`.
@@ -93,7 +93,7 @@ npm run lint
 npm run build          # -> app/dist (+ dist/sw.js)
 npm run check          # lint + tests + build + build checks (what CI runs)
 npm run e2e            # Playwright against the build; needs `npm run build` first (and PYTHON=... as above)
-node ../tools/ui/snapshot.mjs --record --site-src app/dist   # visual snapshots of the new app (baseline-app/, local only)
+node ../tools/ui/snapshot.mjs --record   # visual snapshots of app/dist (baseline-app/, local only; --check to compare)
 ```
 
 ## Service worker
@@ -103,19 +103,37 @@ node ../tools/ui/snapshot.mjs --record --site-src app/dist   # visual snapshots 
 reload installed apps); any code change = new name, old caches deleted. HTML, the manifest and `data.enc` are network first (with
 `cache: "no-cache"`), everything else is cache first from the precache. The new-version flow is unchanged: `services/updates.js`
 checks for a new `sw.js` on foreground, refresh and every 30 minutes, and reloads when the new worker takes over and the app is idle.
-`scripts/stamp_sw.py` is not needed for the new app. The worker is only registered in production builds.
+The old `scripts/stamp_sw.py` is gone. The worker is only registered in production builds.
 
-## Workflow proposal
+## Workflow and cutover (done 2026-12-03)
 
-`.github/workflows/update-app.yml.disabled` is the full proposed workflow (not active). Changes against `update.yml`: `actions/setup-node`
-pinned to a commit (v6.2.0), npm cache, `npm ci --ignore-scripts`, `npm run check` on push (otherwise `npm run build`), no stamp step,
-`data.enc` copied into `app/dist` after the build, and `app/dist` published. The `data` branch push, the Python checks, secrets
-handling and the other pinned actions are unchanged.
+The cutover is done (commit `d578288`, then the cleanup commit that removed the old code). `.github/workflows/update.yml` builds and
+publishes `app/dist`: `actions/setup-node` is pinned to a commit (v6.2.0), `npm ci --ignore-scripts`, `npm run check` on push
+(otherwise `npm run build`), `data.enc` copied into `app/dist` after the build. The `data` branch push, the Python checks, secrets
+handling and the other pinned actions are as before. `fetch/encrypt.py` writes `dist-data/data.enc` (git ignores it; set `DATA_ENC_OUT`
+to write somewhere else).
 
-### Cutover (when decided)
-1. Delete `site/`, `tests/js/`, `scripts/stamp_sw.py`, `tools/ui` old profile as wanted; update `CLAUDE.md`.
-2. `git mv .github/workflows/update-app.yml.disabled .github/workflows/update.yml` (replacing the old one).
-3. `fetch/encrypt.py` still writes `site/data.enc`; the workflow does `mkdir -p site`. Make `OUT_FILE` configurable when convenient.
+Removed in the cleanup: `site/` (the old no-build dashboard), `tests/js/` (its unit tests; the synthetic fixture moved to
+`tests/fixtures/data.json`), `scripts/stamp_sw.py` (the build writes the service worker), `tools/ui/glance-check.mjs` (it tested the old
+Fitness "At a glance" tiles with the old `style.css`; the new Training glance tiles are covered by `e2e-training.mjs` and the snapshots),
+the old snapshot profile (`tools/ui/snapshot.mjs` now tests `app/dist` only) and `make_fixture.py`'s need for a site folder.
+
+**Rollback:** the old `site/` and the old workflow are in git history, so `git revert d578288` (the cutover commit) restores the old
+workflow, which publishes `site/` again. Revert the cleanup commit first so that `site/` exists, and revert the encrypt.py path change
+if the old workflow is wanted (it expects `site/data.enc`; `DATA_ENC_OUT=site/data.enc` also works).
+
+## Open items found during the rebuild
+
+- **Shared `Chart` is small.** `components/Chart.jsx` has no dots, bars, flipped axes or legends, so four tabs have their own local uPlot
+  wrappers: `today/TrendCharts.jsx`, `recovery/RChart.jsx`, `training/TChart.jsx` and `strength/LiftChart.jsx`. Candidate refactor: grow
+  `Chart` until the local wrappers can go.
+- **Shared `Button` is 36 px tall.** The tabs override it to 44 px. The shared component should be 44 px itself.
+- **`Rows` and `Tiles` overflow in narrow raised cards at 200 % text size.** Wrap or stack them below a width.
+- **Focus after "Move" in the Schedule row menu lands on the page,** not on the moved row. It should return to the row (or its new place).
+- **The old Fitness "Heart rate zones" fold was not ported.** Zones are shown per activity in the activity sheet instead.
+- **The `#demo-hevy` preview was dropped** (it showed the Strength tab for owners without Hevy). The Strength tab is tested through the fixture.
+- **The owner's real data has never been run through the new `summary`.** Only the synthetic fixture was. If the summary fails or is
+  missing (`summary: null`), the tabs fall back to the raw data where they can; check the Actions log for a `summary` error line after the first real run.
 
 ## Verified
 

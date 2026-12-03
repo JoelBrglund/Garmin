@@ -88,12 +88,11 @@ jobs:
           GOOGLE_CALENDAR_URL: ${{ secrets.GOOGLE_CALENDAR_URL }}
           GOOGLE_CALENDAR_SECRET: ${{ secrets.GOOGLE_CALENDAR_SECRET }}
         run: |
-          mkdir -p site   # encrypt.py writes site/data.enc; the site/ folder is gone after the cutover
-          python fetch/encrypt.py
+          python fetch/encrypt.py   # writes dist-data/data.enc
 
       # Fast path for the refresh button: the encrypted file goes to a branch called "data" as ONE commit with no
       # parent (force-pushed, so the repository does not grow), seconds after the fetch instead of after the Pages deploy.
-      # It is built from site/data.enc only (encrypt.py still writes there) (git plumbing, the working tree is not touched), and the step stops
+      # It is built from dist-data/data.enc only (git plumbing, the working tree is not touched), and the step stops
       # if the commit holds anything else, so data/data.json can never get onto the branch. The push does not start
       # this workflow (it only runs for pushes to main). If it fails the site is still published and the app falls back to Pages.
       - name: Publish encrypted data to the data branch
@@ -105,7 +104,7 @@ jobs:
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           set -euo pipefail
-          blob=$(git hash-object -w site/data.enc)
+          blob=$(git hash-object -w dist-data/data.enc)
           tree=$(printf '100644 blob %s\tdata.enc\n' "$blob" | git mktree)
           commit=$(git commit-tree "$tree" -m "Encrypted data")
           test "$(git ls-tree -r --name-only "$commit")" = "data.enc"
@@ -115,7 +114,7 @@ jobs:
       # data.enc is added AFTER the build so it never changes the service-worker cache name.
       - name: Add encrypted data to the build and remove unencrypted data
         run: |
-          cp site/data.enc app/dist/data.enc
+          cp dist-data/data.enc app/dist/data.enc
           rm -rf data
           test ! -e app/dist/data.json
 

@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 /* UI regression snapshots for the Garmin dashboard (see README.md).
 
-   node tools/ui/snapshot.mjs --record   write the baseline to tools/ui/baseline/ (deliberate, visible change only)
+   node tools/ui/snapshot.mjs --record   write the baseline to tools/ui/baseline-app/ (deliberate, visible change only)
    node tools/ui/snapshot.mjs --check    re-render and compare with the baseline; exit code 1 on any difference
 
-   Options: --site-src DIR (site folder to test, default ./site; use app/dist for the rebuilt app, see below), --out DIR (where --check writes the new
-   renders of failing snapshots), --only TEXT (only snapshots whose name contains TEXT; check only).
-   Profiles: a folder without app.js (a Vite build, e.g. --site-src app/dist) is tested with the "app" profile: its tabs
-   (today, recovery, training, schedule, strength), no tab-specific interactions yet, and its own baseline folder
-   tools/ui/baseline-app/. The default (site/) keeps the old tabs, interactions and tools/ui/baseline/.
-   Everything runs on a synthetic fixture (make_fixture.py) in a scratch copy of the site; no network. */
+   Options: --site-src DIR (the built app to test, default app/dist: run `npm run build` in app/ first), --out DIR (where --check
+   writes the new renders of failing snapshots), --only TEXT (only snapshots whose name contains TEXT; check only).
+   Tabs: today, recovery, training, schedule, strength (each also with every <details> open). No tab-specific interactions yet.
+   Everything runs on a synthetic fixture (make_fixture.py) in a scratch copy of the build; no network. */
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -33,18 +31,15 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const RECORD = args.includes("--record"), CHECK = args.includes("--check");
 if (RECORD === CHECK) { console.error("Use exactly one of --record or --check (see tools/ui/README.md)."); process.exit(2); }
-const SITE_SRC = path.resolve(opt("--site-src", path.join(REPO, "site")));
-const APP = !fs.existsSync(path.join(SITE_SRC, "app.js")); // a Vite build (app/dist) instead of the old site/
-const BASELINE = path.join(HERE, APP ? "baseline-app" : "baseline");
+const SITE_SRC = path.resolve(opt("--site-src", path.join(REPO, "app", "dist"))); // the built app (npm run build in app/)
+const BASELINE = path.join(HERE, "baseline-app");
 const ONLY = opt("--only", "");
 const OUT = path.resolve(opt("--out", path.join(os.tmpdir(), "garmin-ui-actual")));
 const PIXEL_TOLERANCE = 8; // per channel, out of 255
 const PASSPHRASE = "test passphrase 1234";
 
 const SCHEMES = ["dark"], WIDTHS = [390, 1280]; // the app is dark only; the scheme stays in the snapshot names (dark-390/...)
-const TABS = APP
-  ? [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"], ["strength", "Strength"]]
-  : [["today", "Today"], ["sleep", "Sleep"], ["activities", "Activities"], ["trends", "Fitness"], ["schedule", "Schedule"], ["strength", "Strength"]];
+const TABS = [["today", "Today"], ["recovery", "Recovery"], ["training", "Training"], ["schedule", "Schedule"], ["strength", "Strength"]];
 // Full-page PNGs for every tab at phone and desktop width; DOM + layout digest cover the rest.
 const wantPng = () => true;
 
@@ -158,83 +153,6 @@ async function runCombo(browser, base, scheme, width) {
     await take(page, `${id}--all-open`);
   }
   await page.close();
-  if (APP) { await ctx.close(); return { shots, problems }; } // the rebuilt tabs add their own interaction snapshots as they are built
-
-  // (b) interactions, on a fresh page (fresh state and an empty localStorage)
-  const p = await openApp("interactions");
-  const click = async (sel, nth = 0) => { await p.locator(sel).nth(nth).click(); };
-  await tab(p, "today");
-  await p.locator("#view details > summary", { hasText: "Show details" }).first().click();
-  await take(p, "i-today-details-open");
-  await tab(p, "today");
-  await click('.daypicker button[aria-label="Previous day"]');
-  await take(p, "i-today-previous-day");
-  await click('.daypicker button[aria-label="Previous day"]');
-  await click('.daypicker button[aria-label="Previous day"]');
-  await take(p, "i-today-3-days-back");
-  await tab(p, "activities");
-  await take(p, "i-activities-start");
-  await p.locator("#view details > summary", { hasText: "Show older weeks" }).first().click();
-  await take(p, "i-activities-show-all");
-  for (const [label, key] of [["Lap swimming", "swim"], ["Treadmill running", "run"], ["Strength training", "strength"], ["Indoor cycling", "bike"], ["Bouldering", "climb"]]) {
-    await tab(p, "activities");
-    await p.locator("#view .chip", { hasText: label }).first().click();
-    await take(p, `i-activities-filter-${key}`);
-    await p.locator("#view .act").first().click();
-    await p.waitForFunction(() => !document.getElementById("sheet").hidden);
-    await take(p, `i-activity-detail-${key}`, key === "swim" && wantPng(scheme, width));
-    await p.click("#sheet-close");
-  }
-  await tab(p, "today");
-  await p.locator("#view .act").first().click();
-  await take(p, "i-activity-detail-today-first");
-  await p.keyboard.press("Escape");
-  await tab(p, "sleep");
-  await click('.daypicker button[aria-label="Previous day"]');
-  await take(p, "i-sleep-previous-night");
-  await p.locator("#view details > summary", { hasText: "Show numbers" }).first().click();
-  await take(p, "i-sleep-show-numbers");
-  await tab(p, "trends");
-  await p.locator("#view details > summary", { hasText: "Show numbers" }).first().click();
-  await take(p, "i-fitness-show-numbers");
-  await p.locator("#view [data-range]").nth(1).click();
-  await take(p, "i-fitness-range-2");
-  await p.locator("#view [data-range]").nth(2).click();
-  await take(p, "i-fitness-range-3");
-  await tab(p, "strength");
-  await p.locator("#view .chip[data-lift]").nth(1).click();
-  await take(p, "i-strength-second-lift");
-  // Schedule: goals, add a session, move, remove
-  await tab(p, "schedule");
-  for (const g of ["maintain", "recover", "improve"]) {
-    await p.locator(`[data-sch="goal"][data-goal="${g}"]`).click();
-    await take(p, `i-schedule-goal-${g}`);
-  }
-  await p.locator('[data-sch="add"]').nth(5).click();
-  await take(p, "i-schedule-add-sheet");
-  await p.locator('#sheet .add-kind[data-kind="bike"]').click();
-  await take(p, "i-schedule-add-bike-length");
-  await p.locator('#sheet [data-min="45"]').click();
-  await take(p, "i-schedule-bike-added");
-  await p.locator('[data-sch="add"]').nth(3).click();
-  await p.locator('#sheet .add-kind[data-kind="swim"]').click();
-  await take(p, "i-schedule-swim-added");
-  await p.locator('[data-sch="more"]').nth(2).click();
-  await take(p, "i-schedule-session-menu");
-  await p.locator('.sess-actions:not([hidden]) :is([data-sch="remove"], [data-sch="skip"])').first().click(); // Remove (standard session) or Skip (plan extra)
-  await take(p, "i-schedule-first-menu-action");
-  const nMore = await p.locator('[data-sch="more"]').count();
-  for (let i = 0; i < nMore; i++) { // first session that offers "Move"
-    await p.locator('[data-sch="more"]').nth(i).click();
-    const move = p.locator('.sess-actions:not([hidden]) [data-sch="move"]').first();
-    if (await move.count()) { await move.click(); await take(p, "i-schedule-move-sheet"); await p.click("#sheet-close"); break; }
-  }
-  await p.locator("#view details > summary", { hasText: "Last 7 days" }).first().click();
-  await take(p, "i-schedule-last-7-days");
-  await p.locator("#view details > summary", { hasText: "How the plan is made" }).first().click();
-  await take(p, "i-schedule-how-plan-is-made", wantPng(scheme, width));
-  await p.locator('[data-sch="reset"]').click();
-  await take(p, "i-schedule-reset");
   await ctx.close();
   return { shots, problems };
 }
@@ -254,8 +172,8 @@ function firstDiff(a, b) {
 (async () => {
   const t0 = Date.now();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "garmin-ui-"));
-  const siteCopy = path.join(tmp, "site");
-  execFileSync(process.env.PYTHON || "python3", [path.join(HERE, "make_fixture.py"), ...(SITE_SRC.includes("app") ? ["--with-summary"] : []), "--site-copy", siteCopy, "--site-src", SITE_SRC], { stdio: ["ignore", "pipe", "inherit"] });
+  const siteCopy = path.join(tmp, "site"); // scratch copy of the built app plus the fixture data.enc
+  execFileSync(process.env.PYTHON || "python3", [path.join(HERE, "make_fixture.py"), "--with-summary", "--site-copy", siteCopy, "--site-src", SITE_SRC], { stdio: ["ignore", "pipe", "inherit"] });
   const server = await serve(siteCopy);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
