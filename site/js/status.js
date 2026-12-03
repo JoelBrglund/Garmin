@@ -3,9 +3,12 @@
 import { DATA } from "./state.js";
 import { h, setHtml } from "./html.js";
 import { $ } from "./ui.js";
+import { dataIssue } from "./today-copy.js";
 import { ago } from "./util.js";
 
 let statusTimer = null;
+let noteOpen = false;
+let bound = false;
 
 export function setStatus(text, kind = "", clearAfter = 0) {
   clearTimeout(statusTimer);
@@ -18,5 +21,15 @@ export function setStatus(text, kind = "", clearAfter = 0) {
 
 export function showUpdated() {
   const age = (Date.now() - new Date(DATA.generatedAt)) / 3600000;
-  setHtml($("#updated"), h`Updated ${ago(DATA.generatedAt)}${age > 8 ? h` <span class="stale">· not updating - check GitHub Actions</span>` : ""}`);
+  const issue = dataIssue(DATA.errors);
+  if (!issue) noteOpen = false;
+  setHtml($("#updated"), h`Updated ${ago(DATA.generatedAt)}${age > 8 ? h` <span class="stale">· not updating - check GitHub Actions</span>` : ""}${issue
+    ? h` <button class="data-chip" type="button" aria-expanded="${noteOpen}" aria-controls="data-note">${issue.chip}</button>` : ""}`);
+  const note = $("#data-note");
+  note.textContent = issue && noteOpen ? issue.message : "";
+  note.hidden = !(issue && noteOpen);
+  if (!bound) { // one listener on the line: its content is rebuilt on every draw
+    bound = true;
+    $("#updated").addEventListener("click", (e) => { if (e.target.closest(".data-chip")) { noteOpen = !noteOpen; showUpdated(); } });
+  }
 }
