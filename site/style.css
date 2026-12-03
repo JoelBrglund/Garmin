@@ -400,3 +400,8 @@ th { color: var(--muted); font-weight: 500; border-top: 0; }
 @media (min-width: 900px) {
   .view[data-tab="schedule"] { max-width: 760px; margin-inline: 0; }
 }
+
+/* Activity icons */
+.icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.25em; }
+.act-icon { color: var(--text); }
+.act-icon .icon { width: 24px; height: 24px; vertical-align: 0; }
