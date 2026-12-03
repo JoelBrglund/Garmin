@@ -305,7 +305,7 @@ function byWeek(list) {
   });
   return [...groups].map(([monday, acts]) => ({ monday, acts, t: acts.reduce((x, a) => x + actTime(a), 0), d: acts.reduce((x, a) => x + (a.distance || 0), 0) }));
 }
-const weekHtml = (g) => h`<div class="wk"><h3 class="wk-head"><span>${weekLabel(g.monday)}</span><span class="muted">${plural(g.acts.length, "workout")}, ${dur(g.t)}${g.d ? `, ${dist(g.d, 1)}` : ""}</span></h3>${g.acts.map(logItem)}</div>`;
+const weekHtml = (g) => h`<div class="logweek"><h3 class="logweek-head"><span>${weekLabel(g.monday)}</span><span class="muted">${plural(g.acts.length, "workout")}, ${dur(g.t)}${g.d ? `, ${dist(g.d, 1)}` : ""}</span></h3>${g.acts.map(logItem)}</div>`;
 
 export function renderActivities(view) {
   const counts = new Map();
