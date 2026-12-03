@@ -38,6 +38,18 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      # Stops the run (nothing is published) if the code is broken. No secrets are used here.
+      - name: Check code
+        run: |
+          node --version
+          for f in site/*.js; do node --check "$f"; done
+          python -m compileall -q fetch scripts
+          if [ -d tests ]; then python -m unittest discover -s tests -v; fi
+
+      # Cache name = hash of the code files only (not the data), so installed apps update on code changes only.
+      - name: Stamp service worker version
+        run: python scripts/stamp_sw.py
+
       - name: Fetch Garmin data
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}

@@ -1,5 +1,8 @@
 // Service worker: lets the installed app open without internet by keeping the last copy.
 // Always tries the network first, so you see fresh data whenever you're online.
+// The cache name below is stamped automatically by scripts/stamp_sw.py (run by the workflow before publishing):
+// it is a hash of the code files, so it changes with every code release and stays the same for data-only runs.
+// No need to bump it by hand; the value committed here is just a working default.
 const CACHE = "garmin-v33";
 const SHELL = ["./", "index.html", "style.css", "app.js", "calendar-sync.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"];
