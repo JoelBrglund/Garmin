@@ -46,6 +46,3 @@ th { color: var(--muted); font-weight: 500; border-top: 0; }
 /* wide screens: the tab bar becomes a fixed sidebar, so the page leaves room for it */
 @media (min-width: 900px) { body:has(#app) { padding-left: var(--sidebar-w); } }
 
-/* View Transitions between tabs (where the browser has them; services/motion.js starts one): a short crossfade. */
-::view-transition-group(root) { animation-duration: 0.2s; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }

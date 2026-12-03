@@ -106,7 +106,7 @@ node ../tools/ui/snapshot.mjs --record   # visual snapshots of app/dist (baselin
 
 `lib/motion.js` (pure: count-up text, sheet start transform, swipe and pull detection, tested in `tests/motion.test.mjs`).
 `components/CountUp.jsx` counts the Today readings up once per page open. `Sheet.jsx` grows the card from the tapped row (Web Animations,
-250 ms). `services/motion.js#goTab` changes tabs inside `document.startViewTransition` where it exists. `DayPicker` listens for horizontal
+250 ms). `services/motion.js#goTab` changes the tab at once (a View Transition crossfade was removed: it stalled rendering and made switches take seconds). `DayPicker` listens for horizontal
 swipes on its `<main>` (passive; ignores charts, tables and sideways scrollers). `shell/PullToRefresh.jsx` calls `refresh()` after a pull of
 80 px at the top. The header title shrinks with a CSS scroll-driven animation. Everything is off under `prefers-reduced-motion`.
 Icons and iOS splash images: `python tools/ui/make_icons.py` (Pillow) rewrites `public/icons/` and `public/splash/`; paste its output into the `<link>` list in `index.html` if sizes change.
