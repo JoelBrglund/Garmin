@@ -16,7 +16,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write   # only to publish the encrypted data.enc to the "data" branch (see the step below)
   pages: write
   id-token: write
 
@@ -39,7 +39,9 @@ jobs:
         run: pip install -r requirements.txt
 
       # Stops the run (nothing is published) if the code is broken. No secrets are used here.
+      # Only on pushes: scheduled and manual runs use code that was already checked when it was pushed (saves ~15 s).
       - name: Check code
+        if: github.event_name == 'push'
         run: |
           node --version
           # The site is made of ES modules (site/app.js + site/js/**): check every .js file under site/ as a module.
@@ -71,6 +73,27 @@ jobs:
           GOOGLE_CALENDAR_URL: ${{ secrets.GOOGLE_CALENDAR_URL }}
           GOOGLE_CALENDAR_SECRET: ${{ secrets.GOOGLE_CALENDAR_SECRET }}
         run: python fetch/encrypt.py
+
+      # Fast path for the refresh button: the encrypted file goes to a branch called "data" as ONE commit with no
+      # parent (force-pushed, so the repository does not grow), seconds after the fetch instead of after the Pages deploy.
+      # It is built from site/data.enc only (git plumbing, the working tree is not touched), and the step stops
+      # if the commit holds anything else, so data/data.json can never get onto the branch. The push does not start
+      # this workflow (it only runs for pushes to main). If it fails the site is still published and the app falls back to Pages.
+      - name: Publish encrypted data to the data branch
+        continue-on-error: true
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          blob=$(git hash-object -w site/data.enc)
+          tree=$(printf '100644 blob %s\tdata.enc\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Encrypted data")
+          test "$(git ls-tree -r --name-only "$commit")" = "data.enc"
+          test -z "$(git rev-list --parents -n 1 "$commit" | cut -s -d' ' -f2-)"
+          git push --force origin "$commit:refs/heads/data"
 
       - name: Remove unencrypted data before publishing
         run: rm -rf data

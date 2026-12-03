@@ -1,10 +1,12 @@
 /* ---------- Refreshing ----------
    The refresh button first reloads the copy on the website. If that has nothing new, it asks
    GitHub to run the update workflow now (using the key stored inside the encrypted data) and
-   waits for the new data to be published, which takes about 2-3 minutes. */
+   waits for the new data, usually under a minute. While it waits it looks at data.enc on the "data" branch
+   (see branch.js), which is updated right after the fetch; the website copy is the fallback. */
 
 import { calendarSyncSoon } from "../calendar-sync.js";
 import { FRESH_FETCH_MIN, PASS_KEY, SYNC_STALE_MIN } from "./config.js";
+import { createBranchReader, pollUntil } from "./branch.js";
 import { decrypt, loadBlob } from "./crypto.js";
 import { showLock } from "./lock.js";
 import { prepare } from "./prepare.js";
@@ -42,11 +44,31 @@ function finishUpdate() {
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 const minutesSince = (iso) => (Date.now() - new Date(iso)) / 60000;
 
+// Where the newest data.enc is read from: the data branch through the GitHub API when there is a key and the branch
+// works, otherwise the website copy. A branch that is missing or erroring is skipped until the next refresh press.
+let reader = null, readerKey = null, branchDown = false;
+function branchReader() {
+  const r = DATA?.refresh;
+  if (!r?.token || !r.repo || branchDown) return null;
+  const key = `${r.repo}|${r.token}`;
+  if (key !== readerKey) { reader = createBranchReader(r); readerKey = key; }
+  return reader;
+}
+
 // Reloads data.enc. Redraws only if it is newer, so scroll position and open details are kept otherwise.
+// An unchanged branch file (HTTP 304) is never decrypted.
 async function reloadData() {
-  const fresh = await decrypt(await loadBlob(), PASS);
+  let blob, tag, rd = branchReader();
+  if (rd) {
+    const res = await rd.poll();
+    if (res.state === "unchanged") { sync.lastCheck = Date.now(); showUpdated(); return false; }
+    if (res.state === "new") { blob = res.blob; tag = res.etag; } else branchDown = true;
+  }
+  if (!blob) { rd = null; blob = await loadBlob(); }
+  const fresh = await decrypt(blob, PASS);
+  rd?.remember(tag);
   sync.lastCheck = Date.now();
-  if (fresh.generatedAt === DATA.generatedAt) { showUpdated(); return false; } // nothing new: keep the data (and its Hevy links) as is
+  if (!(new Date(fresh.generatedAt) > new Date(DATA.generatedAt))) { showUpdated(); return false; } // nothing newer: keep the data (and its Hevy links) as is
   setData(fresh); prepare(); render();
   return true;
 }
@@ -72,6 +94,7 @@ async function refresh() {
   btn.classList.add("busy"); btn.setAttribute("aria-busy", "true");
   try {
     if (!navigator.onLine) return setStatus("You're offline - showing the last saved data.", "", 6000);
+    branchDown = false;
     setStatus("Checking for new data…");
     if (await reloadData()) return finishUpdate();
     const r = DATA.refresh;
@@ -87,18 +110,18 @@ async function refresh() {
     const running = await latestRun(r);
     if (!running || running.status === "completed") await github(r, `workflows/${r.workflow}/dispatches`, { method: "POST", body: JSON.stringify({ ref: r.ref }) });
 
-    let polls = 0;
-    while (Date.now() - started < 8 * 60000) {
-      const s = Math.round((Date.now() - started) / 1000);
-      setStatus(`Getting new data from Garmin… ${Math.floor(s / 60)}:${pad2(s % 60)} (usually 2-3 min)`);
-      await sleepMs(5000);
-      if (await reloadData()) return finishUpdate();
-      if (++polls % 3 === 0) { // check the run itself every 15 s so a failure is reported right away
+    const ok = await pollUntil({
+      timeout: 8 * 60000,
+      sleep: sleepMs,
+      tick: (ms) => { const s = Math.round(ms / 1000); setStatus(`Getting new data from Garmin… ${Math.floor(s / 60)}:${pad2(s % 60)} (usually under a minute)`); },
+      check: reloadData,
+      periodic: async () => { // check the run itself so a failure is reported right away
         const run = await latestRun(r);
         if (run && run.status === "completed" && run.conclusion !== "success" && new Date(run.created_at) > started - 60000)
           throw new Error("The update failed - open GitHub Actions to see why.");
-      }
-    }
+      },
+    });
+    if (ok) return finishUpdate();
     throw new Error("The update is taking longer than usual - try again in a few minutes.");
   } catch (err) {
     if (err.name === "OperationError") { store.del(PASS_KEY); return showLock("Passphrase changed - enter the new one."); }
