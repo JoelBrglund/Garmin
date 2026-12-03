@@ -236,7 +236,7 @@ function glanceTiles(view, t, ts, vo, load) {
       wDays.length > 1 ? `${diff > 0 ? "+" : ""}${num(diff, 1)} ${unit} since ${t.short(wDays[0].date)}` : "",
       sparkHtml(w, { color: t.c1, name: "Weight", fmt: (v) => `${num(v, 1)} ${unit}` }), has("fold-weight")));
   }
-  if (load.length) tiles.push(glanceTile("Training load per week", h`${num(ts.totalLoad7)}<small> last 7 days</small>`, h`4-week average <b>${num(ts.totalChronic)}</b>`,
+  if (load.length) tiles.push(glanceTile("Weekly load", h`${num(ts.totalLoad7)}<small> last 7 days</small>`, h`4-week average <b>${num(ts.totalChronic)}</b>`,
     sparkHtml(load.map((w) => w.v), { color: t.c1, name: "Training load per week", fmt: (v) => num(v) }), has("fold-load")));
   return tiles;
 }

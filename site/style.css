@@ -417,7 +417,7 @@ p.note.with-icon > .icon { margin-top: 0.1em; color: var(--text-2); }
 #sheet-title .icon { width: 1.5rem; height: 1.5rem; }
 .sess-icon { display: inline-flex; color: var(--text); }
 .sess-icon .icon { width: 1.25rem; height: 1.25rem; vertical-align: 0; }
-.act-stats .icon { width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 2px; color: var(--text-2); }
+.act-stats .icon { display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 2px; color: var(--text-2); }
 .add-kind b .icon { width: 1.25rem; height: 1.25rem; }
 .act-stats > span { white-space: nowrap; }
 
