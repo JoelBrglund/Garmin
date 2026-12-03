@@ -66,6 +66,7 @@ async function newPage(ctxOpts = {}, width = 390) {
   page.on("requestfailed", (r) => { if (!ctxOpts.offline) problems.push(`${tag} request failed: ${r.url()} ${r.failure()?.errorText}`); });
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("api.github.com")) problems.push(`${tag} HTTP ${r.status()}: ${r.url()}`); });
   await page.clock.setFixedTime(NOW);
+  await page.addInitScript(() => { try { if (localStorage.getItem("monthly-seen") === null) localStorage.setItem("monthly-seen", "2026-11"); } catch { /* none */ } }); // the monthly sheet is checked in e2e-monthly.mjs
   return { ctx, page };
 }
 async function unlock(page, pass = PASSPHRASE, remember = false) {

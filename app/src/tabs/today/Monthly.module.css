@@ -1,0 +1,9 @@
+.entry { margin-top: 10px; }
+.body { display: grid; gap: 18px; padding-top: 6px; }
+.note, .change { display: block; }
+.note { color: var(--muted); }
+.change { color: var(--text-2); }
+.good { color: var(--good-text); }
+.warning { color: var(--warning); }
+.line { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
+@media (forced-colors: active) { .good, .warning { color: CanvasText; } }

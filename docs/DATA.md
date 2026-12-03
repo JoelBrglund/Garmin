@@ -29,6 +29,7 @@ Where it is computed: `fetch/summarize.py` (assembles the block, `summarise(data
 | `fitness` | VO2 max, efficiency, swim, fitness age, weight |
 | `activities` | per-activity numbers and weekly totals |
 | `strength` | gym status, lifts, records (Hevy); `null` without Hevy data |
+| `monthly` | last full calendar month against the one before (see `monthly`); an object with `reason` when it has fewer than 7 days of data |
 | `errors` | `[]`, or `"section: ErrorType"` for each section that failed (that section is then `null`; `recovery_days` becomes `[]`) |
 
 ## `recovery` (one day)
@@ -136,6 +137,25 @@ this_week, last_week (Monday to Sunday), last_28_days (today - 27 .. today):
 weeks:   53 entries, oldest first, each {week_start, ...same fields}    (training load, hours and workouts per week)
 ```
 `seconds` uses `time_s` (swims count rests). `load` is Garmin's `activityTrainingLoad` summed over all activities.
+
+## `monthly` (`fetch/calc_monthly.py`)
+
+The calendar month before `summary.today` (not `as_of`, so a late sync on the 1st still names the right month) against the month before that. The year boundary works (January shows December against November).
+
+```
+month: "YYYY-MM" | label: "November" | days_in_month | days_with_data (days with any reading)
+reason: null, or "Fewer than 7 days with data" (then nothing below is present)
+readings[]:  {key, label, unit, value, previous, delta, direction, better}
+   workouts, time (s), load            totals over the month; better null (no judgement on load)
+   sleep (s), sleep_score, hrv (ms), rhr (bpm)   averages over days that have a value; better true, true, true, false
+   vo2_run, vo2_swim, run_efficiency (m/beat), weight (kg)   the last reading dated inside the month (smoothed `line` for the first three), against the last reading on or before the end of the previous month; only present when the month has a reading; weight better null
+   direction: "up" | "down" | "flat" (change smaller than the tolerance in calc_monthly.py), null when either value is missing
+   better: true if a rise is good, false if a fall is good, null for no judgement. The browser colours the change from direction and better
+sports[]:    top 3 {type, workouts}
+best_week:   {week_start (Monday), load, workouts} | null   the week with the most load, counting only activities inside the month
+```
+
+Fitness age is left out: Garmin gives only the current value and the one before, so there is no month-end history. With no data at all in the previous month every `previous`, `delta` and `direction` is null. The browser shows it in a sheet (docs/tabs/today.md).
 
 ## `strength` (null without Hevy)
 

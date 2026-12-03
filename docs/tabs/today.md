@@ -11,6 +11,10 @@ Code: `app/src/tabs/today/`. Data: `summary` (docs/DATA.md). Checks: `app/script
 5. **Workouts** of the selected day, or on a rest day the latest earlier workout. **This week** against last week (table, from `summary.activities`, no caption under it).
 6. **Last 14 days**: nightly HRV and resting heart rate with the usual range as a shaded band and dashed edges, plus "Show numbers" tables. Loaded on demand (carries uPlot).
 
+7. **Monthly summary** (days 1 to 3 of a month only, `Monthly.jsx`, `lib/monthly.js`, data `summary.monthly`): a "November summary" button under the day picker, and a bottom sheet "November in numbers" that also opens by itself once. Tiles: workouts (training time as a note), training load, sleep (score as a note), HRV, resting heart rate, plus running VO2 max, swim fitness, running efficiency and weight when the month has them. Each has the change from the month before in words; green or amber only where `better` is set (rising load or weight has no colour). Quiet lines: best week, top sports, and "24 of 31 days with data" under 90 percent. Nothing shows when `monthly` is null or has a `reason`, when the summary is not about the month that just ended, or after day 3.
+   - Seen state: localStorage key `monthly-seen` holds the last month key shown. It is written when the sheet opens, so a reload does not reopen it. Storage errors count as "not seen" and never throw. Only Today mounting with data opens it, not refresh polling (same month key, already seen) and not the lock screen.
+   - Testing the date: unit tests pass the date to `monthlyDue(todayISO, seenKey, monthly)`; `scripts/e2e-monthly.mjs` fakes the browser clock with `page.clock.setFixedTime` (2 Dec shows November, 10 Dec shows nothing). The other e2e scripts pre-set `monthly-seen` to `2026-11` because their frozen clock is also 2 Dec.
+
 Explanation text was cut on 2026-12-03 (the "How this is worked out" fold and the week caption). Wide layout (from 1100 px): hero and plan on the left, readings on the right, week and workouts below, trends full width. Readings use a container query: two across, four across when their box is 640 px or wider.
 
 ## Decisions
