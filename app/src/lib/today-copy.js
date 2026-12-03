@@ -1,24 +1,15 @@
 // Plain-English wording for the Today tab and the header data chip. Pure functions: no DOM, no storage.
 
-// One line under the sessions of today's plan. Matches the planner (schedule.js), which drops extra cardio when
-// readiness is below SCH.lowReadiness (55). `hasHard` = a lift, a quality swim or a tempo bike is planned today.
-export function planLine(score, { required = 0, remaining = 0, hasHard = true } = {}) {
+// One line under the sessions of today's plan. `level` is the recovery verdict level from the data layer
+// (summary.recovery.verdict.level: go | steady | easy | unknown). `hasHard` = a lift, a quality swim or a tempo bike is
+// still planned today, so an easy day can say which session to shorten.
+export function planLine(level, { required = 0, remaining = 0, hasHard = true } = {}) {
   if (!required) return "Rest day. Recovery is the plan.";
   if (!remaining) return "Today's sessions are done.";
-  if (score === null || score === undefined) return "";
-  if (score >= 70) return "Good to go. Train as planned.";
-  if (score >= 55) return "Train as planned, but keep the effort controlled.";
-  return hasHard ? "Go easy today. Shorten or swap the hard session." : "Go easy today. Keep the session light.";
-}
-
-// The action that goes with the readiness label in the hero (the label itself comes from RD.labels).
-export function readinessAction(score) {
-  if (score === null || score === undefined) return "";
-  if (score >= 85) return "Ready for hard training.";
-  if (score >= 70) return "Ready to train.";
-  if (score >= 55) return "Take it a little easier.";
-  if (score >= 40) return "Go easy today.";
-  return "Rest, or keep it very light.";
+  if (level === "go") return "Good to go. Train as planned.";
+  if (level === "steady") return "Train as planned, but keep the effort controlled.";
+  if (level === "easy") return hasHard ? "Go easy today. Shorten or swap the hard session." : "Go easy today. Keep the session light.";
+  return "";
 }
 
 const FRIENDLY = {

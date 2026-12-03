@@ -1,0 +1,26 @@
+/* Layout of the Today tab. One column on a phone in reading order; from 1100 px two columns. */
+.page { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.page > * { min-width: 0; }
+.picker { margin-bottom: 2px; }
+.hero > * { height: 100%; }
+.hold { min-height: 230px; }
+@media (min-width: 1100px) {
+  .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 28px; align-items: start;
+    grid-template-areas:
+      "picker picker"
+      "hero readings"
+      "plan readings"
+      "week workouts"
+      "trends trends"
+      "how how";
+  }
+  .picker { grid-area: picker; max-width: 420px; }
+  .hero { grid-area: hero; }
+  .readings { grid-area: readings; }
+  .plan { grid-area: plan; }
+  .workouts { grid-area: workouts; }
+  .week { grid-area: week; }
+  .trends { grid-area: trends; }
+  .how { grid-area: how; max-width: 760px; }
+}

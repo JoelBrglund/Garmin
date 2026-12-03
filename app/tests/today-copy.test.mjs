@@ -1,33 +1,23 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { dataIssue, planLine, readinessAction, sleepNote } from "../src/lib/today-copy.js";
+import { dataIssue, planLine, sleepNote } from "../src/lib/today-copy.js";
 
 describe("planLine", () => {
   const need = { required: 2, remaining: 2, hasHard: true };
-  test("bands match the planner threshold (55) and the 70 split", () => {
-    assert.equal(planLine(70, need), "Good to go. Train as planned.");
-    assert.equal(planLine(69, need), "Train as planned, but keep the effort controlled.");
-    assert.equal(planLine(55, need), "Train as planned, but keep the effort controlled.");
-    assert.equal(planLine(54, need), "Go easy today. Shorten or swap the hard session.");
+  test("one line per verdict level", () => {
+    assert.equal(planLine("go", need), "Good to go. Train as planned.");
+    assert.equal(planLine("steady", need), "Train as planned, but keep the effort controlled.");
+    assert.equal(planLine("easy", need), "Go easy today. Shorten or swap the hard session.");
   });
-  test("low readiness without a hard session never mentions one", () => {
-    assert.equal(planLine(40, { ...need, hasHard: false }), "Go easy today. Keep the session light.");
+  test("an easy day without a hard session never mentions one", () => {
+    assert.equal(planLine("easy", { ...need, hasHard: false }), "Go easy today. Keep the session light.");
   });
-  test("rest day, all done, no readiness", () => {
-    assert.equal(planLine(80, { required: 0 }), "Rest day. Recovery is the plan.");
-    assert.equal(planLine(80, { required: 1, remaining: 0 }), "Today's sessions are done.");
+  test("rest day, all done, unknown or missing verdict", () => {
+    assert.equal(planLine("go", { required: 0 }), "Rest day. Recovery is the plan.");
+    assert.equal(planLine("go", { required: 1, remaining: 0 }), "Today's sessions are done.");
+    assert.equal(planLine("unknown", need), "");
     assert.equal(planLine(null, need), "");
-  });
-});
-
-describe("readinessAction", () => {
-  test("one action per band, none without a score", () => {
-    assert.equal(readinessAction(90), "Ready for hard training.");
-    assert.equal(readinessAction(70), "Ready to train.");
-    assert.equal(readinessAction(60), "Take it a little easier.");
-    assert.equal(readinessAction(45), "Go easy today.");
-    assert.equal(readinessAction(10), "Rest, or keep it very light.");
-    assert.equal(readinessAction(null), "");
+    assert.equal(planLine(undefined, need), "");
   });
 });
 
