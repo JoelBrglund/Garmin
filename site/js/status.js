@@ -23,7 +23,7 @@ export function showUpdated() {
   const age = (Date.now() - new Date(DATA.generatedAt)) / 3600000;
   const issue = dataIssue(DATA.errors);
   if (!issue) noteOpen = false;
-  setHtml($("#updated"), h`Updated ${ago(DATA.generatedAt)}${age > 8 ? h` <span class="stale">· not updating - check GitHub Actions</span>` : ""}${issue
+  setHtml($("#updated"), h`Updated ${ago(DATA.generatedAt)}${age > 8 ? h`. <span class="stale">Not updating. Check GitHub Actions.</span>` : ""}${issue
     ? h` <button class="data-chip" type="button" aria-expanded="${noteOpen}" aria-controls="data-note">${issue.chip}</button>` : ""}`);
   const note = $("#data-note");
   note.textContent = issue && noteOpen ? issue.message : "";

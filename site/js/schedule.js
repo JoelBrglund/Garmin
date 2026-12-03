@@ -100,7 +100,7 @@ function describe(it, G) {
   if (it.kind === "swim") return ""; // team session: the coach sets it
   if (it.kind === "bike") return it.role === "tempo" ? tempoSet(TEMPO[(it.level || 1) - 1], it.minutes) : `Easy bike in zone 2${zoneText(2)}. You should be able to hold a conversation.`;
   if (it.kind === "run") return `Easy run in zone 2${zoneText(2)}, conversational pace.${it.base ? "" : " Short and easy to keep treadmill mileage low."}`;
-  if (it.kind === "climb") return "Rock climbing. Garmin doesn't record it, so tick it off yourself when it's done.";
+  if (it.kind === "climb") return "Rock climbing. Garmin doesn't record it, so tick it off yourself when you finish.";
   return G.lift || "";
 }
 
@@ -212,7 +212,7 @@ function addShortestExtras(ctx, slots, runCap) {
     const runOk = G.mult >= 1 && !readyLow && !isTempo && runPlanned === 0 && !recentRun && !legs.legsTired(d); // keeps treadmill running low
     const kind = runOk ? "run" : "bike", perMin = runOk ? loadPerMin("run", false) : isTempo ? loadPerMin("bike", true) : bikeEasy;
     const minutes = runOk ? Math.min(lo, runCap) : lo;
-    if (planTotal(ctx) + minutes * perMin > ceiling) { d.notes.push("An extra session here would push this week's load too high."); return; }
+    if (planTotal(ctx) + minutes * perMin > ceiling) { d.notes.push("Extra cardio here would push this week's load too high."); return; }
     if (runOk) runPlanned++;
     addOnSession(ctx, d, kind, kind === "run" ? "easy" : isTempo ? "tempo" : "easy", minutes, perMin, G.addOn[0] < 30);
   });
@@ -282,7 +282,7 @@ function planWarnings(days, today) {
   days.forEach((d, i) => {
     const next = days[i + 1];
     if (next && hardOn(d) && hardOn(next)) warnings.push({ date: d.date, text: `Two hard sessions in a row (${fmtDay(d.date)} and ${fmtDay(next.date)}). Leave a day between them.` });
-    if (next && has(d, "lift-lower") && next.items.some((x) => x.role === "quality")) warnings.push({ date: d.date, text: `Lower lift the day before your harder swim (${fmtDay(d.date)} to ${fmtDay(next.date)}): your legs may be tired for it.` });
+    if (next && has(d, "lift-lower") && next.items.some((x) => x.role === "quality")) warnings.push({ date: d.date, text: `Lower lift the day before your harder swim (${fmtDay(d.date)} to ${fmtDay(next.date)}). Your legs may be tired for it.` });
   });
   if (days.every((d) => d.items.some((x) => x.base))) warnings.push({ date: today, text: "No rest day in the next 7 days." });
   return warnings;

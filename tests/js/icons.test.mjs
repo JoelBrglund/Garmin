@@ -105,3 +105,7 @@ test("module has no DOM, window or storage access", () => {
   assert.ok(!/\b(document|window|localStorage|sessionStorage|navigator)\b/.test(code));
   assert.deepEqual(code.match(/^import .*$/gm), ['import { actColorVar } from "./util.js";']); // only the pure util helpers
 });
+
+test("the schedule's bike session uses the indoor bike icon (winter plan)", () => {
+  assert.equal(iconName(SCHEDULE_TYPE.bike), "indoorbike");
+});

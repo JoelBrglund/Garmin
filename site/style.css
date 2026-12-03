@@ -533,3 +533,92 @@ button.glance-tile { padding: 14px; border-radius: var(--r-tile); background: va
   .view[data-tab="sleep"] .hero-sleep, .view[data-tab="sleep"] .stages, .view[data-tab="sleep"] .stages + .note { max-width: 44rem; }
 }
 @media (min-width: 600px) { .view[data-tab="today"] .ring { width: 9.5rem; height: 9.5rem; } .view[data-tab="today"] .ready .ts-big { font-size: 2.5rem; } }
+
+/* Schedule, Strength and chrome */
+/* Chrome icons: solid glyphs with bold round strokes where a stroke reads better (.s), matching the activity badges. */
+.tabbar svg, .icon-btn svg { fill: currentColor; stroke: none; }
+.tabbar svg .s, .icon-btn svg .s { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn svg .s { stroke-width: 2.4; }
+.tabbar button { gap: 3px; }
+.tab-ic { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 10px; }
+.tabbar button.active { font-weight: 700; }
+/* the active tab is a chalk tile with an ink glyph (shape and brightness, not hue) */
+.tabbar button.active .tab-ic { background: var(--text); color: var(--ink); }
+.tabbar button.active::before { content: none; }
+@media (min-width: 900px) {
+  .tab-ic { width: 32px; height: 32px; border-radius: 9px; }
+  .tabbar button { gap: 12px; padding-left: 8px; }
+  .tabbar button.active { background: var(--surface-2); }
+}
+@media (hover: hover) and (pointer: fine) { .tabbar button:not(.active):hover { color: var(--text); } }
+@media (forced-colors: active) {
+  .tabbar button.active .tab-ic { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .tabbar svg, .icon-btn svg { fill: currentColor; }
+}
+.glyph-s { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.glyph-dots { width: 22px; height: 22px; fill: currentColor; }
+.more-btn { display: grid; place-items: center; }
+
+/* Schedule: plan summary and week strip */
+.sched-head { padding-bottom: 14px; }
+.plan-tiles { margin-bottom: 20px; }
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 0 20px; --wb: 18px; }
+.wk-day { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; min-height: 44px; padding: 8px 0 8px; border: 2px solid transparent; border-radius: 14px; background: none; color: var(--muted); }
+.wk-day.today { border-color: var(--accent); background: var(--surface); }
+.wk-name { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.wk-num { font: 700 1.5rem/1 var(--font-num); color: var(--text); }
+.wk-badges { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; width: calc(var(--wb) * 2 + 4px); min-height: calc(var(--wb) * 2 + 4px); margin-top: 2px; }
+.wk-b .icon { display: block; width: var(--wb); height: var(--wb); }
+.wk-b.done .icon { outline: 1.5px solid var(--text); outline-offset: 1px; border-radius: 6px; }
+.wk-b.skipped { opacity: 0.4; }
+.wk-rest { font-size: 0.75rem; color: var(--muted); padding-top: 2px; }
+.wk-bar { position: relative; width: 6px; height: 28px; margin-top: 4px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.wk-bar i { position: absolute; inset: auto 0 0 0; background: var(--text-2); border-radius: 3px; }
+.wk-day.today .wk-bar i { background: var(--text); }
+.wk-load { font: 600 0.8125rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--muted); }
+@media (max-width: 340px) { .wk { margin-inline: -10px; --wb: 16px; } }
+.goal-note { margin-top: 12px; }
+.goal-suggest .link-btn { margin: 4px 0 0 6px; }
+
+/* Schedule: day sections */
+.card.day { scroll-margin-top: 88px; }
+.card.day:focus { outline: none; }
+.card.day .card-head h2, .card.day.today .card-head h2 { font-size: 1.625rem; }
+.day-head { flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 10px; }
+.day-head .add-btn { margin-left: auto; flex: none; }
+.day-date { font: 600 1.125rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--muted); white-space: nowrap; }
+.today-pill { background: var(--text); color: var(--ink); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.card.day .sess-icon .icon, .past-row .sess-icon .icon { width: 2rem; height: 2rem; }
+.past-row .sess-icon .icon { width: 1.75rem; height: 1.75rem; }
+.sess.compact .sess-top b { font-size: 1.0625rem; font-weight: 600; }
+.sess.compact .sess-top { min-height: 44px; }
+.sess.done .sess-top b { color: var(--text-2); }
+.past-name { flex: 1 1 7rem; min-width: 0; }
+.past-name b { font-weight: 600; margin-right: 6px; }
+#cal-card summary { flex-wrap: wrap; }
+#cal-card #cal-status { margin-left: auto; font-weight: 500; color: var(--muted); min-width: 0; overflow-wrap: anywhere; text-align: right; }
+
+/* Strength */
+.str-hero h3 { margin: 18px 0 10px; }
+.str-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.str-load { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.str-hero details { border-top: 1px solid var(--line); margin-top: 12px; }
+.str-hero details + details { margin-top: 0; }
+.str-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.str-group { display: grid; gap: 2px; min-width: 0; }
+.str-swatch { height: 4px; border-radius: 2px; background: var(--g); margin-bottom: 8px; }
+.str-gname { font-size: 0.8125rem; color: var(--muted); }
+.str-gnum { font: 700 2rem/1 var(--font-num); }
+.view[data-tab="strength"] .stack { margin: 12px 0 8px; }
+.view[data-tab="strength"] .row span:last-child { line-height: 1.3; }
+.wk-key { margin: -8px 0 16px; }
+.str-load { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.str-ratio { grid-column: 1 / -1; }
+.view[data-tab="strength"] .row { flex-wrap: wrap; }
+.view[data-tab="strength"] .row span:first-child { flex: 1 1 8rem; min-width: 0; }
+.view[data-tab="strength"] .row span:last-child { margin-left: auto; }
+.card .plan-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 359px) {
+  .add-btn { min-width: 44px; padding: 0 12px; }
+  .add-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
