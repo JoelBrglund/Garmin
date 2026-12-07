@@ -11,6 +11,9 @@
 //   band={{ lows, highs }}: a flat tinted range (for example the usual HRV range) in the first line's colour.
 //   area: a very light flat fill under the first line. invert: a smaller number is better (pace), so the axis runs down.
 //   yIncrs: allowed gaps between y ticks (for example [0.5, 1, 2] hours for clock times).
+//   marks: [{ x: "2026-12-01", kind, label }]: small neutral ticks along the bottom of the plot for days worth a note (a hard
+//   session, a poor night). Each kind gets its own lane and shape (first kind a tick, second a dot), shows in the hover
+//   readout, in a "Notes" column of the table, and in a tiny key under the chart. Pass a memoised array; line charts only.
 //   endLabel (default on): a dot and the value at the latest reading.
 // kind "bars": one series, one bar per date (weeks).
 // kind "stack": series from the bottom stage up, values added on top of each other (hours of sleep stages).
@@ -36,7 +39,11 @@ export function xValues(dates) {
   return dates.map((d) => { let x = Date.parse(`${d}T12:00:00Z`) / 1000; if (x <= prev) x = prev + 60; prev = x; return x; });
 }
 
-function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel }) {
+/** One mark lane: a tick is 9 px tall, a dot 6 px wide. LANE_SHARE is the part of the plot kept free for 0, 1 or 2 lanes. */
+const LANE = 9;
+const LANE_SHARE = [0, 0.1, 0.18];
+
+function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel, marks, lanes }) {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const px = Math.round(root * 0.8125 * 10) / 10; // 0.8125rem: axis text follows the text-size setting
   const tok = (name) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -70,7 +77,8 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
     }
     scaleY = (_u, min, max) => {
       const span = max - min, pad = span > 0 ? span * 0.2 : Math.abs(max) * 0.02 || 1;
-      return [yMax ? Math.max(0, min - pad) : min - pad, yMax ? Math.min(yMax, max + pad) : max + pad];
+      const room = (span + 2 * pad) * LANE_SHARE[lanes]; // free strip at the bottom for the marks
+      return [yMax ? Math.max(0, min - pad - room) : min - pad - room, yMax ? Math.min(yMax, max + pad) : max + pad];
     };
   }
 
@@ -117,13 +125,26 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
       ctx.restore();
     }];
   }
+  if (kind === "line" && lanes) {
+    opts.hooks.draw = [...(opts.hooks.draw || []), (u) => {
+      const r = uPlot.pxRatio, ctx = u.ctx, base = u.bbox.top + u.bbox.height;
+      ctx.save();
+      ctx.fillStyle = tok("--text-2");
+      for (const m of marks) {
+        const x = u.valToPos(u.data[0][m.i], "x", true);
+        if (m.lane === 0) ctx.fillRect(x - r, base - (LANE + 1) * r, 2 * r, LANE * r);
+        else { ctx.beginPath(); ctx.arc(x, base - (LANE + 8) * r, 3 * r, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.restore();
+    }];
+  }
   return opts;
 }
 
 export function Chart({
   kind = "line", label, dates, series, unit = "", digits = 0, fmt = num, axisFmt = null, height = 190, invert = false, yMax = 0, yIncrs = undefined,
   band = null, area = false, dots = false, endLabel = kind === "line", legend, tableCols = null, readout: readoutFor = null,
-  empty = "No readings in this period.", table = true,
+  empty = "No readings in this period.", table = true, marks = null,
 }) {
   const host = useRef(null);
   const [readout, setReadout] = useState("");
@@ -135,6 +156,24 @@ export function Chart({
     ...series.map((x) => ({ label: x.label, values: x.values, format: x.format })),
     ...(hasBand ? [{ label: `Usual range (${unit})`, noUnit: true, text: (i) => (isNum(band.lows[i]) && isNum(band.highs[i]) ? `${num(band.lows[i], 1)} to ${num(band.highs[i], 1)}` : "–") }] : []),
   ];
+  // Marks by chart index; a kind's lane is the order it first appears in (0 tick, 1 dot).
+  const mk = useMemo(() => {
+    if (kind !== "line" || invert || !marks) return { list: [], keys: [], at: {} };
+    const keys = [];
+    const list = marks.map((m) => {
+      const i = dates.indexOf(m.x);
+      if (i < 0) return null;
+      let lane = keys.findIndex((k) => k.kind === m.kind);
+      if (lane < 0) lane = keys.push({ kind: m.kind, label: m.label }) - 1;
+      return { i, lane: Math.min(lane, 1), label: m.label };
+    }).filter(Boolean);
+    const at = {};
+    for (const m of list) (at[m.i] ||= []).push(m.label);
+    return { list, keys, at };
+  }, [kind, invert, marks, dates]);
+  const lanes = Math.min(2, mk.keys.length);
+  const notes = (i) => (mk.at[i] || []).join(", ");
+  const colsAll = lanes ? [...cols, { label: "Notes", noUnit: true, text: (i) => notes(i) || "–" }] : cols;
   const keyed = series.filter((x) => x.mode !== "dots");
   const showLegend = legend ?? (kind === "stack" || keyed.length > 1);
   const when = kind === "bars" ? "Week of " : "";
@@ -143,12 +182,12 @@ export function Chart({
     const el = host.current;
     if (!el || !hasData) return undefined;
     const size = () => ({ width: Math.max(200, el.clientWidth), height });
-    const opts = build({ el, kind, series, band: hasBand ? band : null, xs, ...size(), invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel });
+    const opts = build({ el, kind, series, band: hasBand ? band : null, xs, ...size(), invert, yMax, yIncrs, axisFmt, fmt, digits, area, dots, endLabel, marks: mk.list, lanes });
     opts.hooks.setCursor = [(u) => {
       const i = u.cursor.idx;
       if (i == null) { setReadout(""); return; }
       const text = readoutFor ? readoutFor(i) : series.map((x) => { const t = cell(x, i); return t ? `${series.length > 1 ? `${x.label} ` : ""}${t}` : null; }).filter(Boolean).join(", ");
-      setReadout(`${when}${fmtDay(dates[i])}: ${text || "no reading"}`);
+      setReadout(`${when}${fmtDay(dates[i])}: ${text || "no reading"}${notes(i) ? `. ${notes(i)}` : ""}`);
     }];
     let data;
     if (kind === "stack") {
@@ -162,13 +201,14 @@ export function Chart({
     ro.observe(el);
     if (document.fonts?.ready) document.fonts.ready.then(() => { try { u.redraw(false); } catch { /* destroyed */ } });
     return () => { ro.disconnect(); u.destroy(); };
-  }, [kind, xs, series, dates, band, height, digits, unit, invert, yMax, yIncrs, area, dots, endLabel, hasData, hasBand]);
+  }, [kind, xs, series, dates, band, height, digits, unit, invert, yMax, yIncrs, area, dots, endLabel, hasData, hasBand, mk, lanes]);
 
   if (!hasData) return <p class="empty">{empty}</p>;
   return (
     <div class={s.chart}>
       <div ref={host} class={s.canvas} role="img" aria-label={label} />
       {showLegend && <p class={`${s.legend} small`}>{(kind === "stack" ? series : keyed).map((x) => <span key={x.label}><i style={{ background: `var(${x.color})` }} />{x.label}</span>)}</p>}
+      {lanes > 0 && <p class={`${s.legend} small`}>{mk.keys.slice(0, 2).map((k, n) => <span key={k.kind}><i class={n ? s.dot : s.tick} />{k.label}</span>)}</p>}
       <p class={`${s.readout} small muted`} aria-hidden="true">{readout || " "}</p>
       {table && (
         <details class={s.numbers}>
@@ -176,9 +216,9 @@ export function Chart({
           <div class="table-wrap" role="region" aria-label={`${label}, numbers`} tabIndex={0}>
             <table>
               <caption class="sr-only">{label}</caption>
-              <thead><tr><th scope="col">{kind === "bars" ? "Week of" : "Day"}</th>{cols.map((c) => <th scope="col" key={c.label}>{c.label}{unit && !c.format && !c.noUnit ? ` (${unit})` : ""}</th>)}</tr></thead>
+              <thead><tr><th scope="col">{kind === "bars" ? "Week of" : "Day"}</th>{colsAll.map((c) => <th scope="col" key={c.label}>{c.label}{unit && !c.format && !c.noUnit ? ` (${unit})` : ""}</th>)}</tr></thead>
               <tbody>{[...dates.keys()].reverse().map((i) => (
-                <tr key={`${dates[i]}-${i}`}><th scope="row">{fmtDay(dates[i])}</th>{cols.map((c) => {
+                <tr key={`${dates[i]}-${i}`}><th scope="row">{fmtDay(dates[i])}</th>{colsAll.map((c) => {
                   const v = c.values?.[i];
                   return <td key={c.label}>{c.text ? c.text(i) : isNum(v) ? (c.format || fmt)(v, digits) : v == null ? "–" : String(v)}</td>;
                 })}</tr>

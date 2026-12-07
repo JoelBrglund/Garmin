@@ -15,6 +15,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import calc_fitness as fit
+import calc_marks as mk
 import calc_monthly as mo
 import calc_recovery as rec
 import calc_sleep as slp
@@ -254,6 +255,10 @@ def _recovery_days(ctx):
     return [rec.recovery_for(ctx, d) for d in dates]
 
 
+def _chart_marks(ctx):
+    return mk.chart_marks(ctx)
+
+
 def _sleep_consistency(ctx):
     return slp.sleep_consistency(ctx)
 
@@ -264,14 +269,14 @@ def summarise(data: dict, today: str | None = None) -> dict:
     errors: list[str] = []
     out: dict = {"version": SCHEMA_VERSION, "as_of": ctx.day, "today": ctx.today}
     if ctx.day is None:  # no days at all: nothing to say
-        out.update(recovery=None, recovery_days=[], sleep_consistency=None, training=None, fitness=None, activities=None, strength=None, monthly=None, errors=errors)
+        out.update(recovery=None, recovery_days=[], chart_marks=[], sleep_consistency=None, training=None, fitness=None, activities=None, strength=None, monthly=None, errors=errors)
         return clean(out)
-    for name, fn in (("recovery", _recovery), ("recovery_days", _recovery_days), ("sleep_consistency", _sleep_consistency), ("training", _training), ("fitness", _fitness),
+    for name, fn in (("recovery", _recovery), ("recovery_days", _recovery_days), ("chart_marks", _chart_marks), ("sleep_consistency", _sleep_consistency), ("training", _training), ("fitness", _fitness),
                      ("activities", _activities), ("strength", _strength), ("monthly", mo.monthly)):
         try:
             out[name] = fn(ctx)
         except Exception as e:  # one broken section must not take the others down; the error TYPE only, never data
-            out[name] = [] if name == "recovery_days" else None
+            out[name] = [] if name in ("recovery_days", "chart_marks") else None
             errors.append(f"{name}: {type(e).__name__}")
     out["errors"] = errors
     return clean(out)

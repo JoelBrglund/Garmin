@@ -2,7 +2,7 @@
 // Reads `summary.recovery_days` (facts per day) and the raw `days` rows (stages, breathing, charts).
 // Any piece can be null: every function returns null / [] instead of throwing.
 import { sleepNote } from "../../lib/today-copy.js";
-import { clockLocal } from "../../lib/util.js";
+import { clockLocal, fmtDay } from "../../lib/util.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const n = (v) => (isNum(v) ? v : null);
@@ -32,6 +32,20 @@ export function nightDates(data) {
 
 /** The selected night if it is in the list, else the newest one (null with no nights). */
 export const pickNight = (dates, wanted) => (dates.includes(wanted) ? wanted : dates[dates.length - 1] || null);
+
+const STRIP_TONE = { "below range": "warning", "in range": "good", "above range": "above" };
+
+/** The strip of recent nights: the newest `count` of `dates`, each { date, score, status, tone, label } (label = the button's name). */
+export function stripNights(data, dates, count = 14) {
+  const byDate = new Map(recDays(data).map((r) => [r.date, r]));
+  return dates.slice(-count).map((date) => {
+    const sl = byDate.get(date)?.sleep;
+    const score = n(sl ? sl.score : null);
+    const status = score !== null && sl.status in STRIP_TONE ? sl.status : null;
+    const when = fmtDay(date);
+    return { date, score, status, tone: status ? STRIP_TONE[status] : "none", label: score === null ? `${when}, no sleep score` : `${when}, sleep score ${Math.round(score)}${status ? `, ${status}` : ""}` };
+  });
+}
 
 /** Where a value sits in a range, for the range indicator: the range fills the middle half of the scale. */
 export function rangeScale(value, low, high) {

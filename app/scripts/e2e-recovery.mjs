@@ -104,6 +104,24 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
       ok(/Bedtime varies by \d+ min/.test(view) && /Median bedtime\d\d:\d\d/.test(view) && /Median wake time\d\d:\d\d/.test(view), `${tag}: sleep consistency headline and medians`);
       ok((await page.locator('#view [role="img"][aria-label^="Bedtime by night"]').count()) === 1 && (await page.locator('#view [aria-label^="Bedtime by night"][aria-label$="numbers"]').count()) === 1, `${tag}: bedtime chart named, with numbers table`);
     }
+    if (variant === "full") {
+      const cells = page.locator('#view [role="group"][aria-label^="Sleep score, last"] button');
+      ok((await cells.count()) === 14 && (await page.locator('#view [role="group"][aria-label^="Sleep score, last"] button[aria-pressed="true"]').count()) === 1, `${tag}: night strip has 14 nights, one pressed`);
+      ok(/^\w{3} \d+ \w{3}, sleep score \d+, (in|below|above) range$/.test(await cells.last().getAttribute("aria-label")), `${tag}: strip button name`);
+      ok((await page.locator("#view p", { hasText: "Poor sleep" }).count()) >= 1 && (await page.locator("#view p", { hasText: "Hard session" }).count()) >= 1, `${tag}: marks key under the charts`);
+      await page.screenshot({ path: path.join(SHOTS, `recovery-top-${width}.png`) });
+      await page.locator("#view h2", { hasText: "Heart rate variability" }).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SHOTS, `recovery-hrv-${width}.png`) });
+      await page.locator('#view [role="img"][aria-label^="HRV by night"]').scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SHOTS, `recovery-hrvchart-${width}.png`) });
+      await page.locator("#view details summary", { hasText: "Show numbers" }).first().click();
+      ok((await page.locator('#view details[open] th[scope="col"]', { hasText: "Notes" }).count()) === 1, `${tag}: Notes column in the HRV numbers table`);
+      await page.locator("#view details[open] summary").first().click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     await axe(page, tag);
     if (width !== 320 || variant === "full") {
       // open every fold and "Show numbers" so the screenshot and axe cover the details too
@@ -145,6 +163,15 @@ dataEnc = JSON.stringify(await encryptJson(variantData("full")));
   ok(/Average over \d+ nights/.test(await page.textContent("#view")), "sleep range: average line shown");
   await page.locator('[role="group"][aria-label="HRV chart range"] button').nth(2).click();
   ok((await page.locator('[role="group"][aria-label="Resting heart rate chart range"] button').nth(2).getAttribute("aria-pressed")) === "true", "body range is shared by HRV and resting HR");
+  const strip = page.locator('[role="group"][aria-label^="Sleep score, last"] button');
+  await strip.last().focus();
+  await page.keyboard.press("ArrowLeft");
+  ok((await strip.nth(12).getAttribute("aria-pressed")) === "true" && (await strip.nth(12).evaluate((e) => e === document.activeElement)), "strip: ArrowLeft selects and focuses the previous night");
+  await strip.nth(5).click();
+  ok(/Night to/.test(await page.textContent("#view")), "strip: click picks that night");
+  await strip.nth(5).focus();
+  await page.keyboard.press("End");
+  ok((await strip.last().getAttribute("aria-pressed")) === "true", "strip: End goes to the newest night");
   // keyboard: Tab reaches the day picker buttons and a range button
   await page.focus('button[aria-label="Next day"]');
   await page.keyboard.press("Tab");

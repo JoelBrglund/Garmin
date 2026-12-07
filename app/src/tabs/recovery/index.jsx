@@ -9,16 +9,18 @@ import { Fold } from "../../components/Fold.jsx";
 import { Rows } from "../../components/Rows.jsx";
 import { Segmented } from "../../components/Segmented.jsx";
 import { Status, StatusDot } from "../../components/StatusDot.jsx";
-import { Tile, Tiles } from "../../components/Tile.jsx";
+import { Hero, Tile, Tiles } from "../../components/Tile.jsx";
+import { chartMarks } from "../../lib/chart-marks.js";
 import { dur, fmtDay, humanize, num, relDay } from "../../lib/util.js";
 import { data } from "../../state/store.js";
 import { Night } from "./Night.jsx";
+import { NightStrip } from "./NightStrip.jsx";
 import { RangeBar } from "./RangeBar.jsx";
 import { Chart } from "../../components/Chart.jsx";
 import { bodyRange, recNight, rhythmRange, sleepRange } from "./state.js";
 import {
   clockMin, consistencyModel, RANGES_RHYTHM, dayLabel, FACTOR_LABELS, hrvCopy, hrvSeries, nightDates, nightModel, pickNight, RANGES_BODY, RANGES_SLEEP,
-  rhrCopy, rhrSeries, sleepTrend, statusWord,
+  rhrCopy, rhrSeries, sleepTrend, statusWord, stripNights,
 } from "./model.js";
 import s from "./Recovery.module.css";
 
@@ -58,19 +60,19 @@ function HrvSection({ m }) {
   const label = h.scale ? `${h.focusIsAvg ? "3-night average" : "Last night"} ${Math.round(h.focus)} ms against your usual range of ${Math.round(h.low)} to ${Math.round(h.high)} ms` : "";
   const range = bodyRange.value;
   const series = useMemo(() => hrvSeries(data.value, m.date, range, h.low !== null ? h : null), [data.value, m.date, range, h.low, h.high]);
+  const marks = useMemo(() => chartMarks(data.value, series.dates), [data.value, series.dates]);
   return (
     <>
       <SectionTitle>Heart rate variability</SectionTitle>
       <Card>
-        <Tiles>
-          <Tile label="Last night" value={ms(h.last)} unit={h.last !== null ? "ms" : undefined} />
-          <Tile label={`${h.nights >= 2 ? h.nights : 3}-night average`} value={ms(h.avg3)} unit={h.avg3 !== null ? "ms" : undefined} />
-        </Tiles>
+        <div class={s.poster}>
+          <Hero label={h.focusIsAvg ? `${h.nights >= 2 ? h.nights : 3}-night average` : "Last night"} value={ms(h.focus === null ? null : Math.round(h.focus))} unit={h.focus !== null ? "ms" : undefined} />
+          {h.scale && <div class={s.posterBar}><RangeBar scale={h.scale} low={h.low} high={h.high} unit="ms" label={label} color="--s1" /></div>}
+        </div>
         <div class={s.reading}>
           {word && <p class={s.status}><StatusDot level={word[1]}>{word[0]}</StatusDot></p>}
-          <p class={s.headline}>{copy.headline}</p>
+          <p class={`${s.detail} muted`}>{copy.headline}{h.focusIsAvg && h.last !== null ? ` Last night ${ms(h.last)} ms.` : ""}</p>
           {copy.detail && <p class={`${s.detail} muted`}>{copy.detail}</p>}
-          <RangeBar scale={h.scale} low={h.low} high={h.high} unit="ms" label={label} color="--s1" />
         </div>
         <div class={s.chartHead}>
           <Segmented label="HRV chart range" options={RANGES_BODY} value={range} onChange={(v) => { bodyRange.value = v; }} />
@@ -79,7 +81,7 @@ function HrvSection({ m }) {
           label={`HRV by night, last ${range} days${h.low !== null ? ", with your usual range shaded" : ""}`}
           dates={series.dates} unit="ms"
           series={[{ label: "HRV", values: series.values, color: "--s1" }]}
-          band={series.lows ? { lows: series.lows, highs: series.highs } : null}
+          band={series.lows ? { lows: series.lows, highs: series.highs } : null} marks={marks}
         />
       </Card>
     </>
@@ -93,6 +95,7 @@ function RhrSection({ m }) {
   const label = r.scale ? `Resting heart rate ${Math.round(r.today)} bpm against your usual range of ${Math.round(r.low)} to ${Math.round(r.high)} bpm` : "";
   const range = bodyRange.value;
   const series = useMemo(() => rhrSeries(data.value, m.date, range, r.low !== null ? r : null), [data.value, m.date, range, r.low, r.high]);
+  const marks = useMemo(() => chartMarks(data.value, series.dates), [data.value, series.dates]);
   return (
     <>
       <SectionTitle>Resting heart rate</SectionTitle>
@@ -114,7 +117,7 @@ function RhrSection({ m }) {
           label={`Resting heart rate by day, last ${range} days${r.low !== null ? ", with your usual range shaded" : ""}`}
           dates={series.dates} unit="bpm"
           series={[{ label: "Resting HR", values: series.values, color: "--s2" }]}
-          band={series.lows ? { lows: series.lows, highs: series.highs } : null}
+          band={series.lows ? { lows: series.lows, highs: series.highs } : null} marks={marks}
         />
       </Card>
     </>
@@ -228,6 +231,7 @@ export function RecoveryTab() {
   const sl = m.sleep;
   return (
     <>
+      <NightStrip nights={stripNights(d, dates)} value={date} onChange={(v) => { recNight.value = v; }} />
       <DayPicker dates={dates} value={date} onChange={(v) => { recNight.value = v; }} labelFn={(iso) => dayLabel(relDay(iso), fmtDay(iso))} />
       {sl.has ? <Night sleep={sl} /> : (
         <Card raised><p class="empty">No sleep was recorded for this night. Wear your watch to bed to see it here.</p></Card>

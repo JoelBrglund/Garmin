@@ -5,6 +5,10 @@
 @media (prefers-reduced-motion: no-preference) { .canvas { animation: draw-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; color: var(--text-2); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+/* Key for chart marks: the shapes the canvas draws, in the same neutral ink. */
+.legend i.tick { width: 2px; height: 10px; border-radius: 0; margin-inline: 4px 9px; background: var(--text-2); }
+.legend i.dot { width: 7px; height: 7px; border-radius: 50%; margin-inline: 2px 8px; background: var(--text-2); }
+@media (forced-colors: active) { .legend i.tick, .legend i.dot { background: CanvasText; forced-color-adjust: none; } }
 .canvas :global(.u-over), .canvas :global(.u-under) { touch-action: pan-y; }
 .readout { margin: 4px 0 0; min-height: 1.4em; }
 .numbers > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-2); font-size: 0.9375rem; font-weight: 600; cursor: pointer; }

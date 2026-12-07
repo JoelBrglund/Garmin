@@ -1,0 +1,19 @@
+.strip { position: relative; display: flex; gap: 2px; margin: 0 -4px; padding: 0 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
+.strip::-webkit-scrollbar { display: none; }
+.cell { flex: 1 0 44px; min-width: 44px; min-height: 76px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 4px; padding: 6px 0 4px; border: 0; border-radius: 12px; background: transparent; color: var(--text); touch-action: manipulation; }
+.score { font: 700 1.125rem/1 var(--font-num); letter-spacing: 0.01em; color: var(--text-2); }
+.col { display: flex; align-items: flex-end; height: 30px; }
+.col i { display: block; width: 16px; border-radius: 3px 3px 1px 1px; background: var(--c, var(--muted)); }
+.day { font-size: 0.75rem; line-height: 1.2; color: var(--muted); }
+.good { --c: var(--good); } .warning { --c: var(--warning); } .above { --c: var(--muted); }
+.none .col i { background: var(--track); }
+.cell[aria-pressed="true"] { background: var(--surface-2); }
+.cell[aria-pressed="true"] .score, .cell[aria-pressed="true"] .day { color: var(--text); }
+.cell[aria-pressed="true"] .day { font-weight: 700; border-bottom: 2px solid var(--text); margin-bottom: -2px; }
+@media (hover: hover) and (pointer: fine) { .cell:not([aria-pressed="true"]):hover { background: var(--hover); } }
+.cell:active { background: var(--press); }
+@media (forced-colors: active) {
+  .col i { background: CanvasText; forced-color-adjust: none; }
+  .cell[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+@media (prefers-contrast: more) { .cell[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: -2px; } }

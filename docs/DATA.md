@@ -25,12 +25,13 @@ Where it is computed: `fetch/summarize.py` (assembles the block, `summarise(data
 | `today` | local calendar day the weekly tables are anchored to |
 | `recovery` | recovery facts for `as_of` (see below), or `null` with no days |
 | `recovery_days` | the same object for each of the last 30 days that have data, oldest first (for the Today day picker). The last entry equals `recovery` |
+| `chart_marks` | `[{date, kind}]`, oldest first, for the last 90 day rows: days that get a small tick on the HRV and resting heart rate charts (see `chart_marks`). `[]` with no days or on error |
 | `training` | aerobic (cardio) training status and load, for `as_of` |
 | `fitness` | VO2 max, efficiency, swim, fitness age, weight |
 | `activities` | per-activity numbers and weekly totals |
 | `strength` | gym status, lifts, records (Hevy); `null` without Hevy data |
 | `monthly` | last full calendar month against the one before (see `monthly`); an object with `reason` when it has fewer than 7 days of data |
-| `errors` | `[]`, or `"section: ErrorType"` for each section that failed (that section is then `null`; `recovery_days` becomes `[]`) |
+| `errors` | `[]`, or `"section: ErrorType"` for each section that failed (that section is then `null`; `recovery_days` and `chart_marks` become `[]`) |
 
 ## `recovery` (one day)
 
@@ -89,6 +90,15 @@ Facts: hrv, rhr = resting HR, sleep (statuses above), load. "bad" = hrv below ra
 | 10 | `normal` | otherwise | go | Recovery looks normal. Train as planned. |
 
 Levels: `go` train as planned, `steady` keep it controlled, `easy` take it easy, `unknown`.
+
+## `chart_marks` (`fetch/calc_marks.py`, constants `CM` in `calc_config.py`)
+
+Days that carry a tick on the HRV and resting heart rate charts. One entry per kind per day, so a day can have two. Only the last 90 day rows are looked at (the longest chart range).
+
+- `hard`: the day's own training load (cardio at Garmin's load, lifting at the gym load, as in `load.ratio`) is at least 2 times your usual daily load (the mean of the 28 days before it). Needs 28 earlier day rows and a usual load above 0.
+- `poor_sleep`: the night ending that day was under 75 % of the sleep need, or its score was under 60. Stricter than `sleep.status` on purpose: a night at 80 % of need is "below range" there but would mark a third of all days.
+
+On the fixture this marks 14 of the last 90 days (about 1 in 6). To mark fewer, raise `hardTimes` or lower `poorSleepPct`. Tests: `tests/test_chart_marks.py`.
 
 ## `sleep_consistency` (`fetch/calc_sleep.py`, constants `SC` in `calc_config.py`)
 
