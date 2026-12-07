@@ -118,10 +118,14 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
     if (expect !== null) ok(tiles === expect, `${tag}: ${expect} glance tiles (${tiles})`);
     if (await page.locator('[data-testid="glance-grid"]').count()) ok((await covered(page)).length === 0, `${tag}: large glance tiles fill their row (${tiles} tiles)`);
     if (variant === "full") {
-      ok((await page.locator('#view [data-testid="activity-row"]').count()) >= 8, `${tag}: log rows drawn`);
-      ok((await page.locator("#view canvas").count()) >= 2, `${tag}: charts drawn (hours, weekly load)`);
+      ok((await page.locator('#view [data-testid="activity-row"]').count()) >= 3, `${tag}: log rows drawn (this week open)`);
+      ok((await page.locator("#view canvas").count()) === 0, `${tag}: charts are in closed folds (hours, weekly load)`);
+      await page.locator("#tr-hours > summary").click(); await page.waitForTimeout(500);
+      ok((await page.locator("#tr-hours canvas").count()) === 1, `${tag}: hours chart draws when its fold opens`);
+      await page.locator("#tr-hours > summary").click();
     }
     if (variant === "no-activities") ok(/No activities yet/.test(text), `${tag}: calm empty log`);
+    if (variant === "full") { const h = await page.evaluate(() => document.documentElement.scrollHeight); console.log(`INFO ${tag}: default page height ${h}px`); if (width === 390) ok(h < 3500, `${tag}: default page under 3500 px (${h})`); }
     await axe(page, tag);
     if (width !== 320 || variant === "full") {
       await page.evaluate(() => document.querySelectorAll("#view details").forEach((d) => { d.open = true; }));
@@ -177,8 +181,13 @@ for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side fr
   // older weeks fold
   const older = page.locator("#tr-older");
   ok((await older.count()) === 1 && (await older.getAttribute("open")) === null, "older weeks: fold exists and is closed");
-  await older.locator("summary").click();
-  ok((await older.locator('[data-testid="activity-row"]').count()) > 0, "older weeks: rows after opening");
+  await older.locator("summary").first().click();
+  ok((await older.locator('[data-testid="activity-row"]:visible').count()) === 0, "older weeks: each week is closed inside the fold");
+  await older.locator("details summary").first().click();
+  ok((await older.locator('[data-testid="activity-row"]:visible').count()) > 0, "older weeks: rows after opening one week");
+  const wk = page.locator("details[id^=tr-wk-]");
+  ok((await wk.first().getAttribute("open")) !== null && (await wk.nth(1).getAttribute("open")) === null, "log: this week open, last week closed");
+  ok((await page.locator('[data-testid="answer"]').count()) === 1 && /Estimate/.test(await page.textContent('[data-testid="answer"]')) && /usual/.test(await page.textContent('[data-testid="answer-ratio"]')), "answer block: verdict, Estimate and the load ratio");
   // the sheet
   await page.locator('[data-testid="activity-row"]').first().click();
   await page.waitForSelector('[role="dialog"]');
@@ -191,6 +200,7 @@ for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side fr
   ok((await page.locator('[role="dialog"]').count()) === 0, "sheet: Escape closes it");
   ok(await page.evaluate(() => document.activeElement?.dataset?.testid === "activity-row"), "sheet: focus returns to the row");
   // a swim, a run and a strength session each have their sport's numbers
+  await page.evaluate(() => document.querySelectorAll("#view details").forEach((d) => { d.open = true; }));
   for (const [name, expectText] of [["Pool Swim", /SWOLF/], ["Stockholm Running", /Pace/], ["Lower Body", /Hard sets|Sets/]]) {
     await page.locator('[data-testid="activity-row"]', { hasText: name }).first().click();
     await page.waitForSelector('[role="dialog"]');

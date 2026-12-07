@@ -1,23 +1,20 @@
 // The Training tab: "what have I done and am I getting fitter?"
-// Order: At a glance (verdict + tiles with sparklines), Activities (filter, hours, log by week), Load, Fitness charts.
+// Order: the answer (verdict + load ratio), At a glance (tiles with sparklines), Activities (filter, hours, log by week), Load, Fitness charts.
 // Reads `summary` (docs/DATA.md) plus the raw activities; every part may be missing and the tab still draws something calm.
 import { SectionTitle } from "../../components/Card.jsx";
-import { folds } from "../../components/fold-state.js";
 import { data as dataSignal } from "../../state/store.js";
 import { Activities } from "./Activities.jsx";
+import { Answer } from "./Answer.jsx";
 import { Fitness } from "./Fitness.jsx";
 import { Glance } from "./Glance.jsx";
 import { Load } from "./Load.jsx";
 import { weeklyLoad } from "./log-model.js";
-import { fitnessFolds, glanceTiles, loadModel, verdictModel } from "./model.js";
+import { fitnessFolds, glanceTiles, loadModel, readiness, verdictModel } from "./model.js";
 import s from "./Training.module.css";
-
-let seeded = false;
 
 export function TrainingTab() {
   const d = dataSignal.value;
   if (!d) return null;
-  if (!seeded) { seeded = true; folds.add("tr-load"); } // first visit: the weekly load chart is open, the rest are closed
   const sum = d.summary || null;
   const tiles = glanceTiles(d);
   const verdict = verdictModel(sum);
@@ -29,6 +26,7 @@ export function TrainingTab() {
 
   return (
     <div class={s.page}>
+      <Answer verdict={verdict} load={load} ready={readiness(load?.ratio)} />
       <div class={s.glance}><Glance verdict={verdict} tiles={tiles} /></div>
       <div class={s.activities}>
         <SectionTitle>Activities</SectionTitle>

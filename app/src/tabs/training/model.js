@@ -134,6 +134,11 @@ export function ratioWord(r) {
   if (!isNum(r)) return null;
   return r < RATIO_BAND.lo ? { text: "Lighter than your average", level: "" } : r > RATIO_BAND.hi ? { text: "Heavier than your average", level: "warning" } : { text: "Close to your average", level: "good" };
 }
+/** One word for the poster number: under the usual band is Ready (fresh), inside it Building, above it Overdoing it. Levels follow ratioWord. */
+export function readiness(r) {
+  if (!isNum(r)) return null;
+  return r < RATIO_BAND.lo ? { text: "Ready", level: "" } : r > RATIO_BAND.hi ? { text: "Overdoing it", level: "warning" } : { text: "Building", level: "good" };
+}
 const POSITION = { below: "Below", within: "Within", above: "Above" };
 const FOCUS_COLOR = Object.fromEntries(FOCUS_TARGETS.map((t) => [t.key === "an" ? "anaerobic" : t.key, t.colorVar]));
 const TYPE_FALLBACK = ["--s1", "--s2", "--s3", "--s4", "--o3", "--o1"];

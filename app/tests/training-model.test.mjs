@@ -170,3 +170,8 @@ describe("copy rules", () => {
     assert.doesNotMatch(all, /[!→·—]|not just|NaN|undefined/);
   });
 });
+
+test("readiness: under the band Ready, inside Building, above Overdoing it, no ratio null", async () => {
+  const { readiness } = await import("../src/tabs/training/model.js");
+  assert.equal(readiness(0.5).text, "Ready"); assert.equal(readiness(1).text, "Building"); assert.equal(readiness(1.8).level, "warning"); assert.equal(readiness(null), null);
+});

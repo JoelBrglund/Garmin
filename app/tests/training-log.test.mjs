@@ -59,6 +59,7 @@ describe("log structure", () => {
   });
   test("weeks: this week, last week, then date ranges, newest first with totals", () => {
     const d = data(); const g = groupByWeek(d.activities);
+    assert.ok(g[0].load > 0 && g[0].types.length === new Set(g[0].acts.map((a) => a.type)).size, "week load and distinct sport types");
     assert.equal(g[0].label, "This week"); assert.equal(g[1].label, "Last week"); assert.equal(g[2].label, "16 Nov to 22 Nov");
     assert.equal(g[0].count, 4);
     assert.ok(g.every((w, i) => i === 0 || w.monday < g[i - 1].monday));

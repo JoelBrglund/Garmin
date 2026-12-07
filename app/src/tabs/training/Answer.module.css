@@ -1,0 +1,15 @@
+/* The one raised block of the tab: verdict left, poster number right (stacked under 640 px). */
+.answer { display: grid; gap: 16px; padding: 18px 16px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile); }
+.verdict { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.reason { margin: 0; color: var(--text-2); line-height: 1.45; overflow-wrap: anywhere; }
+.fine { margin: 0; }
+.poster { display: grid; gap: 2px; align-content: start; justify-items: start; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.2em; font: 700 5rem/0.95 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.big small { font: 500 1rem/1 var(--font-ui); letter-spacing: 0; color: var(--muted); }
+@media (min-width: 640px) {
+  .answer { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 22px 24px; }
+  .poster { padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--line); justify-items: end; }
+  .big { font-size: 6rem; justify-content: flex-end; }
+}
+@media (prefers-contrast: more) { .answer { border-width: 2px; } }
+@media (forced-colors: active) { .answer, .poster { border-color: CanvasText; } }
