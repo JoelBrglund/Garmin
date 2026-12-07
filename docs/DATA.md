@@ -57,6 +57,7 @@ load:       ratio                 recent training load against your usual (see b
             status                ratio < 0.7 "light", > 1.2 "heavy", else "usual"
             recent_load, usual_daily_load
 verdict:    rule, level, text     one line from the rule table
+readiness:  score, level          0 to 100 for the Today ring (null when level is unknown); level = the verdict's level
 ```
 
 Definitions:
@@ -65,6 +66,10 @@ Definitions:
 - **Resting HR range.** Mean of the 30 earlier day-rows +/- 1 SD (SD at least 1 bpm). Needs 14 readings.
 - **Load ratio** (`load.ratio`): workouts of the last 10 days, each fading with a 1.4-day half-life (`recent_load`), divided by the mean daily load of the last 28 days (`usual_daily_load`) times 2.54 (the faded total of steady daily training). Cardio counts at Garmin's load, lifting at the larger of Garmin's and the Hevy gym load (hard sets x 4). This is the old readiness "load" fraction `fr`. It differs from `training.load.ratio` (7 days against the 4-week weekly average, cardio only), which feeds the aerobic status. Needs >= 14 day-rows.
 - Baselines need history: with fewer readings than required the baseline fields and `status` are `null` but the reading is still given.
+
+### Readiness score (`calc_recovery.readiness`, constants `RS` in `calc_config.py`, tests in `tests/test_readiness.py`)
+
+Built from the same four facts as the verdict, up to 25 points each. Each fact gets a position from 0 to 1 against its range: past the good edge 1; inside the range 1 down to 0.5 at the bad edge; outside it 0.5 down to 0 one range-width further. HRV: 3-night average against its range (higher is better). Resting heart rate: today against its range (lower is better). Sleep: the mean of the sleep score (60 to 90) and slept share of need (85 to 115 %) positions, whichever exist. Load: ratio against 0.7 to 1.2 (lower is better). Score = sum x 25, scaled up to four facts when some are missing; fewer than 2 known facts gives `null`. The score is then clamped into the verdict level's band (easy 0 to 39, steady 40 to 69, go 70 to 100), so the ring never contradicts the sentence. `unknown` gives `null`. Also given per day in `recovery_days`.
 
 ### Verdict rules (`fetch/verdict.py`, first match wins, one test per rule in `tests/test_verdict.py`)
 

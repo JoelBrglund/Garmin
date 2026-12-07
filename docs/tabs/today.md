@@ -5,8 +5,8 @@ Code: `app/src/tabs/today/`. Data: `summary` (docs/DATA.md). Checks: `app/script
 ## What it shows (top to bottom)
 
 1. **Day picker** (previous or next day, from `summary.recovery_days`; falls back to days with data when the summary is missing).
-2. **Verdict hero** (raised card): one large word in Barlow Condensed in the level colour (Go green, Steady amber, Easy orange), the sentence from `recovery.verdict.text`, and a "See recovery" button. This is the one memorable element. Unknown or missing verdicts give "Not enough data" at a smaller size.
-3. **Readings**: HRV (3-night average, last night as a second line), resting heart rate, sleep (hours, score, need), training load ratio. Each has a big numeral and unit, a status word with a dot, a thin range track and the range as plain text (your own range, not an explanation of it). The track is a fixed scale (`TRACK` in `model.js`): the user's own range always sits at 28 to 72 percent, and the dot is the reading's position, clamped to the ends. It never reads as a score out of 100. There is no ring, gauge or composite score.
+2. **Verdict hero** (raised card): a "Readiness" label, a ring (`components/Ring.jsx`, SVG arc) with the 0 to 100 score from `recovery.readiness.score` as a big Barlow numeral and the level word (Go, Steady, Easy) small beneath it. The arc is in the level colour (Go green, Steady amber, Easy orange) on a thin neutral track and sweeps once per page open unless motion is reduced. Then the sentence from `recovery.verdict.text` and a "See recovery" button. The score is clamped into the verdict level's band in Python, so ring and sentence agree. This is the one memorable element. A missing score or unknown verdict gives "Not enough data" at a smaller size, without a ring. The ring is `role="img"`, named like "Readiness 78 out of 100, go".
+3. **Readings**: HRV (3-night average, last night as a second line), resting heart rate, sleep (hours, score, need), training load ratio. Each has a big numeral and unit, a status word with a dot, a thin range track and the range as plain text (your own range, not an explanation of it). The track is a fixed scale (`TRACK` in `model.js`): the user's own range always sits at 28 to 72 percent, and the dot is the reading's position, clamped to the ends. The readings have no ring or score of their own; the only ring is the hero's.
 4. **Today's plan** (raised card, tappable, opens Schedule): sessions from `buildSchedule` as the old Today tab did. Only shown for today or the newest day with data. The line under it follows the verdict level.
 5. **Workouts** of the selected day, or on a rest day the latest earlier workout. **This week** against last week (table, from `summary.activities`, no caption under it).
 6. **Last 14 days**: nightly HRV and resting heart rate with the usual range as a shaded band and dashed edges, plus "Show numbers" tables. Loaded on demand (carries uPlot).
@@ -24,7 +24,7 @@ Explanation text was cut on 2026-12-03 (the "How this is worked out" fold and th
 - HRV leads with the 3-night average because the status and the dot judge that number; last night is the second line. With only one night it leads with last night and is judged against the range locally (`rangeStatus`).
 - The sleep band is 85 to 115 percent of the need, the load band 0.7 to 1.2 (same numbers as `fetch/calc_config.py`; constants in `model.js`).
 - Removed accessory: the small "Verdict" label above the word (the sentence says what it is).
-- Rejected: a ring or bar per reading (reads as a score), a card around every reading (the card kit), a full-width trend chart per metric (two side by side use the space better).
+- Rejected: a ring or bar per reading (the one hero ring was brought back on 2026-12-07) (reads as a score), a card around every reading (the card kit), a full-width trend chart per metric (two side by side use the space better).
 
 ## Components (all Today-local)
 

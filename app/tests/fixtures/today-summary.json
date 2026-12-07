@@ -47,7 +47,8 @@
 "rule": "normal",
 "level": "go",
 "text": "Recovery looks normal. Train as planned."
-}
+},
+"readiness": {"score": 76, "level": "go"}
 },
 "recovery_days": [
 {

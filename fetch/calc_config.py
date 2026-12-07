@@ -42,6 +42,12 @@ RD = dict(
     garminBandMaxAgeDays=7,   # use Garmin's HRV band from the last 7 days at most
 )
 
+# Readiness score (0-100): four facts, up to 25 points each, then clamped into the verdict's band.
+RS = dict(
+    pointsPerFact=25,
+    bands=dict(easy=(0, 39), steady=(40, 69), go=(70, 100)),
+)
+
 # Sleep consistency (bedtime and wake time spread, in minutes).
 SC = dict(
     minNights=7,              # a window needs this many nights with times, else it has no numbers

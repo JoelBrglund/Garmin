@@ -105,6 +105,12 @@ describe("verdictView", () => {
   test("the three levels, one word each", () => {
     assert.deepEqual(["go", "steady", "easy"].map((level) => verdictView({ verdict: { level, text: "t" } }).word), ["Go", "Steady", "Easy"]);
   });
+  test("carries the readiness score for the ring, or null", () => {
+    assert.equal(verdictView(rec()).score, 76);
+    assert.equal(verdictView({ verdict: { level: "go", text: "t" } }).score, null);
+    assert.equal(verdictView({ verdict: { level: "easy", text: "t" }, readiness: { score: 0, level: "easy" } }).score, 0);
+    assert.equal(verdictView({ verdict: { level: "unknown" }, readiness: { score: null } }).score, null);
+  });
   test("keeps the data layer's sentence", () => assert.equal(verdictView(rec()).text, "Recovery looks normal. Train as planned."));
   test("unknown, missing or odd levels become a calm not-enough-data hero", () => {
     for (const r of [null, {}, { verdict: null }, { verdict: { level: "unknown", text: "Not enough recovery data yet." } }, { verdict: { level: "banana" } }]) {

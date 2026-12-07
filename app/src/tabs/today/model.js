@@ -102,8 +102,9 @@ const VERDICT = {
 export function verdictView(rec) {
   const v = rec?.verdict;
   const known = v && VERDICT[v.level];
-  if (known) return { level: v.level, tone: known.tone, word: known.word, text: v.text || "" };
-  return { level: "unknown", tone: "unknown", word: "Not enough data", text: v?.text || "There are too few readings to say how recovered you are." };
+  const score = rec?.readiness?.score;
+  if (known) return { level: v.level, tone: known.tone, word: known.word, text: v.text || "", score: nz(score) ? score : null };
+  return { level: "unknown", tone: "unknown", word: "Not enough data", score: null, text: v?.text || "There are too few readings to say how recovered you are." };
 }
 
 /** "Last 14 days" series from summary.recovery_days up to the selected day (oldest first). */

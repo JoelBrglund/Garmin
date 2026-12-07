@@ -1,16 +1,17 @@
 """Recovery facts for one day: HRV, resting heart rate, sleep and recent load, each against a personal baseline.
 
-These replace the old 0-100 readiness score. Every value is a plain reading, a baseline and a status word. Pure functions
-of a Ctx; anything missing is None (never an error).
+Every value is a plain reading, a baseline and a status word. The 0-100 readiness score (for the Today ring) is built from the
+same four facts and kept inside the verdict's band, so the ring never contradicts the sentence. Pure functions of a Ctx;
+anything missing is None (never an error).
 """
 from __future__ import annotations
 
 import math
 
-from calc_config import RD
+from calc_config import RD, RS
 from calc_strength import load_events
 from calc_util import avg, days_before, nz, r, sd_pop
-from verdict import verdict
+from verdict import MIN_FACTS, verdict
 
 
 def band_status(v, lo, hi):
@@ -112,10 +113,51 @@ def _load_fact(ctx, rows, day):
     return {"ratio": r(ratio, 2), "status": status, "recent_load": r(decayed, 1), "usual_daily_load": r(daily, 1)}
 
 
+def _good(x, lo, hi, higher_is_better=True):
+    """0..1 for where x sits against a range. Past the good edge 1; inside the range 1 down to 0.5; below it 0.5 down to 0
+    (one range-width away). Lower-is-better readings are mirrored. None when anything is missing."""
+    if not nz(x) or not nz(lo) or not nz(hi) or hi <= lo:
+        return None
+    if not higher_is_better:
+        x = lo + hi - x
+    if x >= hi:
+        return 1.0
+    if x >= lo:
+        return 0.5 + 0.5 * (x - lo) / (hi - lo)
+    return 0.5 * max(0.0, 1 - (lo - x) / (hi - lo))
+
+
+def readiness(hrv, rhr, sleep, load, level) -> dict:
+    """{'score': 0-100 | None, 'level'}. Each known fact adds up to 25 points; with fewer than all four the sum is scaled up.
+    The score is then clamped into the verdict level's band (unknown level: no score)."""
+    parts = [
+        _good(hrv["avg_3night"], hrv["baseline_low"], hrv["baseline_high"]),
+        _good(rhr["today"], rhr["baseline_low"], rhr["baseline_high"], higher_is_better=False),
+        _avg_good([
+            _good(sleep["score"], RD["sleepScoreLow"], RD["sleepScoreHigh"]),
+            _good(sleep["duration_pct_of_need"] / 100 if nz(sleep["duration_pct_of_need"]) else None,
+                  RD["sleepNeedLow"], RD["sleepNeedHigh"]),
+        ]),
+        _good(load["ratio"], RD["loadLight"], RD["loadHeavy"], higher_is_better=False),
+    ]
+    known = [p for p in parts if p is not None]
+    if level not in RS["bands"] or len(known) < MIN_FACTS:
+        return {"score": None, "level": level}
+    lo, hi = RS["bands"][level]
+    score = round(sum(known) * RS["pointsPerFact"] * len(parts) / len(known))
+    return {"score": max(lo, min(hi, score)), "level": level}
+
+
+def _avg_good(vals):
+    vals = [v for v in vals if v is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
 def recovery_for(ctx, day: str) -> dict | None:
     rows = [d for d in ctx.days if d["date"] <= day][::-1]  # newest first
     if not rows:
         return None
     hrv, rhr, sleep, load = _hrv_fact(rows), _rhr_fact(rows), _sleep_fact(rows), _load_fact(ctx, rows, day)
-    return {"date": day, "hrv": hrv, "resting_hr": rhr, "sleep": sleep, "load": load,
-            "verdict": verdict(hrv["status"], rhr["status"], sleep["status"], load["status"])}
+    v = verdict(hrv["status"], rhr["status"], sleep["status"], load["status"])
+    return {"date": day, "hrv": hrv, "resting_hr": rhr, "sleep": sleep, "load": load, "verdict": v,
+            "readiness": readiness(hrv, rhr, sleep, load, v["level"])}

@@ -125,12 +125,14 @@ for (const v of variants) {
 if (variants.includes("full")) {
   const { ctx, page } = await open("full", 390);
   const text = await viewText(page);
-  ok(/\bGo\b/.test(text) && /Recovery looks normal. Train as planned\./.test(text), "full: verdict word and sentence");
+  ok(/Recovery looks normal. Train as planned\./.test(text) && /Readiness/.test(text), "full: readiness label and sentence");
+  const ring = await page.locator("[role=img][aria-label^='Readiness ']").getAttribute("aria-label");
+  ok(/^Readiness (\d+) out of 100, go$/.test(ring) && Number(ring.match(/\d+/)[0]) >= 70, `full: ring name and go band (${ring})`);
   ok(/HRV, 3-night average/.test(text) && /Resting heart rate/.test(text) && /Sleep/.test(text) && /Training load/.test(text), "full: four readings");
   ok(/In range/.test(text) && /Usual/.test(text), "full: status words");
   ok(/Your range 44 to 66 ms/.test(text), "full: HRV range as plain text");
   ok(/Today's plan/.test(text) && /Open schedule/.test(text), "full: plan card with link");
-  ok(!/Readiness|\/ ?100|Body Battery|Stress/.test(text), "full: no composite score or removed metrics");
+  ok(!/Body Battery|Stress/.test(text), "full: no removed metrics");
   ok((await page.locator("[role=img] canvas, [role=img] .u-over").count()) >= 2 || (await page.locator(".u-over").count()) >= 2, "full: two 14-day charts drawn");
   await page.locator("summary", { hasText: "Show numbers" }).first().click();
   ok((await page.locator("table tbody tr").count()) >= 14, "full: Show numbers lists the 14 days");
