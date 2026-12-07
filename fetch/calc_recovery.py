@@ -114,7 +114,7 @@ def _load_fact(ctx, rows, day):
 
 
 def _good(x, lo, hi, higher_is_better=True):
-    """0..1 for where x sits against a range. Past the good edge 1; inside the range 1 down to 0.5; below it 0.5 down to 0
+    """0..1 for where x sits against a range. Past the good edge 1; inside the range 1 down to 0.7; below it 0.7 down to 0
     (one range-width away). Lower-is-better readings are mirrored. None when anything is missing."""
     if not nz(x) or not nz(lo) or not nz(hi) or hi <= lo:
         return None
@@ -123,8 +123,8 @@ def _good(x, lo, hi, higher_is_better=True):
     if x >= hi:
         return 1.0
     if x >= lo:
-        return 0.5 + 0.5 * (x - lo) / (hi - lo)
-    return 0.5 * max(0.0, 1 - (lo - x) / (hi - lo))
+        return 0.7 + 0.3 * (x - lo) / (hi - lo)
+    return 0.7 * max(0.0, 1 - (lo - x) / (hi - lo))
 
 
 def readiness(hrv, rhr, sleep, load, level) -> dict:

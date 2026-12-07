@@ -23,12 +23,12 @@ class ReadinessTests(unittest.TestCase):
     def test_good_is_a_continuous_position(self):
         g = rec._good
         self.assertEqual(g(70, 44, 66), 1.0)
-        self.assertEqual(g(55, 44, 66), 0.75)
-        self.assertEqual(g(44, 44, 66), 0.5)
-        self.assertEqual(g(33, 44, 66), 0.25)
+        self.assertEqual(g(55, 44, 66), 0.85)
+        self.assertEqual(g(44, 44, 66), 0.7)
+        self.assertEqual(g(33, 44, 66), 0.35)
         self.assertEqual(g(0, 44, 66), 0.0)
         self.assertEqual(g(46, 48, 54, higher_is_better=False), 1.0)  # resting HR: lower is better
-        self.assertEqual(g(54, 48, 54, higher_is_better=False), 0.5)
+        self.assertEqual(g(54, 48, 54, higher_is_better=False), 0.7)
         self.assertIsNone(g(None, 44, 66))
         self.assertIsNone(g(5, 10, 10))
 
