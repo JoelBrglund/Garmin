@@ -13,6 +13,7 @@ import { Readings } from "./Readings.jsx";
 import { TodaySkeleton } from "./Skeleton.jsx";
 import { Week } from "./Week.jsx";
 import { Workouts } from "./Workouts.jsx";
+import { chartMarks } from "../../lib/chart-marks.js";
 import { hasReadings, readings, todaysPlan, trendSeries, verdictView, weekIsEmpty, weekRows, workoutRow, workoutsFor } from "./model.js";
 import s from "./Today.module.css";
 
@@ -74,7 +75,7 @@ export function TodayTab() {
 
       {hasTrend && (
         <Card title="Last 14 days" class={s.trends}>
-          <Suspense fallback={<Skeleton h="230px" r="12px" />}><TrendCharts trend={trend} /></Suspense>
+          <Suspense fallback={<Skeleton h="230px" r="12px" />}><TrendCharts trend={trend} marks={chartMarks(d, trend.dates)} /></Suspense>
         </Card>
       )}
 

@@ -1,3 +1,6 @@
+.poster { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 28px; }
+.poster > :first-child { flex: none; }
+.posterBar { flex: 1 1 11rem; min-width: 0; padding-bottom: 4px; }
 .reading { margin: 20px 0 8px; }
 .status { margin: 0 0 6px; }
 .headline { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; max-width: 56ch; }

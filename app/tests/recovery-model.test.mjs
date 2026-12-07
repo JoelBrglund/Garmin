@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setData } from "../src/lib/state.js";
 import {
-  clockMin, consistencyModel, hrvCopy, hrvSeries, isolated, withAlpha, nightDates, nightModel, pickNight, rangeScale, rhrCopy, rhrSeries, sleepTrend, statusWord,
+  clockMin, consistencyModel, hrvCopy, hrvSeries, isolated, withAlpha, nightDates, nightModel, pickNight, rangeScale, rhrCopy, rhrSeries, sleepTrend, statusWord, stripNights,
 } from "../src/tabs/recovery/model.js";
 
 const day = (date, extra = {}) => ({ date, rhr: 52, hrv: { avg: 55, low: 44, high: 66 }, sleep: { score: 80, total: 27000, deep: 4000, light: 15000, rem: 8000, awake: 1800, needMinutes: 480 }, ...extra });
@@ -116,4 +116,17 @@ test("sleep consistency: headline, medians past midnight, window filter, too few
   assert.equal(few.ok, false);
   assert.equal(few.reason, "Needs 7 nights with sleep times.");
   assert.equal(consistencyModel({ summary: null }, 14), null);
+});
+
+test("night strip: newest nights, status tone and the button name", () => {
+  const sl = (score, status) => ({ score, status });
+  const d = { summary: { recovery_days: [rec("2026-11-30", { sleep: sl(55, "below range") }), rec("2026-12-01", { sleep: sl(78, "in range") }), rec("2026-12-02", { sleep: sl(92, "above range") }), rec("2026-12-03", { sleep: {} })] } };
+  const all = nightDates(d);
+  const strip = stripNights(d, all, 3);
+  assert.deepEqual(strip.map((x) => x.date), ["2026-12-01", "2026-12-02", "2026-12-03"]);
+  assert.deepEqual(strip.map((x) => x.tone), ["good", "above", "none"]);
+  assert.equal(strip[0].label, "Tue 1 Dec, sleep score 78, in range");
+  assert.equal(strip[2].label, "Thu 3 Dec, no sleep score");
+  assert.equal(stripNights(d, all)[0].tone, "warning");
+  assert.deepEqual(stripNights(null, []), []);
 });

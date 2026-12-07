@@ -51,6 +51,14 @@ SC = dict(
     afterMidnightBefore=720,  # a bedtime before 12:00 counts as after midnight (+24 h)
 )
 
+# Chart marks (ticks on the HRV and resting heart rate charts). Keep them rare: about 1 day in 6 or fewer.
+CM = dict(
+    days=90,                  # day rows that can carry a mark (the longest chart range)
+    hardTimes=2.0,            # a day's training load at least this many times your usual daily load = "hard"
+    minDays=28,               # rows of history before a day can be "hard" (a full 28 days for the usual load)
+    poorSleepPct=75,          # slept under this percent of the need = "poor_sleep"; a score under RD sleepScoreLow counts too
+)
+
 HV = dict(
     loadPerSet=4, hardTypes=("normal", "failure", "dropset"), e1rmMaxReps=12, matchSlackMin=45,
     trendTol=0.02, minLifts=3, minSessions=2, volumeTol=0.10, freshHeavySets=4, freshDays=2, pairMinN=8,
