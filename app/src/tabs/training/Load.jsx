@@ -17,7 +17,7 @@ export function Load({ load, verdict, weeks }) {
   return (
     <div class={s.wrap}>
       {load && (
-        <Card title="Load">
+        <Card>
           <Tiles>
             {load.last7 !== null && <Tile label="Last 7 days" value={load.last7} sub={load.last7Cardio !== null ? <><b>{load.last7Cardio}</b> of it from cardio</> : null} />}
             {load.avg !== null && <Tile label="Weekly average, 4 weeks" value={load.avg} sub={load.avgCardio !== null ? <><b>{load.avgCardio}</b> of it from cardio</> : null} />}
@@ -35,10 +35,10 @@ export function Load({ load, verdict, weeks }) {
 
       {load && (load.types.length > 0 || load.focus) && (
         <Grid2>
-          <Card title="Load by activity, last 28 days">
+          <Fold id="tr-types" title="Load by activity, last 28 days">
             {load.types.length ? <StackBar parts={load.types.map((t) => ({ label: t.label, value: t.value, color: t.color }))} format={(v) => num(v)} /> : <p class="empty">No cardio in the last 28 days.</p>}
-          </Card>
-          <Card title="Load focus, last 28 days">
+          </Fold>
+          <Fold id="tr-focus" title="Load focus, last 28 days">
             {load.focus ? load.focus.map((p) => (
               <div class={s.focus} key={p.key}>
                 <div class={s.focusTop}><span>{p.label}</span><span><b>{p.load}</b> load, {p.percent}%</span></div>
@@ -46,7 +46,7 @@ export function Load({ load, verdict, weeks }) {
                 <div class="small muted">{p.text}</div>
               </div>
             )) : <p class="empty">No workouts in the last 28 days.</p>}
-          </Card>
+          </Fold>
         </Grid2>
       )}
 

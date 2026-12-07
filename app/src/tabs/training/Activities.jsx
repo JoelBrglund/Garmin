@@ -5,12 +5,13 @@ import { Button } from "../../components/Button.jsx";
 import { Empty } from "../../components/Empty.jsx";
 import { Chip, ChipRow } from "../../components/Chip.jsx";
 import { Fold } from "../../components/Fold.jsx";
+import { folds } from "../../components/fold-state.js";
 import { ActivityBadge, ActivityTile } from "../../components/Icon.jsx";
 import { openSheet } from "../../components/Sheet.jsx";
 import { Tile, Tiles } from "../../components/Tile.jsx";
 import { actColorVar, dur, humanize, num } from "../../lib/util.js";
 import { ActivitySheet } from "./ActivitySheet.jsx";
-import { Chart } from "./Lazy.jsx";
+import { Chart, WhenOpen } from "./Lazy.jsx";
 import { SHOWN_WEEKS, filterActs, groupByWeek, periodTotals, plural, rowModel, sheetModel, totalsText, typeCounts, weekSummary, weeklyHours } from "./log-model.js";
 import { actFilter } from "./state.js";
 import s from "./Activities.module.css";
@@ -37,12 +38,20 @@ function Row({ a, stats, data }) {
   );
 }
 
+// A week is a <details>: header line and a row of sport icons when closed, the rows when open. Open state lives in `folds` (by id).
+const ICONS_MAX = 8;
+const seenNewest = new Set();
 function Week({ g, stats, data }) {
+  const id = `tr-wk-${g.monday}`;
   return (
-    <div class={s.week}>
-      <h3 class={s.weekHead}><span>{g.label}</span><span class="muted">{weekSummary(g)}</span></h3>
+    <details class={s.week} id={id} open={folds.has(id)} onToggle={(e) => { if (e.currentTarget.open) folds.add(id); else folds.delete(id); }}>
+      <summary class={s.weekHead}>
+        <span class={s.weekLabel}>{g.label}</span>
+        <span class={s.weekIcons} aria-hidden="true">{g.types.slice(0, ICONS_MAX).map((ty) => <ActivityBadge key={ty} type={ty} class={s.weekIcon} />)}</span>
+        <span class={`${s.weekSum} muted`}>{weekSummary(g)}</span>
+      </summary>
       <ul class={s.list}>{g.acts.map((a) => <Row key={a.activityId} a={a} stats={stats} data={data} />)}</ul>
-    </div>
+    </details>
   );
 }
 
@@ -59,6 +68,7 @@ export function Activities({ data }) {
   const shown = groups.slice(0, SHOWN_WEEKS), older = groups.slice(SHOWN_WEEKS);
   const olderN = older.reduce((t, g) => t + g.count, 0);
   const filtered = type !== "all";
+  if (shown[0] && !seenNewest.has(shown[0].monday)) { seenNewest.add(shown[0].monday); folds.add(`tr-wk-${shown[0].monday}`); } // the newest week starts open
 
   if (!all.length) return <Card title="Activities"><Empty>No activities yet. Workouts appear here after your watch syncs with Garmin Connect.</Empty></Card>;
   return (
@@ -77,11 +87,13 @@ export function Activities({ data }) {
         <Tile label="Last 4 weeks" value={num(totals.month.workouts)} unit={totals.month.workouts === 1 ? "workout" : "workouts"} sub={totalsText(totals.month)} />
       </Tiles>
 
-      <Card title="Hours per week">
-        <Chart kind="bars" label={`Training time per week, last ${hours.length} weeks${filtered ? `, ${humanize(type)} only` : ""}`} dates={hours.map((w) => w.date)}
-          series={[{ label: "Hours", values: hours.map((w) => w.hours), color: (filtered && actColorVar(type)) || "--s1", format: (v) => dur(v * 3600) }]}
-          fmt={(v) => dur(v * 3600)} height={170} empty="No training time in these weeks." />
-      </Card>
+      <Fold id="tr-hours" title="Hours per week">
+        <WhenOpen>
+          <Chart kind="bars" label={`Training time per week, last ${hours.length} weeks${filtered ? `, ${humanize(type)} only` : ""}`} dates={hours.map((w) => w.date)}
+            series={[{ label: "Hours", values: hours.map((w) => w.hours), color: (filtered && actColorVar(type)) || "--s1", format: (v) => dur(v * 3600) }]}
+            fmt={(v) => dur(v * 3600)} height={170} empty="No training time in these weeks." />
+        </WhenOpen>
+      </Fold>
 
       <Card class={s.log}>
         <div class={s.logHead}>

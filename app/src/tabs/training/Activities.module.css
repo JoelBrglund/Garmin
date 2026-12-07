@@ -8,9 +8,18 @@
 .logHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
 .logHead h2 { margin: 0; }
 .logHead button { margin-left: auto; }
-.week { margin-top: 14px; min-width: 0; }
-.weekHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin: 0 0 2px; font: 600 1.125rem/1.2 var(--font-display); letter-spacing: 0.01em; color: var(--text); }
-.weekHead span:last-child { font: 400 0.8125rem/1.3 var(--font-ui); letter-spacing: 0; }
+.week { min-width: 0; border-top: 1px solid var(--line); }
+.weekHead {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px; min-height: 56px; padding: 8px 0; list-style: none; cursor: pointer; color: var(--text);
+}
+.weekHead::-webkit-details-marker { display: none; }
+.weekHead::before { content: ""; grid-row: 1 / span 2; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin: 0 6px 0 2px; flex: none; opacity: 0.8; }
+.week[open] > .weekHead::before { transform: rotate(45deg); opacity: 1; }
+.weekLabel { font: 600 1.125rem/1.2 var(--font-display); letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.weekIcons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.weekIcon { width: 1.125rem; height: 1.125rem; }
+.weekSum { grid-column: 2 / -1; font: 400 0.8125rem/1.3 var(--font-ui); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.week[open] > .weekHead { margin-bottom: 2px; }
 .list { list-style: none; margin: 0; padding: 0; display: grid; }
 
 /* One row: badge and title on top, the sport's numbers under both (full width, so four numbers fit at 390 px). */
@@ -32,7 +41,7 @@
 
 .sheetTitle { display: inline-flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 
-@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--hover); } }
+@media (hover: hover) and (pointer: fine) { .weekHead:hover .weekLabel { text-decoration: underline; } .row:hover { background: var(--hover); } }
 .row:active { background: var(--press); }
-@media (prefers-reduced-motion: no-preference) { .row { transition: background-color 0.12s ease-out; } }
-@media (forced-colors: active) { .row { border-color: CanvasText; } }
+@media (prefers-reduced-motion: no-preference) { .weekHead::before { transition: transform 0.2s ease-out; } .row { transition: background-color 0.12s ease-out; } }
+@media (forced-colors: active) { .row, .week { border-color: CanvasText; } }

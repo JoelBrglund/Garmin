@@ -79,7 +79,7 @@ export function weekLabel(monday) {
   return monday === now ? "This week" : monday === addDays(now, -7) ? "Last week" : `${dayText(monday)} to ${dayText(addDays(monday, 6))}`;
 }
 export function weekSummary(g) {
-  return [plural(g.count, "workout"), dur(g.seconds), g.distance > 0 ? distText(g.distance) : ""].filter(Boolean).join(", ");
+  return [plural(g.count, "workout"), dur(g.seconds), g.distance > 0 ? distText(g.distance) : "", g.load > 0 ? `load ${num(g.load)}` : ""].filter(Boolean).join(", ");
 }
 export function distText(m) { const d = distParts(m); return d ? `${d.value} ${d.unit}` : ""; }
 
@@ -94,6 +94,8 @@ export function groupByWeek(acts) {
   return [...groups].map(([monday, list]) => ({
     monday, label: weekLabel(monday), acts: list, count: list.length,
     seconds: list.reduce((t, a) => t + actTime(a), 0), distance: list.reduce((t, a) => t + (a.distance > 0 ? a.distance : 0), 0),
+    load: list.reduce((t, a) => t + (a.activityTrainingLoad > 0 ? a.activityTrainingLoad : 0), 0),
+    types: [...new Set(list.map((a) => a.type))],
   }));
 }
 export const SHOWN_WEEKS = 4;
