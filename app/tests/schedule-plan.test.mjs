@@ -3,7 +3,7 @@
 // Golden numbers pin what the code does today on the synthetic fixture (they are not claims that the plan is ideal).
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { TODAY, act, dayPlus, makeDays, scenario, tinyData, useData, useFixture, useWith, withLevel, fixtureWithSummary } from "./schedule-helpers.mjs";
+import { TODAY, act, dayPlus, makeDays, scenario, tinyData, useData, useFixture, useNoClimbs, useWith, withLevel, fixtureWithSummary } from "./schedule-helpers.mjs";
 import * as S from "../src/lib/schedule.js";
 import { SCH, TEMPO } from "../src/lib/config.js";
 import { DATA } from "../src/lib/state.js";
@@ -265,8 +265,8 @@ describe("buildSchedule on the fixture", () => {
     const p = S.buildSchedule({ goal: "maintain", state: state({ custom: { [`${dayPlus(TODAY, 1)}:swim`]: 75 } }) });
     assert.equal(p.days[1].items[0].minutes, 75);
   });
-  test("a session Garmin shows for that day is marked done (swim with total time); climbing only by tick", () => {
-    const d = useFixture();
+  test("a session Garmin shows for that day is marked done (swim with total time); a climb by tick when the watch did not record it", () => {
+    const d = useNoClimbs();
     const today = TODAY;
     d.activities.push(act(0, { type: "lap_swimming", elapsedDuration: 3720, duration: 3000, activityName: "Morning swim" }));
     const p = S.buildSchedule({ goal: "maintain", state: state({ moves: { [today]: ["swim", "climb"] } }) });
@@ -504,9 +504,10 @@ describe("calendar and adherence", () => {
   test("scheduleAdherence: last 7 days, done / missed / skipped by Garmin sessions, ticks and skips", () => {
     const a = S.scheduleAdherence(state(), TODAY);
     assert.deepEqual(a.map((x) => `${x.date.slice(5)} ${x.kind} ${x.status}${x.extra ? " (extra)" : ""}`), [
-      "11-25 climb missed", "11-26 swim done", "11-27 lift-upper done", "11-29 climb missed", "11-30 lift-upper done", "12-01 lift-lower done", "12-01 swim done",
+      "11-25 climb done", "11-26 swim done", "11-27 lift-upper done", "11-29 climb done", "11-30 lift-upper done", "12-01 lift-lower done", "12-01 swim done",
     ]);
     assert.ok(a.every((x) => x.date < TODAY && x.date >= dayPlus(TODAY, -7)));
+    useNoClimbs();
     const b = S.scheduleAdherence(state({ skip: { "2026-11-25:climb": true }, done: { "2026-11-29:climb": true } }), TODAY);
     assert.equal(b[0].status, "skipped");
     assert.deepEqual(b.find((x) => x.date === "2026-11-29").done, { manual: true, minutes: 105 });
@@ -538,7 +539,7 @@ describe("no data at all", () => {
 });
 
 describe("climbing length (90-240 min, 15 min steps, default 105)", () => {
-  beforeEach(() => useFixture());
+  beforeEach(() => useNoClimbs());
   const CLIMB_ID = `${TODAY}:climb`, LATER = `${dayPlus(TODAY, 4)}:climb`;
   const climbOf = (plan, date) => plan.days.find((d) => d.date === date).items.find((it) => it.kind === "climb");
 
@@ -551,6 +552,7 @@ describe("climbing length (90-240 min, 15 min steps, default 105)", () => {
     assert.deepEqual(S.climbLengths(), [90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240]);
   });
   test("with no choice made the plan is exactly today's (105 min, golden totals unchanged)", () => {
+    useFixture();
     const p = S.buildSchedule({ goal: "improve" });
     assert.equal(climbOf(p, TODAY).minutes, 105);
     assert.equal(p.minutes, 665);
@@ -560,7 +562,7 @@ describe("climbing length (90-240 min, 15 min steps, default 105)", () => {
     for (const goal of GOALS) {
       const a = S.buildSchedule({ goal, state: state() }), b = S.buildSchedule({ goal, state: state({ custom: { [CLIMB_ID]: 150 } }) });
       assert.equal(climbOf(b, TODAY).minutes, 150);
-      assert.equal(climbOf(b, TODAY).load, undefined); // climbing has no cardio load (Garmin does not record it)
+      assert.equal(climbOf(b, TODAY).load, undefined); // climbing has no cardio load
       assert.equal(b.minutes - a.minutes, 45, goal);
       assert.deepEqual([b.planned, b.target, b.ceiling, b.deload, b.capped, b.tempoLevel], [a.planned, a.target, a.ceiling, a.deload, a.capped, a.tempoLevel], goal);
       assert.deepEqual(b.days.map((d) => d.items.map((it) => `${it.kind}${it.minutes}`)), a.days.map((d) => d.items.map((it) => `${it.kind}${it.minutes}`)).map((x, i) => i ? x : x.map((s) => (s === "climb105" ? "climb150" : s))), goal);

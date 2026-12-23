@@ -1,10 +1,10 @@
-.wrap { display: grid; gap: 14px; min-width: 0; }
+.wrap { display: grid; gap: 12px; min-width: 0; }
 .wrap > * { min-width: 0; }
 .focus { padding: 4px 0 12px; }
 .focusTop { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; }
 .focusTop b { font-weight: 650; }
 .signals { display: grid; }
-.signal { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.signal { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
 .signal:first-child { border-top: 0; }
 .signalHead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 12px; }
 @media (forced-colors: active) { .signal { border-color: CanvasText; } }

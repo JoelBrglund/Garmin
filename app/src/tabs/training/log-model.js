@@ -31,7 +31,7 @@ export function distParts(m) {
   return mi < 0.1 ? { value: num(m * 3.28084), unit: "ft" } : { value: num(mi, 2), unit: "mi" };
 }
 const distCell = (m) => { const d = distParts(m); return d && cell("Distance", d.value, d.unit); };
-const timeCell = (s) => (isNum(s) && s > 0 ? cell("Time", dur(s, "clock")) : null);
+const timeCell = (s) => (isNum(s) && s > 0 ? cell("Time", dur(s)) : null);
 const hrCell = (v) => (v > 0 ? cell("Heart rate", num(v), "bpm") : null);
 /** Seconds per 100 m (or per 100 yd) from the data's seconds per 100 m. */
 export const swimPer100 = (sec) => (isNum(sec) ? (metric() ? sec : sec * 0.9144) : null);
@@ -183,7 +183,7 @@ export function zoneRows(a, prefix, zones) {
   const z = prefix === "hrTimeInZone_" && Array.isArray(zones) ? (zones.find((x) => /run/i.test(a.type || "") && x.sport === "RUNNING") || zones.find((x) => x.sport === "DEFAULT") || zones[0]) : null;
   return vals.map((v, i) => {
     const lo = z?.[ZONE_FLOORS[i]], hi = z?.[ZONE_FLOORS[i + 1]];
-    return { zone: i + 1, seconds: v, share: v / total, time: dur(v, "clock"), percent: `${num((v / total) * 100)}%`, range: isNum(lo) && isNum(hi) ? `${num(lo)} to ${num(i < 4 ? hi - 1 : hi)} bpm` : "" };
+    return { zone: i + 1, seconds: v, share: v / total, time: dur(v, "exact"), percent: `${num((v / total) * 100)}%`, range: isNum(lo) && isNum(hi) ? `${num(lo)} to ${num(i < 4 ? hi - 1 : hi)} bpm` : "" };
   });
 }
 
@@ -222,11 +222,11 @@ export function sheetModel(a, stats, data) {
     ["Anaerobic", nz(a.anaerobicTrainingEffect) ? [num(a.anaerobicTrainingEffect, 1), message(a.anaerobicTrainingEffectMessage)].filter(Boolean).join(", ") : null],
     ["Training load", nz(a.activityTrainingLoad) ? num(a.activityTrainingLoad) : null],
   ]);
-  const showTime = (s, ref) => (isNum(s) && Math.abs(s - ref) > 5 ? dur(s, "clock") : null);
+  const showTime = (s, ref) => (isNum(s) && Math.abs(s - ref) > 5 ? dur(s, "exact") : null);
   add("Overview", [
     ["Distance", a.distance > 0 ? distText(a.distance) : null],
-    ...(swim ? [["Total time", dur(actTime(a), "clock")], ["Swim time", a.movingDuration ? dur(a.movingDuration, "clock") : null], ["Rest time", a.movingDuration ? dur(Math.max(0, actTime(a) - a.movingDuration), "clock") : null]]
-      : [["Time", dur(a.duration, "clock")], ["Moving time", showTime(a.movingDuration, a.duration)], ["Elapsed time", showTime(a.elapsedDuration, a.duration)]]),
+    ...(swim ? [["Total time", dur(actTime(a), "exact")], ["Swim time", a.movingDuration ? dur(a.movingDuration, "exact") : null], ["Rest time", a.movingDuration ? dur(Math.max(0, actTime(a) - a.movingDuration), "exact") : null]]
+      : [["Time", dur(a.duration, "exact")], ["Moving time", showTime(a.movingDuration, a.duration)], ["Elapsed time", showTime(a.elapsedDuration, a.duration)]]),
     [ride ? "Average speed" : swim ? "Average pace while swimming" : "Average pace", paceOrSpeed(a, st, swim, ride)],
     [ride ? "Highest speed" : "Best pace", a.maxSpeed > 0 && a.distance > 0 && !swim ? (ride ? `${num(a.maxSpeed * (metric() ? 3.6 : 2.23694), 1)} ${metric() ? "km/h" : "mph"}` : `${dur((metric() ? 1000 : 1609.344) / a.maxSpeed, "clock")} ${metric() ? "/km" : "/mi"}`) : null],
     ["Grade adjusted pace", a.avgGradeAdjustedSpeed > 0 && run ? `${dur((metric() ? 1000 : 1609.344) / a.avgGradeAdjustedSpeed, "clock")} ${metric() ? "/km" : "/mi"}` : null],

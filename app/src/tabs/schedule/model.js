@@ -34,12 +34,12 @@ export function sessionRow(it, date) {
   const isClimb = it.kind === "climb";
   const done = !!it.done;
   return {
-    id: it.id, date, kind: it.kind, title: sessionTitle(it), base: !!it.base, text: it.text || "",
+    id: it.id, date, kind: it.kind, title: sessionTitle(it), base: !!it.base, text: (!(isClimb && done) && it.text) || "",
     state: done ? "done" : it.skipped ? "skipped" : it.optional ? "optional" : "",
     minutes: (done && it.done.minutes) || it.minutes || 0,
-    isClimb, climbLen: isClimb ? climbMinutes(it.minutes) : null,
+    isClimb, climbLen: isClimb && (!done || it.done.manual) ? climbMinutes(it.minutes) : null,
     canMove: !!it.base, canRemove: !!it.base, canSkip: !it.base && !it.skipped, canRestore: !!it.skipped,
-    canTick: isClimb && !done, canUntick: isClimb && done,
+    canTick: isClimb && !done, canUntick: isClimb && done && !!it.done.manual,
   };
 }
 
@@ -55,11 +55,11 @@ export function pastModel(st, plan, today) {
   const rows = past.map((p) => {
     const k = SCH.kinds[p.kind];
     const catchable = p.status === "missed" && (p.kind === "swim" || p.kind.startsWith("lift")) && !!free && (dayDate(today) - dayDate(p.date)) / 86400000 <= 3;
-    const mins = p.status === "done" && p.done && p.done.minutes && p.kind !== "climb" ? p.done.minutes : 0;
+    const mins = p.status === "done" && p.done && p.done.minutes && !p.done.manual ? p.done.minutes : 0;
     return {
       id: p.id, kind: p.kind, label: k.label, dateText: fmtDay(p.date), status: p.status,
-      statusText: p.status === "done" ? (mins ? `Done, ${mins} min` : "Done") : p.status === "skipped" ? "Skipped" : "Missed",
-      climbLen: p.kind === "climb" && p.status === "done" ? climbMinutes(p.done.minutes) : null,
+      statusText: p.status === "done" ? (mins ? `Done, ${dur(mins * 60)}` : "Done") : p.status === "skipped" ? "Skipped" : "Missed",
+      climbLen: p.status === "done" && p.done.manual ? climbMinutes(p.done.minutes) : null,
       canSkip: p.status === "missed", canTick: p.status === "missed" && p.kind === "climb",
       catchUp: catchable ? { to: free.date, label: `Add on ${fmtDay(free.date, { weekday: "short" })}` } : null,
     };
@@ -73,7 +73,7 @@ export function addChoices(date, st) {
   const cur = baseKinds(date, st);
   return Object.entries(SCH.kinds).map(([kind, v]) => ({
     kind, label: v.label, planned: cur.includes(kind), asks: kind === "bike" || kind === "run",
-    note: cur.includes(kind) ? "Already planned this day" : kind === "bike" || kind === "run" ? "Choose a length" : `${SCH.minutes[kind]} min`,
+    note: cur.includes(kind) ? "Already planned this day" : kind === "bike" || kind === "run" ? "Choose a length" : dur(SCH.minutes[kind] * 60),
   }));
 }
 export const ADD_LENGTHS = [30, 45, 60, 90];

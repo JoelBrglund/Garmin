@@ -2,7 +2,7 @@
 .tile { min-width: 0; padding: 0; background: transparent; }
 .label { font-size: 0.9375rem; color: var(--muted); }
 .value { font: 700 2.5rem/1 var(--font); letter-spacing: -0.03em; margin-top: 4px; overflow-wrap: anywhere; }
-.value small, .heroValue small { font: 500 0.875rem/1 var(--font); letter-spacing: 0; color: var(--muted); margin-inline-start: 0.2em; }
+.value small, .heroValue small { font: 500 0.9375rem/1 var(--font); letter-spacing: 0; color: var(--muted); margin-inline-start: 0.2em; }
 .sub { font-size: 0.9375rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
 .sub b { color: var(--text-2); font-weight: 600; }
 .hero { display: grid; gap: 4px; }

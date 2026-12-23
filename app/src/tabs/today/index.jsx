@@ -31,7 +31,7 @@ export function TodayTab() {
   const facts = readings(rec);
   const today = localToday();
   const work = viewDay ? workoutsFor(d.activities, viewDay) : { today: [], latest: null };
-  const plan = viewDay && (viewDay === today || viewDay === dates[dates.length - 1]) ? todaysPlan(planSignal.value, ready ? verdict.level : "unknown", work.today) : null;
+  const plan = viewDay && (viewDay === today || viewDay === dates[dates.length - 1]) ? todaysPlan(planSignal.value, ready ? verdict.level : "unknown") : null;
   const stats = sum?.activities?.stats;
   const rows = work.today.map((a) => workoutRow(a, stats));
   const latest = work.latest && !plan?.items.length ? workoutRow(work.latest, stats, { withDate: true }) : null;
@@ -63,7 +63,7 @@ export function TodayTab() {
         <div>
           {hasTrend && (
             <Card title="Last 14 days">
-              <Suspense fallback={<Skeleton h="230px" r="12px" />}><TrendCharts trend={trend} facts={facts} marks={chartMarks(d, trend.dates)} /></Suspense>
+              <Suspense fallback={<Skeleton h="230px" r="12px" />}><TrendCharts trend={trend} facts={facts} hrvAvg={rec?.hrv?.avg_3night ?? null} marks={chartMarks(d, trend.dates)} /></Suspense>
             </Card>
           )}
           <MonthlyEntry monthly={sum?.monthly} />

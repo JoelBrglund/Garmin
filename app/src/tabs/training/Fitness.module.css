@@ -1,2 +1,2 @@
-.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; margin-top: 10px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; margin-top: 8px; align-items: start; }
 .grid > * { min-width: 0; }

@@ -40,7 +40,7 @@ export function readings(rec) {
     reading("hrv", "HRV", avg ? "HRV, 3-night average" : "HRV, last night", nz(hrv) ? `${num(hrv, Number.isInteger(hrv) ? 0 : 1)} ms` : null, nz(hrv) ? h.status || rangeStatus(hrv, h.baseline_low, h.baseline_high) : null),
     reading("rhr", "Resting HR", "Resting heart rate", nz(r.today) ? `${num(r.today)} bpm` : null, nz(r.today) ? r.status || rangeStatus(r.today, r.baseline_low, r.baseline_high) : null),
     reading("sleep", "Sleep", "Sleep", nz(sl.duration_s) ? dur(sl.duration_s) : null, sl.status, nz(sl.score) ? `Score ${num(sl.score)}` : null),
-    reading("load", "Load", "Training load against usual", nz(l.ratio) ? `${num(l.ratio, 2)}×` : null, nz(l.ratio) ? l.status : null),
+    reading("load", "Load", "Training load against usual", nz(l.ratio) ? STATUS_WORD[l.status] || `${num(l.ratio, 2)}×` : null, nz(l.ratio) ? l.status : null, nz(l.ratio) ? "Last few days" : null),
   ];
 }
 
@@ -82,8 +82,6 @@ export function bandText(s, unit) {
 }
 
 const minutes = (a) => Math.round(actTime(a) / 60);
-/** Garmin records some climbs and the plan expects a tick: a recorded climb counts as the planned one. */
-const recorded = (it, acts) => it.kind === "climb" && acts.some((a) => /climb|bould/.test(a.type));
 
 /** Monday to Sunday for the board: what was done, and from today on what is still planned. null when there is nothing at all. */
 export function weekBoard(activities, plan, today) {
@@ -92,7 +90,7 @@ export function weekBoard(activities, plan, today) {
     const date = addDays(monday, i);
     const acts = (activities || []).filter((a) => a?.startTimeLocal && actDate(a) === date).sort((x, y) => x.startTimeLocal.localeCompare(y.startTimeLocal));
     const items = (date >= today && plan?.days.find((d) => d.date === date)?.items) || [];
-    const left = items.filter((it) => !it.skipped && (!it.done || it.done.manual) && !recorded(it, acts));
+    const left = items.filter((it) => !it.skipped && (!it.done || it.done.manual));
     const blocks = [
       ...acts.map((a) => ({ type: a.type, minutes: minutes(a), done: true, name: humanize(a.type) })),
       ...left.map((it) => ({ type: SCHEDULE_TYPE[it.kind], minutes: it.done?.minutes || it.minutes || 0, done: !!it.done, name: sessionTitle(it) })),
@@ -131,22 +129,22 @@ export function workoutsFor(activities, day) {
 }
 
 /** Today's sessions that are not among the day's recorded workouts, and a line of advice. `plan` = state/plan.js; null without one. */
-export function todaysPlan(plan, level, acts = []) {
+export function todaysPlan(plan, level) {
   const d = plan?.days.find((x) => x.i === 0);
   if (!d) return null;
   const items = d.items.filter((it) => !it.skipped);
-  const isDone = (it) => !!it.done || recorded(it, acts);
-  const need = items.filter((it) => !it.optional), open = need.filter((it) => !isDone(it));
+  const need = items.filter((it) => !it.optional), open = need.filter((it) => !it.done);
   const line = planLine(level, { required: need.length, remaining: open.length, hasHard: open.some((it) => it.hard || it.role === "quality" || String(it.kind).startsWith("lift")) });
   return {
-    items: items.filter((it) => (!it.done || it.done.manual) && !recorded(it, acts)).map((it) => ({ kind: it.kind, title: sessionTitle(it), minutes: it.done?.minutes || it.minutes || 0, done: !!it.done, optional: !!it.optional })),
+    items: items.filter((it) => (!it.done || it.done.manual)).map((it) => ({ kind: it.kind, title: sessionTitle(it), minutes: it.done?.minutes || it.minutes || 0, done: !!it.done, optional: !!it.optional })),
     line: level === "go" && open.length ? "" : line, // the verdict above already says "train as planned"
   };
 }
 
 /** The verdict as a big closing sentence and the reason before it: "HRV is below your range." + "Take it easy." */
-export function splitVerdict(text) {
+export function splitVerdict(text, past = false) {
   const parts = String(text || "").trim().split(/(?<=\.)\s+/).filter(Boolean);
+  if (past && parts.length > 1) return { say: parts.slice(0, -1).join(" "), why: "" }; // advice about "today" makes no sense for an earlier day
   return { say: parts.pop() || "", why: parts.join(" ") };
 }
 

@@ -130,7 +130,7 @@ if (variants.includes("full")) {
   ok(/^Readiness (\d+) out of 100, go$/.test(ring) && Number(ring.match(/\d+/)[0]) >= 70, `full: ring name and go band (${ring})`);
   ok(["HRV", "Resting HR", "Sleep", "Load"].every((x) => text.includes(x)), "full: four facts beside the dial");
   ok(/in range/i.test(text) && /usual/i.test(text), "full: status words");
-  ok(/usual 44 to 66 ms/.test(text), "full: HRV range as plain text");
+  ok(/usual 44 to 66/.test(text), "full: HRV range as plain text");
   ok(/Planned/.test(text) && /Open schedule/.test(text), "full: today's planned sessions with link");
   ok(!/Body Battery|Stress/.test(text), "full: no removed metrics");
   ok((await page.locator("[role=img] canvas, [role=img] .u-over").count()) >= 2 || (await page.locator(".u-over").count()) >= 2, "full: two 14-day charts drawn");

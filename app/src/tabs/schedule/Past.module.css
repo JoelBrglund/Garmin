@@ -1,4 +1,4 @@
-.row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 56px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 56px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
 .row:first-of-type { border-top: 0; }
 .badge { display: block; flex: none; }
 .badge svg { width: 2.25rem; height: 2.25rem; }

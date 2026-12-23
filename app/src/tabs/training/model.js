@@ -2,7 +2,7 @@
 // Pure (no DOM, no JSX). Reads `summary` (docs/DATA.md) and, for per-day or per-session series, the raw days and activities.
 // Every part may be null: functions return null, [] or a calm default, and never NaN or undefined text.
 import { FOCUS_TARGETS } from "../../lib/config.js";
-import { actColorVar, actDate, addDays, dur, fmtDay, humanize, localToday, metric, num } from "../../lib/util.js";
+import { actColorVar, actDate, addDays, avg, dur, fmtDay, humanize, localToday, metric, num } from "../../lib/util.js";
 import { swimPer100, swimUnit } from "./log-model.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -100,8 +100,8 @@ export function glanceTiles(data) {
     const ls = f?.last_swim;
     tiles.push({
       id: "tr-swim-pace", label: "Swim pace", value: dur(lastSwim.pace, "clock"), unit: swimUnit(), trend: null,
-      notes: lines(lastSwim.swolf ? `SWOLF ${num(lastSwim.swolf)}` : "", `last swim ${fmtDay(ls?.date || lastSwim.date, { day: "numeric", month: "short" })}`),
-      spark: { values: tail(swims.map((x) => 100 / x.pace), 24), name: "Swim pace, faster is higher", kind: "pace" },
+      notes: lines(`last swim ${fmtDay(ls?.date || lastSwim.date, { day: "numeric", month: "short" })}`),
+      spark: { values: tail(swims.map((_, i) => 100 / avg(swims.slice(Math.max(0, i - 4), i + 1).map((x) => x.pace))), 24), name: "Swim pace, average of 5 swims, faster is higher", kind: "pace", minSpan: 10 / lastSwim.pace },
     });
   }
   const weeks = sum?.activities?.weeks;

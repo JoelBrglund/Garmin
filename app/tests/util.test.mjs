@@ -47,6 +47,7 @@ describe("numbers and formatting", () => {
     assert.equal(U.dur(26040), "7h 14m");
     assert.equal(U.dur(2700), "45m");
     assert.equal(U.dur(2749, "clock"), "45:49");
+    assert.deepEqual([U.dur(2749, "exact"), U.dur(3725, "exact")], ["45m 49s", "1h 02m 05s"]);
     assert.equal(U.dur(3725, "clock"), "1:02:05");
     assert.equal(U.dur(undefined), "–");
     assert.equal(U.dur(59.6), "1m"); // rounds to 60 s first

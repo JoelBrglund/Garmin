@@ -16,10 +16,10 @@ export function Goal({ goal, suggestedGoal, suggestion }) {
     <div class={s.goal}>
       <Segmented label="Training goal" options={options} value={goal} onChange={(v) => edit(() => setGoal(v))} />
       {suggestion && (
-        <p class={`note ${s.suggest}`}>
-          Suggested now: <b>{suggestion.label}</b>. {suggestion.reason}{" "}
+        <div class={s.suggest}>
+          <p>{suggestion.reason}</p>
           <Button class={s.switch} onClick={() => edit(() => setGoal(suggestion.goal))}>Switch to {suggestion.label}</Button>
-        </p>
+        </div>
       )}
     </div>
   );

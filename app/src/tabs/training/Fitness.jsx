@@ -33,7 +33,7 @@ export function Fitness({ data, folds, tiles }) {
         {has("runVo2", "tr-run-vo2") && (
           <Fold id="tr-run-vo2" head={row("tr-run-vo2")} title="Running VO2 max" value={f?.vo2_run?.value != null ? num(f.vo2_run.value, 1) : undefined}>
             <WhenOpen>
-              <Chart label={`Running VO2 max, last ${rangeName}`} dates={fs.run.dates} unit="ml/kg/min" digits={1}
+              <Chart endLabel="dot" label={`Running VO2 max, last ${rangeName}`} dates={fs.run.dates} unit="ml/kg/min" digits={1}
                 series={[{ label: "Each run", values: fs.run.raw, color: "--muted", mode: "dots" }, { label: "Smoothed", values: fs.run.line, color: "--s1" }]} empty={`No runs in the last ${rangeName}.`} />
             </WhenOpen>
           </Fold>
@@ -41,7 +41,7 @@ export function Fitness({ data, folds, tiles }) {
         {has("swimVo2", "tr-swim-vo2") && (
           <Fold id="tr-swim-vo2" head={row("tr-swim-vo2")} title="Swim VO2 max" value={f?.vo2_swim?.value != null ? num(f.vo2_swim.value, 1) : undefined}>
             <WhenOpen>
-              <Chart label={`Swim VO2 max, last ${rangeName}`} dates={fs.swimVo2.dates} digits={1}
+              <Chart endLabel="dot" label={`Swim VO2 max, last ${rangeName}`} dates={fs.swimVo2.dates} digits={1}
                 series={fs.swimVo2.pools.map((p, i) => ({ label: p.label, values: p.line, color: i % 2 ? "--s2" : "--s1", connect: true }))} empty={`No swims in the last ${rangeName}.`} />
             </WhenOpen>
           </Fold>
@@ -49,7 +49,7 @@ export function Fitness({ data, folds, tiles }) {
         {has("eff", "tr-eff") && (
           <Fold id="tr-eff" head={row("tr-eff")} title="Running efficiency" value={f?.run_efficiency?.value != null ? `${num(f.run_efficiency.value, 2)} m/beat` : undefined}>
             <WhenOpen>
-              <Chart label={`Running efficiency, last ${rangeName}`} dates={fs.eff.dates} unit="m/beat" digits={2}
+              <Chart endLabel="dot" label={`Running efficiency, last ${rangeName}`} dates={fs.eff.dates} unit="m/beat" digits={2}
                 series={[{ label: "Each run", values: fs.eff.raw, color: "--muted", mode: "dots" }, { label: "Smoothed", values: fs.eff.line, color: "--s1" }]} empty={`No runs in the last ${rangeName}.`} />
             </WhenOpen>
           </Fold>

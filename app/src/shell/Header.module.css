@@ -3,10 +3,10 @@
 .titles { min-width: 0; overflow-wrap: anywhere; }
 .line { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.35; }
 .actions { display: flex; margin: -3px -10px 0 0; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px; }
 .action, .stale { font-weight: 700; }
-.chip { min-height: 44px; display: block; margin: -4px 0 -10px -10px; padding: 0 10px; border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; vertical-align: middle; }
-.chip[aria-expanded="true"] { background: var(--surface-2); }
-.note { grid-column: 1 / -1; margin: 12px 0 0; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--surface-2); font-size: 0.9375rem; }
+.chip { min-height: 44px; display: block; margin: -4px 0 -8px -8px; padding: 0 8px; border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; vertical-align: middle; }
+.note { grid-column: 1 / -1; margin: 12px 0 0; padding: 12px 12px; border-radius: var(--r-ctl); background: var(--surface-2); font-size: 0.9375rem; }
 @media (min-width: 900px) { .topbar { padding: 32px 32px 0; } }
-@media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--hover); } }
+@media (hover: hover) and (pointer: fine) { .chip:hover { text-decoration-thickness: 2px; } }
 @media (forced-colors: active) { .note { border: 1px solid CanvasText; } }

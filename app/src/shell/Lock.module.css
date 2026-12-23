@@ -1,11 +1,11 @@
 /* The lock screen is one whole field. */
 .lock { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; justify-items: center; padding: 24px 16px; }
-.card { width: 100%; max-width: 380px; display: grid; gap: 14px; }
+.card { width: 100%; max-width: 380px; display: grid; gap: 12px; }
 .card p { margin: 0; }
-.icon { margin: 0 0 6px -4px; border-radius: 16px; }
+.icon { margin: -32px 0 -20px -28px; } /* the picture has the field colour around the dial: line the dial itself up with the text */
 .card input[type="password"] { font: inherit; min-height: 52px; padding: 12px 16px; border-radius: var(--r-ctl); border: 0; background: var(--text); color: var(--field); width: 100%; }
 .card input[type="password"]::placeholder { color: var(--field); opacity: 0.8; }
-.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 .check input { width: 22px; height: 22px; accent-color: var(--on); }
 .submit { background: var(--on); color: var(--field); border: 0; border-radius: var(--r-ctl); min-height: 52px; padding: 12px; font-weight: 700; }
 .submit:disabled { opacity: 0.6; }

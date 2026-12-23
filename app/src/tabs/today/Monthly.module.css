@@ -1,7 +1,7 @@
 .entry { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 28px; padding: 0; border: 0; border-block: 1px solid var(--line); background: none; text-align: left; }
 .entry b { font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .entry:hover b { text-decoration: underline; } }
-.body { display: grid; gap: 18px; padding-top: 6px; }
+.body { display: grid; gap: 16px; padding-top: 6px; }
 .note, .change { display: block; }
 .note { color: var(--muted); }
 .change { color: var(--text-2); }

@@ -1,4 +1,4 @@
 .days { display: grid; grid-template-columns: minmax(0, 1fr); }
 .days > * { min-width: 0; }
-.folds { margin-top: 30px; border-bottom: 1px solid var(--line); }
+.folds { margin-top: 32px; border-bottom: 1px solid var(--line); }
 @media (min-width: 1180px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; } }

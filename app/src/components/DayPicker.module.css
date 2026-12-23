@@ -3,8 +3,8 @@
 .picker button { pointer-events: auto; flex: none; width: 44px; height: 44px; border-radius: var(--r-ctl); border: 0; background: transparent; display: grid; place-items: center; }
 .picker > button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .picker button:disabled { opacity: 0.35; }
-.picker > button:first-child { margin-left: -10px; }
-.picker > button:last-child { margin-right: -10px; }
+.picker > button:first-child { margin-left: -8px; }
+.picker > button:last-child { margin-right: -8px; }
 .mid { flex: 1 1 auto; min-width: 0; }
 .atEnd .mid { order: -1; }
 .atEnd > button:first-child { margin-left: 0; }

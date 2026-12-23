@@ -1,9 +1,9 @@
-.big { margin: 18px 0 0; font: 700 min(7rem, 28vw)/0.95 var(--font); letter-spacing: -0.05em; white-space: nowrap; }
+.big { margin: 16px 0 0; font: 700 min(7rem, 28vw)/0.95 var(--font); letter-spacing: -0.05em; white-space: nowrap; }
 .big small { font-size: 0.36em; letter-spacing: 0; margin-left: 0.04em; }
-.say { margin: 8px 0 0; font-size: 1.1875rem; font-weight: 500; line-height: 1.3; }
-.bar { display: flex; gap: 3px; height: 28px; margin: 22px 0 10px; }
+.say { margin: 8px 0 0; font-size: 1.125rem; font-weight: 500; line-height: 1.3; }
+.bar { display: flex; gap: 4px; height: 28px; margin: 24px 0 8px; }
 .bar > span { flex-basis: 0; min-width: 4px; border-radius: 5px; }
-.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); gap: 10px 6px; margin: 0; }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); gap: 8px 6px; margin: 0; }
 .stages i { display: block; width: 22px; height: 5px; border-radius: 3px; margin-bottom: 4px; }
 .stages dt { font-size: 0.9375rem; line-height: 1.25; }
 .stages dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }

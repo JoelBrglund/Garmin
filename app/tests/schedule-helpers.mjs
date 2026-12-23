@@ -13,6 +13,9 @@ export const fixtureWithSummary = () => ({ ...fixture(), summary: summaryFixture
 /** Loads the fixture with its summary. */
 export const useFixture = () => baseUse(fixtureWithSummary());
 
+/** The same, with no climb recorded by the watch: climbs are planned, missed or ticked by hand. */
+export const useNoClimbs = () => { const d = fixtureWithSummary(); return baseUse({ ...d, activities: d.activities.filter((a) => !/climb|bould/.test(a.type)) }); };
+
 /** Sets the recovery verdict level of the as-of day (go, steady, easy, unknown) on loaded data. */
 export function withLevel(data, level) {
   data.summary.recovery.verdict = { ...data.summary.recovery.verdict, level };

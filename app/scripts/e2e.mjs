@@ -162,6 +162,10 @@ for (const width of [390, 1280]) {
   await waitApp(page);
   ok(!(await page.$("#lock")), "remembered passphrase unlocks on reload");
   await page.click("#lock-btn");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  ok(!(await page.$("#lock")) && !(await page.$('[role="dialog"]')), "lock button asks first; Cancel keeps the app open");
+  await page.click("#lock-btn");
+  await page.getByRole("button", { name: "Lock and forget passphrase" }).click();
   await page.waitForSelector("#lock");
   await page.reload();
   await page.waitForSelector("#lock");

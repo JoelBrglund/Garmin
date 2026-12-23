@@ -10,7 +10,8 @@
 .legend i.dot { width: 7px; height: 7px; border-radius: 50%; margin-inline: 2px 8px; background: var(--text-2); }
 @media (forced-colors: active) { .legend i.tick, .legend i.dot { background: CanvasText; forced-color-adjust: none; } }
 .canvas :global(.u-over), .canvas :global(.u-under) { touch-action: pan-y; }
-.readout { margin: 4px 0 0; min-height: 1.4em; }
+/* Lies over the row under the chart while a day is touched, so it needs no empty space of its own. */
+.readout { position: absolute; z-index: 1; left: 0; right: 0; margin: 0; padding: 8px 0; min-height: 44px; background: var(--bg); pointer-events: none; }
 .numbers > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-2); font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
 .numbers > summary::-webkit-details-marker { display: none; }
 .numbers > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin: 0 6px 0 2px; flex: none; opacity: 0.8; }

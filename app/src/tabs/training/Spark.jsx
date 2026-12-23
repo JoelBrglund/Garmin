@@ -7,7 +7,7 @@ import s from "./Spark.module.css";
 const formatter = (spark) => (spark.kind === "pace" ? (v) => `${dur(100 / v, "clock")} per 100` : (v) => num(v, spark.digits ?? 1));
 
 export function Spark({ spark }) {
-  const g = spark && sparkGeometry(spark.values);
+  const g = spark && sparkGeometry(spark.values, { minSpan: spark.minSpan });
   if (!g || g.count < 2) return null;
   const fmt = formatter(spark);
   const label = `${spark.name}: latest ${fmt(g.latest)}, range ${fmt(g.min)} to ${fmt(g.max)}`;

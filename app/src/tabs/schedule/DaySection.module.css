@@ -3,6 +3,6 @@
 .day:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 48px; margin-bottom: 4px; }
 .date { color: var(--muted); white-space: nowrap; }
-.head .add { margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; }
+.head .add { margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; }
 .plus { width: 14px; height: 14px; }
 .note { margin: 2px 0 8px; }

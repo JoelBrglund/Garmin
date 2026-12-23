@@ -4,7 +4,7 @@
 
 import { SCH, TEMPO } from "./config.js";
 import { DATA } from "./state.js";
-import {
+import { actColorVar,
   actDate,
   actTime,
   addDays,
@@ -38,10 +38,10 @@ export function planInputs(today) {
   return { level, train };
 }
 
-// Which Garmin activities count as each planned session (climbing isn't on Garmin: you tick it).
+// Which Garmin activities count as each planned session (a climb the watch did not record can be ticked by hand).
 const SCH_MATCH = {
   "lift-upper": (a) => isStrength(a), "lift-lower": (a) => isStrength(a),
-  swim: (a) => isSwim(a), bike: (a) => /cycl|bik/.test(a.type), run: (a) => /run|treadmill|jog/.test(a.type), climb: () => false,
+  swim: (a) => isSwim(a), bike: (a) => /cycl|bik/.test(a.type), run: (a) => /run|treadmill|jog/.test(a.type), climb: (a) => actColorVar(a.type) === "--act-climb",
 };
 
 // A climbing length from saved state or the picker: not a number = the default 105; otherwise rounded to the 15 min grid and kept within 90-240.
@@ -74,9 +74,9 @@ function loadPerMin(kind, hard) {
 }
 
 function doneFor(date, kind, st) {
-  if (kind === "climb") return st.done[`${date}:climb`] ? { manual: true, minutes: climbMinutes((st.custom || {})[`${date}:climb`]) } : null;
   const a = DATA.activities.find((x) => actDate(x) === date && SCH_MATCH[kind](x));
-  return a ? { minutes: Math.round(actTime(a) / 60), load: a.activityTrainingLoad || 0, name: a.activityName || humanize(a.type) } : null;
+  if (a) return { minutes: Math.round(actTime(a) / 60), load: a.activityTrainingLoad || 0, name: a.activityName || humanize(a.type) };
+  return kind === "climb" && st.done[`${date}:climb`] ? { manual: true, minutes: climbMinutes((st.custom || {})[`${date}:climb`]) } : null;
 }
 
 export function zoneText(n) { // heart-rate range of zone n (from your Garmin zones)
@@ -118,7 +118,7 @@ function describe(it, G) {
   if (it.kind === "swim") return ""; // team session: the coach sets it
   if (it.kind === "bike") return it.role === "tempo" ? tempoSet(TEMPO[(it.level || 1) - 1], it.minutes) : `Easy bike in zone 2${zoneText(2)}. You should be able to hold a conversation.`;
   if (it.kind === "run") return `Easy run in zone 2${zoneText(2)}, conversational pace.${it.base ? "" : " Short and easy to keep treadmill mileage low."}`;
-  if (it.kind === "climb") return "Rock climbing. Garmin doesn't record it, so tick it off yourself when you finish.";
+  if (it.kind === "climb") return "Rock climbing. If your watch doesn't record it, tick it off here when you finish.";
   return G.lift || "";
 }
 

@@ -34,7 +34,7 @@ describe("status words and colours", () => {
 describe("readings on the fixture day", () => {
   const r = readings(rec());
   test("four facts in the agreed order, value with unit, status in words", () => {
-    assert.deepEqual(r.map((x) => [x.kind, x.value, x.status]), [["hrv", "55.7 ms", "In range"], ["rhr", "53 bpm", "In range"], ["sleep", "7h 46m", "Score 78"], ["load", "1.09×", "Usual"]]);
+    assert.deepEqual(r.map((x) => [x.kind, x.value, x.status]), [["hrv", "55.7 ms", "In range"], ["rhr", "53 bpm", "In range"], ["sleep", "7h 46m", "Score 78"], ["load", "Usual", "Last few days"]]);
   });
   test("the spoken name says what the short label leaves out", () => assert.equal(r[0].name, "HRV, 3-night average, 55.7 ms, in range"));
   test("no text says NaN or undefined", () => assert.doesNotMatch(JSON.stringify(r), /NaN|undefined/));
@@ -68,6 +68,7 @@ describe("the verdict sentence and the header", () => {
   test("the last sentence is the big one", () => {
     assert.deepEqual(splitVerdict("Recovery looks normal. Train as planned."), { say: "Train as planned.", why: "Recovery looks normal." });
     assert.deepEqual(splitVerdict("HRV is 40.5 ms. Rest."), { say: "Rest.", why: "HRV is 40.5 ms." });
+    assert.deepEqual(splitVerdict("You slept poorly. Keep today controlled.", true), { say: "You slept poorly.", why: "" });
     assert.deepEqual(splitVerdict(null), { say: "", why: "" });
   });
   test("weekday, date and the verdict's colour; an unknown day falls back to the newest", () => {
@@ -146,7 +147,8 @@ describe("weekBoard", () => {
     const climb = item("climb", { done: { manual: true, minutes: 90 } });
     assert.deepEqual(weekBoard([], plan([climb]), TODAY)[2].blocks.map((b) => [b.minutes, b.done]), [[90, true]]);
     const act = { ...lift, type: "bouldering", startTimeLocal: `${TODAY} 07:00:00` };
-    assert.deepEqual(weekBoard([act], plan([climb]), TODAY)[2].blocks.map((b) => [b.minutes, b.done]), [[60, true]]);
+    const seen = item("climb", { done: { minutes: 60, load: 40, name: "Bouldering" } });
+    assert.deepEqual(weekBoard([act], plan([seen]), TODAY)[2].blocks.map((b) => [b.minutes, b.done]), [[60, true]]);
   });
   test("nothing at all gives null", () => { assert.equal(weekBoard([], null, TODAY), null); assert.equal(weekBoard(null, null, TODAY), null); });
   test("weekLine", () => { assert.equal(weekLine(SUM.activities), "4h 39m done, 8h 24m last week"); assert.equal(weekLine(null), ""); });
@@ -187,14 +189,16 @@ describe("workouts", () => {
 describe("todaysPlan", () => {
   test("lists what is still planned today and a line that follows the verdict", () => {
     useData(fixture());
+    const recorded = todaysPlan(buildSchedule({ state: schedState() }), "go");
+    assert.ok(!recorded.items.some((it) => it.kind === "climb"));
+    const d = fixture();
+    useData({ ...d, activities: d.activities.filter((a) => a.type !== "bouldering") });
     const plan = buildSchedule({ state: schedState() });
     const p = todaysPlan(plan, "go");
     assert.ok(p.items.length);
     for (const it of p.items) assert.ok(it.title && typeof it.minutes === "number");
     assert.equal(p.line, "");
     assert.ok(todaysPlan(plan, "easy").line);
-    const climbed = todaysPlan(plan, "go", [{ type: "bouldering" }]);
-    assert.ok(!climbed.items.some((it) => it.kind === "climb"));
   });
   test("no plan, no rows", () => assert.equal(todaysPlan(null, "go"), null));
 });

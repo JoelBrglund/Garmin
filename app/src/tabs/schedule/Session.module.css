@@ -1,15 +1,15 @@
 /* One session row. Everything sits on one line down to 320 px (a long title breaks into two lines); at huge text it wraps. */
 .session { border-top: 1px solid var(--line); }
-.row { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 64px; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-height: 64px; }
 .badge { display: block; flex: none; }
 .badge svg { width: min(2.75rem, 56px); height: min(2.75rem, 56px); }
 .title { flex: 1 1 4.5rem; min-width: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .doneRow .title { color: var(--text-2); }
 .skippedRow { opacity: 0.6; }
-.mins { flex: none; margin-left: auto; font-size: 1.1875rem; font-weight: 700; white-space: nowrap; }
+.mins { flex: none; margin-left: auto; font-size: 1.125rem; font-weight: 700; white-space: nowrap; }
 .row > .more { margin-left: auto; }
 
-.chip { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.9375rem; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
 .chip.done { color: var(--good-text); }
 .chip.missed { background: var(--surface); color: var(--critical-text); }
 .chipCheck { width: 12px; height: 12px; }
@@ -21,7 +21,7 @@
 /* the climbing length picker */
 .lenPick { position: relative; display: inline-flex; align-items: center; margin-left: auto; flex: none; }
 .lenPick::after { content: ""; position: absolute; right: 3px; top: calc(50% - 2px); border: 4px solid transparent; border-top-color: var(--text-2); border-bottom-width: 0; pointer-events: none; }
-.lenPick select { appearance: none; -webkit-appearance: none; box-sizing: content-box; width: calc(var(--n, 7) * 1ch); background: transparent; color: var(--text); border: 0; border-radius: 12px; font: inherit; font-size: 1.1875rem; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 44px; min-width: 44px; padding: 0 14px 0 0; text-align: right; text-align-last: right; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.lenPick select { appearance: none; -webkit-appearance: none; box-sizing: content-box; width: calc(var(--n, 7) * 1ch); background: transparent; color: var(--text); border: 0; border-radius: 12px; font: inherit; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 44px; min-width: 44px; padding: 0 12px 0 0; text-align: right; text-align-last: right; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .lenPick select option { color: var(--text); background: var(--surface-2); }
 
 /* Mark done on a climb: a check; the words are for screen readers */
@@ -36,8 +36,8 @@
 @media (hover: hover) and (pointer: fine) { .more:hover { background: var(--hover); } }
 .more:active { background-color: var(--press); }
 
-.menu { padding: 0 0 12px 54px; }
-.detail { margin: 0 0 8px; font-size: 0.875rem; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
+.menu { padding: 0 0 12px 52px; }
+.detail { margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 400px) { .menu { padding-left: 0; } }
 @media (prefers-contrast: more) { .chip { outline: 1px solid var(--text-2); } }

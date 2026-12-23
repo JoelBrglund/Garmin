@@ -29,10 +29,11 @@ export function humanize(key) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function dur(sec, style = "hm") { // "7h 14m" or "45:49"
+export function dur(sec, style = "hm") { // "7h 14m", "45:49" (clock) or "45m 49s" (exact)
   if (!nz(sec)) return "–";
   sec = Math.round(sec);
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (style === "exact") return `${h ? `${h}h ` : ""}${h ? pad2(m) : m}m ${pad2(s)}s`;
   if (style === "clock") return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
   return h ? `${h}h ${pad2(m)}m` : `${m}m`;
 }

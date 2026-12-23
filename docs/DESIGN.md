@@ -58,6 +58,8 @@ Redesign of 2026-12-23. The owner asked for a new design without the old rules. 
 - **Board** (`Board.jsx`): seven days, a block per session, height by minutes. Filled = done, outlined = planned. The same on Today and Schedule.
 - **Night bars** (`NightStrip.jsx`): bedtime to wake time, so late and short nights show as shape. Amber = score below the usual range.
 - **Type:** Familjen Grotesk (variable, SIL OFL 1.1, latin and latin-ext woff2, 34 kB together, from `@fontsource-variable`). One family for everything; size and weight make the order.
+- **Sizes:** text 0.75, 0.8125, 0.9375, 1, 1.125, 1.25, 1.5rem, then the large numbers. Gaps on a 4 px grid (2 and 6 px inside small controls; 10 px only where the board needs 44 px columns at 320 px).
+- **Durations** read "1h 35m" everywhere (`dur`); the activity sheet's details add seconds. The board keeps bare minutes, because seven columns have no room for more.
 - **Kept from the owner's earlier choices:** a round readiness gauge, a badge per activity type, no glow, no green checkboxes, no Strength tab, no texts about how numbers are worked out.
 - **iPhone status bar:** `default` (dark text), because white text would not be readable on the yellow Schedule field.
 - **App icon and start images:** the dial on green, drawn by `tools/ui/make_icons.py`.

@@ -4,6 +4,7 @@ import { CountUp } from "../../components/CountUp.jsx";
 import { DayPicker } from "../../components/DayPicker.jsx";
 import { Dial } from "../../components/Dial.jsx";
 import { goTab } from "../../services/motion.js";
+import { localToday } from "../../lib/util.js";
 import { splitVerdict } from "./model.js";
 import s from "./Verdict.module.css";
 
@@ -17,7 +18,7 @@ const Fact = ({ r }) => (
 
 export function Verdict({ verdict, facts, dates, value, onChange }) {
   const { level, score, word } = verdict;
-  const { say, why } = splitVerdict(verdict.text);
+  const { say, why } = splitVerdict(verdict.text, value < localToday());
   const digits = String(score ?? "").length;
   return (
     <>

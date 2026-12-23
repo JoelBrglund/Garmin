@@ -1,5 +1,5 @@
-.range { margin-bottom: 22px; }
+.range { margin-bottom: 24px; }
 .chartTitle { margin: 20px 0 4px; }
-.none { margin: 24px 0 0; font-size: 1.1875rem; font-weight: 500; }
-.stripHead { margin-top: 22px; }
+.none { margin: 24px 0 0; font-size: 1.125rem; font-weight: 500; }
+.stripHead { margin-top: 24px; }
 .stripHead h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: 0; }

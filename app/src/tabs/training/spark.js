@@ -9,12 +9,13 @@ const r1 = (v) => +v.toFixed(1);
  * Returns null when there is no number, otherwise { count, min, max, latest, line, area, last: {x, y} }.
  * line and area are "" without a run of two or more points. A flat series is drawn in the middle; one point is just the end dot.
  */
-export function sparkGeometry(values, { pad = 14 } = {}) {
+export function sparkGeometry(values, { pad = 14, minSpan = 0 } = {}) {
   const real = (values || []).filter(ok);
   if (!real.length) return null;
   const n = values.length, min = Math.min(...real), max = Math.max(...real);
   const X = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
-  const Y = (v) => (max === min ? 50 : pad + (1 - (v - min) / (max - min)) * (100 - 2 * pad));
+  const span = Math.max(max - min, minSpan), top = (max + min + span) / 2; // minSpan: small wobbles stay small
+  const Y = (v) => (span === 0 ? 50 : pad + ((top - v) / span) * (100 - 2 * pad));
   const runs = [];
   let cur = [], last = null, latest = null;
   values.forEach((v, i) => {

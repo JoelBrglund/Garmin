@@ -7,7 +7,7 @@ import { SCH } from "../../lib/config.js";
 import { SCHEDULE_TYPE } from "../../lib/icons.js";
 import { addSession, moveSession } from "../../lib/schedule-actions.js";
 import { buildSchedule, schedState } from "../../lib/schedule.js";
-import { fmtDay } from "../../lib/util.js";
+import { dur, fmtDay } from "../../lib/util.js";
 import { ADD_LENGTHS, addChoices, moveChoices } from "./model.js";
 import { edit } from "../../state/plan.js";
 import s from "./Sheets.module.css";
@@ -21,7 +21,7 @@ function AddBody({ date }) {
       <div class={s.list}>
         <p class={s.step}>{SCH.kinds[ask].label}: how long?</p>
         <div class={s.lengths}>
-          {ADD_LENGTHS.map((m) => <button type="button" key={m} class={s.choice} onClick={() => done(ask, m)}><b>{m} min</b></button>)}
+          {ADD_LENGTHS.map((m) => <button type="button" key={m} class={s.choice} onClick={() => done(ask, m)}><b>{dur(m * 60)}</b></button>)}
         </div>
         <Button class={s.back} onClick={() => setAsk(null)}>Back</Button>
       </div>

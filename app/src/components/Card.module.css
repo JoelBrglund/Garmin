@@ -1,11 +1,11 @@
 /* A card is a plain section: space above, no box, no line. raised = a white panel, for the rare object that needs an edge. */
-.card { padding: 0; margin-top: 30px; min-width: 0; }
+.card { padding: 0; margin-top: 32px; min-width: 0; }
 .card:first-child, [data-section-title] + .card { margin-top: 0; }
-[data-part="body"] .card:first-child { margin-top: 30px; }
+[data-part="body"] .card:first-child { margin-top: 32px; }
 [data-part="body"] [data-section-title] + * > .card:first-child { margin-top: 0; }
-.raised { background: var(--surface); --bg: var(--surface); border-radius: var(--r-hero); padding: 18px 16px; }
-.head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 10px; }
-.title { margin: 30px 0 10px; }
+.raised { background: var(--surface); --bg: var(--surface); border-radius: var(--r-hero); padding: 16px 16px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 8px; }
+.title { margin: 32px 0 8px; }
 .grid2 { display: grid; gap: 0 28px; }
 @media (min-width: 720px) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (forced-colors: active) { .raised { border: 1px solid CanvasText; } }

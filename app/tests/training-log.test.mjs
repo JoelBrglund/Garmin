@@ -112,7 +112,7 @@ describe("weekly series", () => {
 describe("detail sheet", () => {
   test("zones: time, share and bpm range", () => {
     const d = data(); const z = zoneRows(byName(d, "Stockholm Running"), "hrTimeInZone_", d.hrZones);
-    assert.equal(z.length, 5); assert.equal(z[2].time, "25:00"); assert.equal(z[2].percent, "48%"); assert.equal(z[2].range, "137 to 150 bpm");
+    assert.equal(z.length, 5); assert.equal(z[2].time, "25m 00s"); assert.equal(z[2].percent, "48%"); assert.equal(z[2].range, "137 to 150 bpm");
     assert.ok(Math.abs(z.reduce((t, x) => t + x.share, 0) - 1) < 1e-9);
     assert.equal(zoneRows({}, "hrTimeInZone_"), null);
   });

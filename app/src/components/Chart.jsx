@@ -209,7 +209,7 @@ export function Chart({
       <div ref={host} class={s.canvas} role="img" aria-label={label} />
       {showLegend && <p class={`${s.legend} small`}>{(kind === "stack" ? series : keyed).map((x) => <span key={x.label}><i style={{ background: `var(${x.color})` }} />{x.label}</span>)}</p>}
       {lanes > 0 && <p class={`${s.legend} small`}>{mk.keys.slice(0, 2).map((k, n) => <span key={k.kind}><i class={n ? s.dot : s.tick} />{k.label}</span>)}</p>}
-      <p class={`${s.readout} small muted`} aria-hidden="true">{readout || " "}</p>
+      <p class={`${s.readout} small muted`} aria-hidden="true" hidden={!readout}>{readout}</p>
       {table && (
         <details class={s.numbers}>
           <summary>Show numbers</summary>

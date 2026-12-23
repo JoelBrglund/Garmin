@@ -1,2 +1,2 @@
-.banner { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--surface-2); font-size: 0.9375rem; color: var(--text); }
+.banner { margin: 12px 0 0; padding: 12px 12px; border-radius: var(--r-ctl); background: var(--surface-2); font-size: 0.9375rem; color: var(--text); }
 @media (forced-colors: active) { .banner { border: 1px solid CanvasText; } }

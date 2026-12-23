@@ -1,11 +1,12 @@
 // One planned session as a single row: badge, name, status, length (a picker for climbing), and a "More" button that opens
-// Move / Remove / Skip / Restore. Climbing also has an inline "Mark done" because Garmin does not record it.
+// Move / Remove / Skip / Restore. Climbing also has an inline "Mark done" for when the watch did not record it.
 import { useState } from "preact/hooks";
 import { Button } from "../../components/Button.jsx";
 import { ActivityBadge } from "../../components/Icon.jsx";
 import { SCHEDULE_TYPE } from "../../lib/icons.js";
 import { climbLengths } from "../../lib/schedule.js";
 import { setClimbLength, toggleDone, toggleSkip, removeSession } from "../../lib/schedule-actions.js";
+import { dur } from "../../lib/util.js";
 import { CheckGlyph, DotsGlyph } from "./Glyphs.jsx";
 import { openMove } from "./Sheets.jsx";
 import { edit } from "../../state/plan.js";
@@ -16,14 +17,14 @@ const LENGTHS = climbLengths();
 /** The climbing length picker: a native select (a wheel on iPhone) that reads like the minutes text of the other rows. */
 export function LengthPicker({ id, minutes }) {
   return (
-    <span class={s.lenPick} style={{ "--n": String(minutes).length + 3.3 }}>
+    <span class={s.lenPick} style={{ "--n": dur(minutes * 60).length - 0.4 }}>
       <select value={minutes} data-len-id={id} aria-label={`Climbing length, ${minutes} minutes`}
         onChange={(e) => {
           const el = e.currentTarget;
           edit(() => setClimbLength(id, el.value));
           setTimeout(() => { if (document.contains(el) && document.activeElement !== el) el.focus(); }, 0); // keep focus on the picker after the redraw
         }}>
-        {LENGTHS.map((m) => <option key={m} value={m}>{m} min</option>)}
+        {LENGTHS.map((m) => <option key={m} value={m}>{dur(m * 60)}</option>)}
       </select>
     </span>
   );
@@ -51,7 +52,7 @@ export function Session({ row }) {
         <span class={s.badge} aria-hidden="true"><ActivityBadge type={SCHEDULE_TYPE[row.kind]} /></span>
         <b class={s.title} title={row.title}>{row.title}</b>
         <StatusChip state={row.state} />
-        {row.isClimb ? <LengthPicker id={row.id} minutes={row.climbLen} /> : <span class={s.mins}>{row.minutes ? `${row.minutes} min` : ""}</span>}
+        {row.climbLen !== null ? <LengthPicker id={row.id} minutes={row.climbLen} /> : <span class={s.mins}>{row.minutes ? dur(row.minutes * 60) : ""}</span>}
         {row.canTick && (
           <Button quick class={s.tick} onClick={() => edit(() => toggleDone(row.id))}>
             <CheckGlyph class={s.tickIcon} /><span class={s.tickText}>Mark done</span>

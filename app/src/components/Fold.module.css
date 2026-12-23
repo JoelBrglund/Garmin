@@ -6,7 +6,7 @@
 .fold[open] > summary::before { transform: rotate(45deg); opacity: 1; }
 .title { font: 600 1.125rem/1.25 var(--font); min-width: 0; overflow-wrap: anywhere; }
 .value { margin-left: auto; padding-left: 12px; font: 700 1.25rem/1 var(--font); text-align: right; min-width: 0; overflow-wrap: anywhere; }
-.body { padding: 4px 0 14px; }
+.body { padding: 4px 0 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .fold > summary::before { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .fold[open] > .body { animation: reveal 0.2s ease-out; }

@@ -1,7 +1,7 @@
-.metric { min-width: 0; margin-top: 22px; }
+.metric { min-width: 0; margin-top: 24px; }
 .metric:first-child { margin-top: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
 .text { flex: 1 1 9rem; min-width: 0; }
 .note { margin: 1px 0 0; font-size: 0.9375rem; color: var(--muted); }
 .value { margin: 0; font: 700 2.75rem/1 var(--font); letter-spacing: -0.03em; white-space: nowrap; }
-.value small { margin-left: 0.25em; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.value small { margin-left: 0.25em; font-size: 1rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }

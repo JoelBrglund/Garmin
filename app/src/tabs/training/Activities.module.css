@@ -1,4 +1,4 @@
-.wrap { display: grid; gap: 14px; min-width: 0; }
+.wrap { display: grid; gap: 12px; min-width: 0; }
 .wrap > * { min-width: 0; }
 .chipIn { display: inline-flex; align-items: center; gap: 8px; }
 .chipIcon { width: 1.25rem; height: 1.25rem; flex: none; }
@@ -30,16 +30,16 @@
 .list > li:first-child .row { border-top: 0; }
 .head { display: grid; gap: 1px; min-width: 0; }
 .name { font-weight: 600; overflow-wrap: anywhere; }
-.when { font-size: 0.875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.when { font-size: 0.9375rem; color: var(--text-2); overflow-wrap: anywhere; }
 .meta { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 8px 12px; min-width: 0; }
 .stat { display: grid; gap: 1px; min-width: 0; }
 .stat b { font: 700 1.25rem/1.15 var(--font); letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.stat b small { font: 500 0.75rem/1 var(--font); letter-spacing: 0; color: var(--muted); margin-left: 3px; }
+.stat b small { font: 500 0.75rem/1 var(--font); letter-spacing: 0; color: var(--muted); margin-left: 4px; }
 .stat > span { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 @media (min-width: 640px) { .stats { grid-column: 2; } }
 
-.sheetTitle { display: inline-flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.sheetTitle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) { .weekHead:hover .weekLabel { text-decoration: underline; } .row:hover { background: var(--hover); } }
 .row:active { background: var(--press); }

@@ -1,15 +1,15 @@
 /* Navigation in words. The current tab is a block in that tab's field colour. A bar at the bottom on phones, a row above the content from 900 px. */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-between; gap: 2px;
-  padding: 10px max(8px, env(safe-area-inset-right)) calc(10px + max(0px, env(safe-area-inset-bottom) - 12px)) max(8px, env(safe-area-inset-left)); background: var(--surface);
+  padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + max(0px, env(safe-area-inset-bottom) - 12px)) max(8px, env(safe-area-inset-left)); background: var(--surface);
 }
-.tabbar button { flex: 1 1 auto; min-width: 44px; min-height: 48px; padding: 0 6px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--text); font: 600 min(1.0625rem, 4.4vw)/1 var(--font); white-space: nowrap; }
+.tabbar button { flex: 1 1 auto; min-width: 44px; min-height: 48px; padding: 0 6px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--text); font: 600 min(1rem, 4.4vw)/1 var(--font); white-space: nowrap; }
 .tabbar button.active { background: var(--field); color: var(--ink); }
 :global([data-field="schedule"]) .tabbar button.active { color: var(--text); }
 .tabbar button:not(.active):active { background: var(--press); }
 @media (hover: hover) and (pointer: fine) { .tabbar button:not(.active):hover { background: var(--hover); } }
 @media (min-width: 900px) {
-  .tabbar { position: static; align-self: start; justify-content: flex-start; gap: 8px; padding: 26px 40px 0; background: none; }
-  .tabbar button { flex: none; min-height: 44px; padding: 0 14px; font-size: 1.0625rem; }
+  .tabbar { position: static; align-self: start; justify-content: flex-start; gap: 8px; padding: 24px 40px 0; background: none; }
+  .tabbar button { flex: none; min-height: 44px; padding: 0 12px; font-size: 1rem; }
 }
 @media (forced-colors: active) { .tabbar { border-top: 1px solid CanvasText; } .tabbar button.active { background: Highlight; color: HighlightText; forced-color-adjust: none; } }

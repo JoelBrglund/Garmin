@@ -6,7 +6,7 @@ html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; 
 @media (max-width: 899px) { html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } } /* keyboard focus must not hide behind the fixed tab bar (WCAG 2.4.11) */
 body {
   margin: 0; background: var(--page); color: var(--text); font-family: var(--font);
-  font-size: 1.0625rem; line-height: 1.35; min-height: 100vh; min-height: 100dvh; font-variant-numeric: tabular-nums;
+  font-size: 1rem; line-height: 1.35; min-height: 100vh; min-height: 100dvh; font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
@@ -23,7 +23,7 @@ svg { display: block; }
 .muted { color: var(--muted); }
 .small { font-size: 0.9375rem; }
 .error { color: var(--critical-text); min-height: 1.2em; margin: 0; font-size: 0.9375rem; }
-.note { font-size: 0.875rem; color: var(--text-2); margin: 10px 0 0; line-height: 1.5; }
+.note { font-size: 0.9375rem; color: var(--text-2); margin: 8px 0 0; line-height: 1.5; }
 .empty { color: var(--muted); font-size: 0.9375rem; padding: 6px 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -34,8 +34,8 @@ svg { display: block; }
 
 /* plain data tables ("Show numbers" under charts) */
 .table-wrap { overflow-x: auto; border-radius: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 10px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 8px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--muted); font-weight: 500; border-top: 0; }
 

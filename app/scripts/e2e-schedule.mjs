@@ -53,7 +53,15 @@ for (const variant of ["full", "no-hevy", "short-history", "no-activities", "bar
 }
 
 /* ---- behaviour on the full fixture ---- */
-await setDataEnc(variantData("full"));
+const full = variantData("full");
+await setDataEnc(full);
+{
+  const { ctx, page } = await open("schedule", 390);
+  const row = page.locator(`#sched-day-${TODAY}`);
+  ok((await row.innerText()).includes("Done") && (await row.getByRole("button", { name: "Mark done" }).count()) === 0, "climb the watch recorded: done, nothing to tick");
+  await ctx.close();
+}
+await setDataEnc({ ...full, activities: full.activities.filter((a) => a.type !== "bouldering") }); // the rest: climbs ticked by hand
 {
   const { ctx, page, problems } = await open("schedule", 390);
   const planned = () => page.textContent("#updated");
@@ -97,7 +105,7 @@ await setDataEnc(variantData("full"));
   await page.getByRole("button", { name: /^Add a session on Sat/ }).click();
   ok((await page.locator('[role="dialog"]').count()) === 1, "add: sheet opens");
   await page.locator('[role="dialog"] button', { hasText: "Bike" }).click();
-  await page.locator('[role="dialog"] button', { hasText: "30 min" }).click();
+  await page.locator('[role="dialog"] button', { hasText: /^30m$/ }).click();
   await page.waitForTimeout(200);
   let st = await saved(page);
   ok(JSON.stringify(st.moves["2026-12-05"]) === '["bike"]' && st.custom["2026-12-05:bike"] === 30, "add: bike 30 min on Saturday saved");
@@ -136,7 +144,7 @@ await setDataEnc(variantData("full"));
   const { ctx, page, problems } = await open("schedule", 390, { saved: { [KEY]: JSON.stringify(old) } });
   ok((await page.getByRole("button", { name: /^Maintain/ }).getAttribute("aria-pressed")) === "true", "saved plan: goal restored");
   ok((await page.locator(`select[data-len-id="${TODAY}:climb"]`).getAttribute("aria-label")) === "Climbing length, 165 minutes", "saved plan: climbing length restored");
-  ok((await page.locator("#sched-day-2026-12-03").innerText()).includes("60 min"), "saved plan: added bike length restored");
+  ok((await page.locator("#sched-day-2026-12-03").innerText()).includes("1h 00m"), "saved plan: added bike length restored");
   ok(problems.length === 0, "saved plan: no console errors");
   await ctx.close();
 }

@@ -175,3 +175,7 @@ test("readiness: under the band Ready, inside Building, above Overdoing it, no r
   const { readiness } = await import("../src/tabs/training/model.js");
   assert.equal(readiness(0.5).text, "Ready"); assert.equal(readiness(1).text, "Building"); assert.equal(readiness(1.8).level, "warning"); assert.equal(readiness(null), null);
 });
+
+test("sparkGeometry: minSpan keeps small wobbles small and centred", () => {
+  assert.equal(sparkGeometry([9, 10, 11], { pad: 0, minSpan: 4 }).line, "M0,75L50,50L100,25");
+});
