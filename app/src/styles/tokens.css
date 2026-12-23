@@ -16,8 +16,8 @@
   --accent: var(--text); /* focus ring */
 
   /* the colour field of each tab; --on = the bright colour drawn on it (dial, load scale) */
-  --field-go: #0b5a45; --field-steady: #7a4b00; --field-easy: #9c3322; --field-unknown: #33453f;
-  --field-recovery: #252a6b; --field-training: #1546c7; --field-schedule: #ffc933;
+  --field-go: #28503f; --field-steady: #66502c; --field-easy: #7f4436; --field-unknown: #3c4845;
+  --field-recovery: #333857; --field-training: #344d6e; --field-schedule: #e4d3a2;
 
   /* chart series on the page (fixed order) */
   --s1: #1f62c9; --s2: #c2500c; --s3: #0c7d6c; --s4: #96680a;
@@ -31,7 +31,7 @@
   --good-text: #126b41; --critical-text: #a82015;
 
   /* activity colours, and the glyph on them */
-  --act-climb: #8a4bd1; --act-swim: #1f74d1; --act-strength: #efae00; --act-bike: #178250; --act-run: #db4027; --act-walk: #0e7c86; --act-other: #5d6d69;
+  --act-climb: #7b5ba6; --act-swim: #44719f; --act-strength: #d3ab54; --act-bike: #3a7a5a; --act-run: #b4583f; --act-walk: #40747b; --act-other: #5d6d69;
   --on-act: #ffffff; --on-act-strength: #10201d;
 
   --font: "Familjen Grotesk", "Familjen Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -44,11 +44,11 @@
 
 /* Which field is on: <html data-field="..."> is set by shell/App.jsx. */
 [data-field] { --field: var(--field-unknown); --on: #ffffff; }
-[data-field="go"] { --field: var(--field-go); --on: #a9efcb; }
-[data-field="steady"] { --field: var(--field-steady); --on: #ffd27a; }
-[data-field="easy"] { --field: var(--field-easy); --on: #ffc4b5; }
-[data-field="recovery"] { --field: var(--field-recovery); --on: #8f97f0; }
-[data-field="training"] { --field: var(--field-training); --on: #a9c2ff; }
+[data-field="go"] { --field: var(--field-go); --on: #b2dcc4; }
+[data-field="steady"] { --field: var(--field-steady); --on: #ecd09a; }
+[data-field="easy"] { --field: var(--field-easy); --on: #eec6ba; }
+[data-field="recovery"] { --field: var(--field-recovery); --on: #9da3cf; }
+[data-field="training"] { --field: var(--field-training); --on: #b5c6de; }
 [data-field="schedule"] { --field: var(--field-schedule); --on: var(--text); }
 
 /* Everything on a field: the same token names, with values that read on the colour. */
@@ -58,15 +58,15 @@
   --line: rgba(255, 255, 255, 0.3); --axis: #ffffff; --track: rgba(255, 255, 255, 0.24); --seg: rgba(255, 255, 255, 0.18); --accent: #ffffff;
   --surface: rgba(255, 255, 255, 0.16); --surface-2: rgba(255, 255, 255, 0.16); --surface-3: rgba(255, 255, 255, 0.28);
   --hover: rgba(255, 255, 255, 0.14); --press: rgba(255, 255, 255, 0.26);
-  --good: #a9efcb; --warning: #ffd27a; --serious: #ffc4b5; --critical: #ffc4b5; --good-text: #a9efcb; --critical-text: #ffd9cf;
-  --st-deep: #5b8df6; --st-rem: #5fd0c4; --st-light: #b9c0ff; --st-awake: #ffc36b;
-  --act-climb: #d3b0ff; --act-swim: #7fb6ff; --act-strength: #ffd34d; --act-bike: #7fe0ae; --act-run: #ff9d8a; --act-walk: #8fe3ea; --act-other: #cfd8f5;
+  --good: #b2dcc4; --warning: #ecd09a; --serious: #eec6ba; --critical: #eec6ba; --good-text: #b2dcc4; --critical-text: #f3d8d0;
+  --st-deep: #7597cd; --st-rem: #86bfb7; --st-light: #c1c6e4; --st-awake: #e4bd86;
+  --act-climb: #c6b3dd; --act-swim: #95b7dc; --act-strength: #e2cb85; --act-bike: #98ccb0; --act-run: #e2a999; --act-walk: #a8d0d3; --act-other: #cfd8f5;
 }
 [data-field="schedule"] .on-field {
   --text: #10201d; --text-2: #10201d; --muted: #10201d; --ink: #ffffff; --accent: #10201d;
-  --line: #b98a00; --axis: #10201d; --track: #b98a00; --seg: #e5ac00; --surface: #ffffff; --surface-2: #ffffff; --surface-3: #fff1c7;
-  --hover: #f2ba14; --press: #e5ac00; --critical-text: #7a1207;
-  --act-climb: #8a4bd1; --act-swim: #1f74d1; --act-strength: #a87400; --act-bike: #178250; --act-run: #db4027; --act-walk: #0e7c86; --act-other: #5d6d69;
+  --line: #8f7c4c; --axis: #10201d; --track: #8f7c4c; --seg: #d2be86; --surface: #ffffff; --surface-2: #ffffff; --surface-3: #f3ead0;
+  --hover: #d9c793; --press: #d2be86; --critical-text: #7a1207;
+  --act-climb: #7b5ba6; --act-swim: #44719f; --act-strength: #866a28; --act-bike: #3a7a5a; --act-run: #b4583f; --act-walk: #40747b; --act-other: #5d6d69;
 }
 
 /* Familjen Grotesk, variable weight 400 to 700, latin + latin-ext (fontsource; OFL, see public/fonts/OFL.txt). */

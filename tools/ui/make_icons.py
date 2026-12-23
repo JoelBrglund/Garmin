@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-GREEN, MINT, WHITE = (11, 90, 69), (169, 239, 203), (255, 255, 255)
+GREEN, MINT, WHITE = (40, 80, 63), (178, 220, 196), (255, 255, 255)
 REST = tuple(round(g + (255 - g) * 0.3) for g in GREEN)  # the other zones: white at 30 %
 # degrees, clockwise from the right: the arc runs from 135 (lower left) over the top to 405 (lower right), with gaps at 40 and 70
 ARCS = [(135, 239, REST), (247, 320, REST), (328, 405, MINT)]

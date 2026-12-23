@@ -48,11 +48,12 @@ Redesign of 2026-12-23. The owner asked for a new design without the old rules. 
 
 | Field | Colour | Accent on it (`--on`) |
 |---|---|---|
-| Today, go / steady / easy / no data | `#0b5a45` / `#7a4b00` / `#9c3322` / `#33453f` | `#a9efcb` / `#ffd27a` / `#ffc4b5` / white |
-| Recovery | `#252a6b` | the night bars |
-| Training | `#1546c7` | the usual range |
-| Schedule | `#ffc933` (dark text) | ink |
+| Today, go / steady / easy / no data | `#28503f` / `#66502c` / `#7f4436` / `#3c4845` | `#b2dcc4` / `#ecd09a` / `#eec6ba` / white |
+| Recovery | `#333857` | the night bars |
+| Training | `#344d6e` | the usual range |
+| Schedule | `#e4d3a2` (dark text) | ink |
 
+- **Muted on purpose:** the first version had saturated fields (royal blue, signal yellow) and activity colours. The owner found them too bright, so all of them were toned down the same day. Keep new colours at this level.
 - `data-field` on `<html>` picks the row; `.on-field` redefines text, surface, status, stage and activity tokens for the coloured ground. A component never needs to know where it is.
 - **Dial** (`Dial.jsx`): three zones with gaps at 40 and 70, the same limits as the verdict. The zone you are in is lit and a white dot marks the score. Chosen by the owner over a plain ring and a needle (option B). A first idea, a ring of four quarters (one per fact), was dropped because the parts were hard to read.
 - **Board** (`Board.jsx`): seven days, a block per session, height by minutes. Filled = done, outlined = planned. The same on Today and Schedule.
