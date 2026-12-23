@@ -4,38 +4,36 @@ import assert from "node:assert/strict";
 import { TODAY, dayPlus, useFixture } from "./schedule-helpers.mjs";
 import { SCH } from "../src/lib/config.js";
 import { buildSchedule, schedState, suggestGoal } from "../src/lib/schedule.js";
-import { ADD_LENGTHS, addChoices, dayHead, moveChoices, pastModel, planTiles, sessionRow, suggestion, weekStrip } from "../src/tabs/schedule/model.js";
+import { ADD_LENGTHS, addChoices, dayHead, moveChoices, pastModel, scheduleHead, sessionRow, suggestion, weekDays } from "../src/tabs/schedule/model.js";
 
 const st = (over = {}) => ({ goal: "improve", moves: {}, done: {}, skip: {}, custom: {}, improveSince: null, capSince: null, ...over });
 beforeEach(() => useFixture());
 
-describe("week strip", () => {
-  test("seven days, today first and flagged, badges and load per day", () => {
-    const plan = buildSchedule({ goal: "improve", state: st() }), w = weekStrip(plan);
+describe("week board", () => {
+  test("seven days, today first and flagged, a block and minutes per session", () => {
+    const plan = buildSchedule({ goal: "improve", state: st() }), w = weekDays(plan);
     assert.equal(w.length, 7);
     assert.deepEqual(w.map((d) => d.today), [true, false, false, false, false, false, false]);
-    assert.deepEqual(w[0].badges.map((b) => b.kind), ["climb", "bike"]);
-    assert.deepEqual(w.map((d) => d.load), [82, 96, 33, 0, 82, 68, 98]);
-    assert.deepEqual(w.map((d) => d.pct), [84, 98, 34, 0, 84, 69, 100]);
+    assert.deepEqual(w[0].blocks.map((b) => b.minutes), [105, 45]);
+    assert.deepEqual(w.map((d) => d.total), [150, 60, 85, 0, 150, 100, 120]);
     assert.equal(w[0].name, "Wed"); assert.equal(w[0].num, "2");
   });
   test("the accessible label names the sessions, load and that the column jumps to the day", () => {
-    const w = weekStrip(buildSchedule({ goal: "improve", state: st() }));
-    assert.equal(w[0].label, "Wed 2 Dec, today: Rock climbing, Easy bike, cardio load 82. Show this day.");
+    const w = weekDays(buildSchedule({ goal: "improve", state: st() }));
+    assert.equal(w[0].label, "Wed 2 Dec, today: Rock climbing, Easy bike, 150 minutes, cardio load 82. Show this day.");
     assert.equal(w[3].label, "Sat 5 Dec: rest day. Show this day.");
   });
   test("a skipped session leaves the label and load; a done one says so", () => {
-    const w = weekStrip(buildSchedule({ goal: "maintain", state: st({ skip: { [`${dayPlus(TODAY, 1)}:swim`]: true }, done: { [`${TODAY}:climb`]: true } }) }));
-    assert.ok(w[1].label.includes("rest day") && w[1].load === 0 && w[1].badges[0].skipped);
-    assert.ok(w[0].label.includes("Rock climbing (done)") && w[0].badges[0].done);
+    const w = weekDays(buildSchedule({ goal: "maintain", state: st({ skip: { [`${dayPlus(TODAY, 1)}:swim`]: true }, done: { [`${TODAY}:climb`]: true } }) }));
+    assert.ok(w[1].label.includes("rest day") && w[1].total === 0 && w[1].blocks[0].skipped);
+    assert.ok(w[0].label.includes("Rock climbing (done)") && w[0].blocks[0].done);
   });
 });
 
-describe("tiles, rows and day heads", () => {
-  test("tiles: planned against target, time as hours and minutes", () => {
-    const t = planTiles(buildSchedule({ goal: "improve", state: st() }));
-    assert.deepEqual([t.planned, t.target, t.time], [547, 539, "11h 05m"]);
-    assert.equal(t.share, 1);
+describe("header, rows and day heads", () => {
+  test("header: planned time and load against target, and nothing without a plan", () => {
+    assert.equal(scheduleHead(buildSchedule({ goal: "improve", state: st() })).sub, "11h 05m, cardio load 547 of 539");
+    assert.equal(scheduleHead(null).sub, "");
   });
   test("a climb row has a length picker value and a tick; a standard lift can move and be removed; an extra can only be skipped", () => {
     const plan = buildSchedule({ goal: "improve", state: st({ custom: { [`${TODAY}:climb`]: 150 } }) });

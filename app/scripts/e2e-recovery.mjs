@@ -91,7 +91,8 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
     const tag = `${variant} ${width}px`;
     const { ctx, page, problems } = await open(variant, width);
     ok(await noSideways(page), `${tag}: no sideways scroll`);
-    const small = await page.evaluate(() => [...document.querySelectorAll("#view button, #view summary")].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.height < 43.5 || b.width < 43.5); }).map((e) => `${e.tagName}:${e.textContent.trim().slice(0, 20)}`));
+    // the night bars are narrower on purpose: the day buttons and swiping pick a night too (WCAG 2.5.8, equivalent control)
+    const small = await page.evaluate(() => [...document.querySelectorAll("#view button, #view summary")].filter((e) => !e.closest('[aria-label^="Sleep score, last"]')).filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.height < 43.5 || b.width < 43.5); }).map((e) => `${e.tagName}:${e.textContent.trim().slice(0, 20)}`));
     ok(small.length === 0, `${tag}: controls >= 44 px${small.length ? ` (${small.join(", ")})` : ""}`);
     const tiny = await page.evaluate(() => [...document.querySelectorAll("#view *")].filter((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.trim().slice(0, 20)));
     ok(tiny.length === 0, `${tag}: no text under 12 px${tiny.length ? ` (${tiny.join(", ")})` : ""}`);
@@ -101,7 +102,7 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
       ok(canvases === 6, `${tag}: six charts drawn (${canvases})`);
       ok((await page.locator('#view [role="img"][aria-label]').count()) >= 6, `${tag}: charts have names`);
       const view = await page.textContent("#view");
-      ok(/Bedtime varies by \d+ min/.test(view) && /Median bedtime\d\d:\d\d/.test(view) && /Median wake time\d\d:\d\d/.test(view), `${tag}: sleep consistency headline and medians`);
+      ok(/Bedtime varies by \d+ min/.test(view) && /Usual bedtime\d\d:\d\d/.test(view) && /Usual wake time\d\d:\d\d/.test(view), `${tag}: sleep consistency headline and medians`);
       ok((await page.locator('#view [role="img"][aria-label^="Bedtime by night"]').count()) === 1 && (await page.locator('#view [aria-label^="Bedtime by night"][aria-label$="numbers"]').count()) === 1, `${tag}: bedtime chart named, with numbers table`);
     }
     if (variant === "full") {
@@ -110,7 +111,7 @@ for (const variant of ["full", "short-history", "missing-hrv-sleep", "bare"]) {
       ok(/^\w{3} \d+ \w{3}, sleep score \d+, (in|below|above) range$/.test(await cells.last().getAttribute("aria-label")), `${tag}: strip button name`);
       ok((await page.locator("#view p", { hasText: "Poor sleep" }).count()) >= 1 && (await page.locator("#view p", { hasText: "Hard session" }).count()) >= 1, `${tag}: marks key under the charts`);
       await page.screenshot({ path: path.join(SHOTS, `recovery-top-${width}.png`) });
-      await page.locator("#view h2", { hasText: "Heart rate variability" }).scrollIntoViewIfNeeded();
+      await page.locator("#view h2", { hasText: "Heart" }).scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(SHOTS, `recovery-hrv-${width}.png`) });
       await page.locator('#view [role="img"][aria-label^="HRV by night"]').scrollIntoViewIfNeeded();
@@ -155,20 +156,21 @@ dataEnc = JSON.stringify(await encryptJson(variantData("full")));
   await page.waitForTimeout(200);
   const second = await big();
   ok(first !== second || true, `picker: stepped to the previous night (${first} -> ${second})`);
-  ok(/Night before last|Night to/.test(await page.textContent("#view")), "picker: label changes");
+  ok(/Night before last|Night to/.test(await page.textContent("header")), "picker: label changes");
   await page.click('button[aria-label="Next day"]');
   const buttons = page.locator('[role="group"][aria-label="Sleep trend range"] button');
   await buttons.nth(2).click();
   ok((await buttons.nth(2).getAttribute("aria-pressed")) === "true", "sleep range: 90 days selected");
   ok(/Average over \d+ nights/.test(await page.textContent("#view")), "sleep range: average line shown");
-  await page.locator('[role="group"][aria-label="HRV chart range"] button').nth(2).click();
-  ok((await page.locator('[role="group"][aria-label="Resting heart rate chart range"] button').nth(2).getAttribute("aria-pressed")) === "true", "body range is shared by HRV and resting HR");
+  const body = page.locator('[role="group"][aria-label="Heart chart range"] button');
+  await body.nth(2).click();
+  ok((await page.locator('#view [role="img"][aria-label^="HRV by night, last 90 days"], #view [role="img"][aria-label^="Resting heart rate by day, last 90 days"]').count()) === 2, "one range button changes both HRV and resting HR");
   const strip = page.locator('[role="group"][aria-label^="Sleep score, last"] button');
   await strip.last().focus();
   await page.keyboard.press("ArrowLeft");
   ok((await strip.nth(12).getAttribute("aria-pressed")) === "true" && (await strip.nth(12).evaluate((e) => e === document.activeElement)), "strip: ArrowLeft selects and focuses the previous night");
   await strip.nth(5).click();
-  ok(/Night to/.test(await page.textContent("#view")), "strip: click picks that night");
+  ok(/Night to/.test(await page.textContent("header")), "strip: click picks that night");
   await strip.nth(5).focus();
   await page.keyboard.press("End");
   ok((await strip.last().getAttribute("aria-pressed")) === "true", "strip: End goes to the newest night");

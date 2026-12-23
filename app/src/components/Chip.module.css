@@ -1,6 +1,6 @@
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; border: 0; background: var(--surface-2); border-radius: 999px; min-height: 44px; padding: 8px 16px; font-size: 0.9375rem; font-weight: 500; color: var(--text-2); }
+.chip { flex: none; border: 0; background: var(--surface-2); border-radius: var(--r-ctl); min-height: 44px; padding: 8px 16px; font-size: 0.9375rem; font-weight: 600; color: var(--text); }
 .active { background: var(--text); color: var(--ink); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .chip:not(.active):hover { background: var(--surface-3); } .active:hover { opacity: 0.88; } }
 .chip:not(.active):active { background-color: var(--press); }

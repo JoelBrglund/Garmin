@@ -1,9 +1,7 @@
-// The first card: time asleep as the big numeral, the stage bar under it, score / need figures and Garmin's sentence.
-import { Status } from "../../components/StatusDot.jsx";
-import { clockLocal, dur, num } from "../../lib/util.js";
+// The field of the Recovery tab: time asleep, the score in words, and the night as one bar split into its stages.
+import { dur } from "../../lib/util.js";
+import { scoreLine } from "./model.js";
 import s from "./Night.module.css";
-
-const hhmm = (ms) => { const t = clockLocal(ms); return /^\d:/.test(t) ? `0${t}` : t; };
 
 // 27960 s -> 7h 46m, with the units set small.
 export function BigDuration({ sec }) {
@@ -12,23 +10,19 @@ export function BigDuration({ sec }) {
 }
 
 export function Night({ sleep }) {
-  const { total, need, pctOfNeed, score, quality, stages, start, end, note } = sleep;
+  const { total, stages, note } = sleep;
   return (
-    <section class={s.hero} aria-labelledby="rec-asleep-h">
-      <h2 id="rec-asleep-h" class={s.kicker}>Time asleep</h2>
-      <p class={s.big} data-testid="time-asleep">{total !== null ? <BigDuration sec={total} /> : "–"}</p>
-      {start !== null && end !== null && <p class={`${s.when} muted`}>Asleep {hhmm(start)} to {hhmm(end)}</p>}
+    <section aria-label="Sleep">
+      <p class={s.big} data-testid="time-asleep"><span class="sr-only">Time asleep </span>{total !== null ? <BigDuration sec={total} /> : "–"}</p>
+      <p class={s.say}>{[scoreLine(sleep), note].filter(Boolean).join(" ")}</p>
       {stages.length > 0 && (
-        <div class={s.bar} role="img" aria-label={`Sleep stages: ${stages.map((x) => `${x.label} ${dur(x.sec)}`).join(", ")}`}>
-          {stages.filter((x) => x.sec > 0).map((x) => <span key={x.key} style={{ flexGrow: x.sec, background: `var(${x.color})` }} />)}
-        </div>
+        <>
+          <div class={s.bar} aria-hidden="true">{stages.filter((x) => x.sec > 0).map((x) => <span key={x.key} style={{ flexGrow: x.sec, background: `var(${x.color})` }} />)}</div>
+          <dl class={s.stages}>
+            {stages.map((x) => <div key={x.key}><dt><i style={{ background: `var(${x.color})` }} />{x.label}</dt><dd>{dur(x.sec)}</dd><dd class={s.share}>{x.share}%</dd></div>)}
+          </dl>
+        </>
       )}
-      <dl class={s.figs}>
-        <div><dt>Sleep score</dt><dd>{score !== null ? num(score) : "–"}{score !== null && <small>/100</small>}</dd>{quality && <dd class={s.q}><Status value={quality} /></dd>}</div>
-        <div><dt>Sleep need</dt><dd>{need !== null ? dur(need) : "–"}</dd></div>
-        <div><dt>Need met</dt><dd>{pctOfNeed !== null ? `${num(pctOfNeed)}%` : "–"}</dd></div>
-      </dl>
-      {note && <p class={s.note}>{note}</p>}
     </section>
   );
 }

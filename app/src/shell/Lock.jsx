@@ -19,11 +19,11 @@ export function Lock() {
   }
 
   return (
-    <main id="lock" class={s.lock}>
+    <main id="lock" class={`on-field ${s.lock}`}>
       <form class={s.card} onSubmit={submit} autocomplete="on">
         <img src="icons/icon-192.png" alt="" width="64" height="64" class={s.icon} />
         <h1>Garmin Dashboard</h1>
-        <p class="muted">Enter your passphrase to see your data.</p>
+        <p >Enter your passphrase to see your data.</p>
         <input type="text" name="username" value="garmin-dashboard" autocomplete="username" hidden />
         <label class="sr-only" for="pass">Passphrase</label>
         <input id="pass" ref={pass} type="password" autocomplete="current-password" placeholder="Passphrase" required />

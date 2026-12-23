@@ -1,7 +1,7 @@
 // Training tab, activity side: rows, week groups, filters and the detail sheet. Pure (no DOM, no JSX), so node:test covers it.
 // Every function accepts missing input and returns something drawable. Numbers come from `summary.activities.stats` when present;
 // without a summary they are worked out from the raw activity so the log still works.
-import { actDate, actTime, addDays, clockStr, dur, elev, fmtDay, humanize, isRide, isSwim, localToday, metric, mondayOf, num, nz, temp, weight } from "../../lib/util.js";
+import { actColorVar, actDate, actTime, addDays, clockStr, dur, elev, fmtDay, humanize, isRide, isSwim, localToday, metric, mondayOf, num, nz, temp, weight } from "../../lib/util.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 export const plural = (n, word) => `${num(n)} ${word}${n === 1 ? "" : "s"}`;
@@ -152,6 +152,21 @@ export function weeklyLoad(sum, acts, n = 16) {
     out.push({ date: s, load: (acts || []).filter((a) => actDate(a) >= s && actDate(a) < e).reduce((t, a) => t + (a.activityTrainingLoad || 0), 0) });
   }
   return out;
+}
+
+const SPORTS = [["--act-run", "Run"], ["--act-bike", "Bike"], ["--act-strength", "Lift"], ["--act-climb", "Climb"], ["--act-walk", "Walk"], ["--act-swim", "Swim"], ["--act-other", "Other"]];
+/** Load per week split by sport for the stacked bars: { weeks: [{ date, load, parts: [{ color, label, load }] }], sports in use, max }, or null without load. */
+export function loadBySport(sum, acts, n = 8) {
+  const weeks = weeklyLoad(sum, acts, n).map((w) => {
+    const types = sum?.activities?.weeks?.find((x) => x.week_start === w.date)?.by_type;
+    const list = types ? Object.entries(types).map(([type, x]) => [type, x.load || 0])
+      : (acts || []).filter((a) => mondayOf(actDate(a)) === w.date).map((a) => [a.type, a.activityTrainingLoad || 0]);
+    const by = {};
+    list.forEach(([type, load]) => { const c = actColorVar(type) || "--act-other"; by[c] = (by[c] || 0) + load; });
+    return { ...w, parts: SPORTS.filter(([c]) => by[c] > 0).map(([color, label]) => ({ color, label, load: by[color] })) };
+  });
+  const max = Math.max(...weeks.map((w) => w.load));
+  return max > 0 ? { weeks, max, sports: SPORTS.filter(([c]) => weeks.some((w) => w.parts.some((p) => p.color === c))) } : null;
 }
 
 /* ---------- the detail sheet ---------- */

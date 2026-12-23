@@ -125,31 +125,32 @@ for (const v of variants) {
 if (variants.includes("full")) {
   const { ctx, page } = await open("full", 390);
   const text = await viewText(page);
-  ok(/Recovery looks normal. Train as planned\./.test(text) && /Readiness/.test(text), "full: readiness label and sentence");
+  ok(/Train as planned\.\s+Recovery looks normal\./.test(text), "full: advice first, then the reason");
   const ring = await page.locator("[role=img][aria-label^='Readiness ']").getAttribute("aria-label");
   ok(/^Readiness (\d+) out of 100, go$/.test(ring) && Number(ring.match(/\d+/)[0]) >= 70, `full: ring name and go band (${ring})`);
-  ok(/HRV, 3-night average/.test(text) && /Resting heart rate/.test(text) && /Sleep/.test(text) && /Training load/.test(text), "full: four readings");
-  ok(/In range/.test(text) && /Usual/.test(text), "full: status words");
-  ok(/Your range 44 to 66 ms/.test(text), "full: HRV range as plain text");
-  ok(/Today's plan/.test(text) && /Open schedule/.test(text), "full: plan card with link");
+  ok(["HRV", "Resting HR", "Sleep", "Load"].every((x) => text.includes(x)), "full: four facts beside the dial");
+  ok(/in range/i.test(text) && /usual/i.test(text), "full: status words");
+  ok(/usual 44 to 66 ms/.test(text), "full: HRV range as plain text");
+  ok(/Planned/.test(text) && /Open schedule/.test(text), "full: today's planned sessions with link");
   ok(!/Body Battery|Stress/.test(text), "full: no removed metrics");
   ok((await page.locator("[role=img] canvas, [role=img] .u-over").count()) >= 2 || (await page.locator(".u-over").count()) >= 2, "full: two 14-day charts drawn");
   await page.locator("summary", { hasText: "Show numbers" }).first().click();
   ok((await page.locator("table tbody tr").count()) >= 14, "full: Show numbers lists the 14 days");
-  ok(/This week/.test(text) && /Last week/.test(text), "full: week against week");
+  ok(/This week/.test(text) && /4h 39m done, 8h 24m last week/.test(text), "full: week against week");
+  ok((await page.locator("[aria-label='This week, minutes per day'] > *").count()) === 7, "full: seven days on the board");
   await page.screenshot({ path: path.join(SHOTS, "full-390-open.png"), fullPage: true });
   // day picker
   const before = await page.locator("[aria-label='Previous day']").isEnabled();
   await page.click("[aria-label='Previous day']");
-  ok(before && /Yesterday/.test(await viewText(page)), "full: previous day works");
-  ok(!/Today's plan/.test(await viewText(page)), "full: plan card only for today");
+  ok(before && /Yesterday/.test(await page.innerText("header")), "full: previous day works");
+  ok(!/Open schedule/.test(await viewText(page)), "full: plan only for today");
   await page.click("[aria-label='Next day']");
   // links
   await page.click("text=Open schedule");
   ok((await page.textContent("#view-title")) === "Schedule", "full: plan opens the Schedule tab");
   await page.click('nav button[data-tab="today"]');
-  await page.click("button:has-text('See recovery')");
-  ok((await page.textContent("#view-title")) === "Recovery", "full: See recovery opens the Recovery tab");
+  await page.click("button[aria-label$='See recovery'] >> nth=0");
+  ok((await page.textContent("#view-title")) === "Recovery", "full: a fact opens the Recovery tab");
   await ctx.close();
 
   // 200 % text, forced colours, the in-between widths
@@ -181,9 +182,9 @@ if (variants.includes("full")) {
 const edge = async (v, check, msg) => { if (!variants.includes(v)) return; const { ctx, page } = await open(v, 390); ok(check(await viewText(page)), `${v}: ${msg}`); await ctx.close(); };
 await edge("no-summary", (t) => /Not enough data yet/.test(t), "no summary shows the calm state");
 await edge("bare", (t) => /Not enough data/.test(t), "bare data shows the calm state");
-await edge("short-history", (t) => /Resting heart rate/.test(t) && /Above range|In range/.test(t), "short history still shows readings");
-await edge("missing-hrv-sleep", (t) => /No reading for this night|No sleep recorded|HRV/.test(t), "missing HRV and sleep days are named");
-await edge("no-activities", (t) => /Rest day/.test(t) && !/This week/.test(t), "no workouts: rest day and no empty week table");
+await edge("short-history", (t) => /Resting HR/.test(t) && /above range|in range/i.test(t), "short history still shows readings");
+await edge("missing-hrv-sleep", (t) => /no reading/i.test(t), "missing HRV and sleep days are named");
+await edge("no-activities", (t) => !/Latest workout/.test(t), "no workouts: no latest workout");
 
 await browser.close();
 server.close();

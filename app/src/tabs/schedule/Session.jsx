@@ -8,7 +8,7 @@ import { climbLengths } from "../../lib/schedule.js";
 import { setClimbLength, toggleDone, toggleSkip, removeSession } from "../../lib/schedule-actions.js";
 import { CheckGlyph, DotsGlyph } from "./Glyphs.jsx";
 import { openMove } from "./Sheets.jsx";
-import { edit } from "./state.js";
+import { edit } from "../../state/plan.js";
 import s from "./Session.module.css";
 
 const LENGTHS = climbLengths();

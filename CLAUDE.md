@@ -31,8 +31,8 @@ Live site: https://joelbrglund.github.io/Garmin/ (repo: github.com/JoelBrglund/G
 - `tools/ui/`: `make_fixture.py` (synthetic data, `data.enc`), `snapshot.mjs` (visual regression of `app/dist`; baseline gitignored).
 - `calendar-bridge/`: Google Apps Script for the calendar sync (`SETUP.md`); not published. `data/`, `dist-data/`: generated, git-ignored.
 - `app/` (own `package.json`):
-  - `src/lib/`: pure logic (formatting, schedule planner, crypto, data-branch reading); no DOM, `window` or `localStorage` at import time; data through `lib/state.js`. `src/state/store.js`: signals. `src/services/`: side effects (unlock, refresh polling, service worker).
-  - `src/shell/` (App, Lock, Header, TabBar), `src/components/` (shared pieces that know nothing about Garmin data; `#components` after unlock shows a gallery), `src/tabs/<id>/` (one folder per tab), `src/styles/` (`tokens.css`, `base.css`: the only global CSS), `build/` (Vite plugins, `sw-plugin.js`), `public/`, `scripts/` (e2e, build checks).
+  - `src/lib/`: pure logic (formatting, schedule planner, crypto, data-branch reading); no DOM, `window` or `localStorage` at import time; data through `lib/state.js`. `src/state/store.js`: signals, `src/state/plan.js`: the training plan. `src/services/`: side effects (unlock, refresh polling, service worker).
+  - `src/shell/` (App, Lock, Header, TabBar), `src/components/` (shared pieces that know nothing about Garmin data; `#components` after unlock shows a gallery), `src/tabs/<id>/` (one folder per tab; `head.js`: each tab's title and colour), `src/styles/` (`tokens.css`, `base.css`: the only global CSS), `build/` (Vite plugins, `sw-plugin.js`), `public/`, `scripts/` (e2e, build checks).
   - Imports go downward only: `tabs`/`shell` -> `components`, `services`, `state`, `lib`; components never import from tabs; `lib` imports only `lib`.
   - Adding a tab or component: see REBUILD.md.
 
@@ -73,18 +73,19 @@ Playwright is installed globally; decryption only works on `localhost` or `https
 
 ## Design rules (keep to these when changing the UI)
 
-Dark only: no light theme or toggle (no `prefers-color-scheme`, no `data-theme`). Tokens and fonts: `app/src/styles/tokens.css`; token table and contrast numbers: [docs/DESIGN.md](docs/DESIGN.md#visual-foundation-dec-2026-dark-only).
+Redesigned on 2026-12-23: **one colour field per tab, facts on a light page.** Light only: no dark theme or toggle (no `prefers-color-scheme`, no `data-theme`). Tokens and font: `app/src/styles/tokens.css`; reasons: [docs/DESIGN.md](docs/DESIGN.md#visual-foundation); mockups: `docs/redesign/redesign.html`.
 
-- **Look:** true-black page; depth is surface lightness (`--page` < `--surface` < `--surface-2` < `--surface-3`) plus hairlines (`--line`), never shadows. A card is a flush section with a hairline above it; only objects are filled (one or two raised cards per screen). No ALL-CAPS labels.
-- **Colour for meaning only.** Chrome is chalk and grey; hue is for data, status and activity type. Contrast: text >= 4.5:1, chart and status colours >= 3:1; check any new colour.
-- **Type:** Barlow Condensed (self-hosted) for titles, status words and big numerals (`--font-num`); Instrument Sans (self-hosted) for text. Sizes in `rem`, never below 0.75rem.
-- **Icons** (`lib/icons.js`): solid glyphs in `currentColor`, never emoji.
-- **Touch and keyboard:** controls >= 44 x 44 px, `:focus-visible` 3 px chalk ring, `touch-action: manipulation`.
+- **The field** (`Field.jsx`) is the coloured top of a tab and answers its question with one large thing: Today a dial, Recovery the night, Training the load, Schedule the week. Its colour is `data-field` on `<html>` (set in `App.jsx` from `tabs/head.js`): green, brown or red after the verdict on Today, indigo, blue, yellow. The class `on-field` redefines the text, status and activity tokens, so components work on both grounds.
+- **The page** (`Body` in `Field.jsx`): plain sections, rows with a rule above. No cards, boxes, shadows or glow. White is only for things you can press.
+- **Colour for meaning only:** the field, status and activity type. Chart lines are ink with the usual range as a green band. Contrast: text >= 4.5:1, chart and status colours >= 3:1; check any new colour on the page and on the field.
+- **Type:** one family, Familjen Grotesk (self-hosted), sentence case, no ALL-CAPS labels. Sizes in `rem`, never below 0.75rem; the largest are capped with `vw`.
+- **Icons** (`lib/icons.js`): solid glyphs in a round badge, never emoji. Filled block = done, outlined = planned (`Board.jsx`).
+- **Touch and keyboard:** controls >= 44 x 44 px (exception: the 14 night bars on Recovery; the day buttons do the same), `:focus-visible` 3 px ring, `touch-action: manipulation`.
 - **Motion** is small: press feedback only without reduced motion, hover only for a fine pointer; handle `prefers-contrast: more`, `forced-colors` and safe-area insets in each module.
-- **Hierarchy:** most important first; detail in folds. Tab bar becomes a sidebar at 900 px.
+- **Hierarchy:** most important first; detail in folds. From 900 px the header and field are a coloured column on the left, navigation and content on the right (`App.module.css`).
 - **Charts:** uPlot; each has an accessible name and a "Show numbers" table; colours from tokens.
 - **CSS Modules:** one `Name.module.css` per component, imported as `s`; global classes only for the utilities in `base.css`; never reach into another component's module. Dynamic values (`width: 62%`) use `style={{ ... }}` (DOM API, allowed by the strict CSP); never `style="..."` in an HTML string.
-- **Text** (labels, sentences from Python, docs): plain verbs, short sentences, meaning in words a beginner knows. Avoid filler openers, "not X but Y" contrasts, stacked adjectives and em-dash asides; the ai-writing-signs skill checks longer copy.
+- **Text** (labels, sentences from Python, docs): plain verbs, short sentences, meaning in words a beginner knows. No explanations of how a number is calculated. Avoid filler openers, "not X but Y" contrasts, stacked adjectives and em-dash asides; the ai-writing-signs skill checks longer copy.
 
 ## Everyday tasks for the owner
 

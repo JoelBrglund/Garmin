@@ -1,4 +1,0 @@
-.grid { display: grid; gap: 20px 28px; }
-@media (min-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.block { min-width: 0; }
-.range { margin: 2px 0 8px; }

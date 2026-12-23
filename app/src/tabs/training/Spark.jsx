@@ -1,4 +1,4 @@
-// The little trend line in a glance tile: a line, a soft area under it and a dot on the latest value. No axes.
+// The little trend line in a fitness row: a line and a dot on the latest value. No axes.
 // It stretches over the tile (preserveAspectRatio none); the dot is a normal element placed in percent, so it stays round.
 import { dur, num } from "../../lib/util.js";
 import { sparkGeometry } from "./spark.js";
@@ -15,7 +15,6 @@ export function Spark({ spark }) {
     <span class={s.spark} role="img" aria-label={label}>
       <span class={s.plot}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {g.area && <path class={s.area} d={g.area} />}
           {g.line && <path class={s.line} d={g.line} />}
         </svg>
         <i class={s.dot} style={{ left: `${g.last.x}%`, top: `${g.last.y}%` }} />

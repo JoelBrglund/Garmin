@@ -1,0 +1,7 @@
+/* 1 px under the header, so no seam shows between the two blocks of the same colour */
+.field { display: flow-root; margin-top: -1px; padding: 0 var(--gut-r) 28px var(--gut-l); min-width: 0; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; padding: 0 var(--gut-r) calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)) var(--gut-l); }
+.body > * { min-width: 0; }
+@media (min-width: 900px) { .field { padding: 0 32px 40px; } .body { padding: 0 40px 48px; max-width: 1020px; } }
+@media (min-width: 1180px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; } }
+@media (forced-colors: active) { .field { border-bottom: 1px solid CanvasText; } }

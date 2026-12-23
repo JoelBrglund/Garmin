@@ -1,6 +1,12 @@
-.app { max-width: 1120px; margin: 0 auto; }
-.view {
-  padding: 4px max(16px, env(safe-area-inset-right)) calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  display: grid; gap: 12px;
+/* Phone: header, field and page stack. From 900 px the header, the notices and the field float in a coloured column on the left, and the
+   navigation and the content sit on the right. Floats because the two columns must not share row heights, as they would in a grid
+   (main is display: contents, so its two parts take part in the same flow). */
+.notices { padding: 0 var(--gut-r) 0 var(--gut-l); }
+.notices:empty { display: none; }
+@media (min-width: 900px) {
+  .app { --col: clamp(360px, 34vw, 430px); display: flow-root; min-height: 100vh; background: linear-gradient(90deg, var(--field) var(--col), var(--page) var(--col)); }
+  .app > header, .notices, .view > :global([data-part="field"]) { float: left; clear: left; width: var(--col); box-sizing: border-box; }
+  .notices { padding: 12px 32px 0; }
+  .view { display: contents; }
+  .app > nav, .view > :global([data-part="body"]) { margin-left: var(--col); }
 }
-@media (min-width: 900px) { .view { padding-bottom: 40px; } }

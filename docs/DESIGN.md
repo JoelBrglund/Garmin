@@ -4,7 +4,7 @@
 > cutover on 2026-12-03; it is in git history). Visual, tab and code details below (`app.js`, `site/js/`, `style.css` sections, "Readiness",
 > the old Sleep, Activities and Fitness tabs, `#demo-hevy`) describe that implementation. The current app's docs are
 > [REBUILD.md](REBUILD.md) (architecture, rules, commands, open items), [DATA.md](DATA.md) (the data and the `summary` block) and
-> [tabs/](tabs/) (one page per tab). Still current here: the design tokens and look ("Visual foundation"), the incremental fetch,
+> [tabs/](tabs/) (one page per tab). Still current here: the look ("Visual foundation"), the incremental fetch,
 > the Garmin and Hevy data notes, the schedule and calendar rules, and the reasons behind formulas that Python now computes (VO2 max,
 > training status, aerobic status). Where a link or file name below points at removed code, use the page above instead.
 
@@ -13,7 +13,8 @@ This is the decision log: the detailed "what and why" for every feature, formula
 ## Contents
 
 - [Incremental fetch](#incremental-fetch)
-- [Visual foundation](#visual-foundation-dec-2026-dark-only): the current look (tokens, type, components, icons); supersedes the older Design system details where they differ
+- [Visual foundation](#visual-foundation): the current look (redesign of 2026-12-23)
+- [Older look](#older-look-dark-until-2026-12-23): the dark look before it, kept for its reasoning
 - [Design system details](#design-system-details): older notes, partly superseded
 - [Tabs](#tabs): Today, Fitness and bouldering colour (Dec 2026) are subsections
 - [Swims use total time](#swims-use-total-time)
@@ -39,7 +40,32 @@ Full text of step 1 of "How it works" in `CLAUDE.md`:
 
 `fetch/fetch_garmin.py` downloads data with Garmin's official **Personal API** (`garmin-connect-personal-api-python`) and writes `data/data.json` (up to 365 days). **It is incremental:** it reads the last published `data.enc` from GitHub Pages (decrypted with `DASHBOARD_PASSPHRASE`, or a local `data/data.json` when present), re-downloads only the last `INCREMENTAL_DAYS` (14) from Garmin and keeps older days/activities from the previous data (about 5 Garmin calls instead of 40+). Re-downloaded days are laid over the old rows, so a data type that fails keeps its previous values. It falls back to a **full download** when there is no usable previous data (also a wrong passphrase), the history length changed, the last run is more than 11 days old, the last full download is `FULL_REFRESH_DAYS` (7) days old (safety net for Garmin revisions of old days), or `FULL_FETCH=1` (Run workflow → tick "Download the whole year"). `data.json` stores `fullAt` and `historyDays` for this. Hevy is always fetched in full. The log says which mode ran. Tested with a fake Garmin client (not in the repo).
 
-## Visual foundation (Dec 2026, dark only)
+## Visual foundation
+
+Redesign of 2026-12-23. The owner asked for a new design without the old rules. Mockups: [redesign/redesign.html](redesign/redesign.html) (open it in a browser).
+
+**Idea:** each tab opens with one field of colour that answers its question in one large thing. Everything else sits on a light page as plain rows. The colour also tells you which tab you are on, and on Today how you are doing, before you read a word.
+
+| Field | Colour | Accent on it (`--on`) |
+|---|---|---|
+| Today, go / steady / easy / no data | `#0b5a45` / `#7a4b00` / `#9c3322` / `#33453f` | `#a9efcb` / `#ffd27a` / `#ffc4b5` / white |
+| Recovery | `#252a6b` | the night bars |
+| Training | `#1546c7` | the usual range |
+| Schedule | `#ffc933` (dark text) | ink |
+
+- `data-field` on `<html>` picks the row; `.on-field` redefines text, surface, status, stage and activity tokens for the coloured ground. A component never needs to know where it is.
+- **Dial** (`Dial.jsx`): three zones with gaps at 40 and 70, the same limits as the verdict. The zone you are in is lit and a white dot marks the score. Chosen by the owner over a plain ring and a needle (option B). A first idea, a ring of four quarters (one per fact), was dropped because the parts were hard to read.
+- **Board** (`Board.jsx`): seven days, a block per session, height by minutes. Filled = done, outlined = planned. The same on Today and Schedule.
+- **Night bars** (`NightStrip.jsx`): bedtime to wake time, so late and short nights show as shape. Amber = score below the usual range.
+- **Type:** Familjen Grotesk (variable, SIL OFL 1.1, latin and latin-ext woff2, 34 kB together, from `@fontsource-variable`). One family for everything; size and weight make the order.
+- **Kept from the owner's earlier choices:** a round readiness gauge, a badge per activity type, no glow, no green checkboxes, no Strength tab, no texts about how numbers are worked out.
+- **iPhone status bar:** `default` (dark text), because white text would not be readable on the yellow Schedule field.
+- **App icon and start images:** the dial on green, drawn by `tools/ui/make_icons.py`.
+- Contrast is checked by axe in every e2e script, on the field and on the page. `--warning` is `#995600` because `#a35c00` gave 4.45:1 on the page.
+
+## Older look (dark, until 2026-12-23)
+
+Replaced by the section above. Kept for the reasoning; its tokens, fonts and components are gone.
 
 Owner brief: dislikes the activity icons, likes dark mode, wants only dark mode, everything else may change. `site/style.css` was rewritten (tokens, fonts, base, lock, shell, navigation, surfaces, components, charts, sheet, icons, tab-specific, motion, contrast/forced colours) and `site/js/icons.js` replaced.
 
@@ -113,7 +139,7 @@ The light theme and every `prefers-color-scheme` / `data-theme` branch, the ligh
 
 ## Design system details
 
-Older notes. Light mode, the shadows/elevation tiers, the line icons and the "Premium layer" described here were replaced by the Visual foundation above; the rules about contrast, rem type, touch targets, motion and checking still hold.
+Older notes. Light mode, the shadows/elevation tiers, the line icons and the "Premium layer" described here were replaced by the looks above; the rules about contrast, rem type, touch targets, motion and checking still hold.
 
 Researched against Apple's Human Interface Guidelines (layout, typography, color, charting data; iOS 26 tab bar guidance), WCAG 2.2 and web.dev's installed-app guidance. All of it lives in `site/style.css`.
 

@@ -4,7 +4,7 @@ import { Button } from "../../components/Button.jsx";
 import { Segmented } from "../../components/Segmented.jsx";
 import { SCH } from "../../lib/config.js";
 import { setGoal } from "../../lib/schedule-actions.js";
-import { edit } from "./state.js";
+import { edit } from "../../state/plan.js";
 import s from "./Goal.module.css";
 
 export function Goal({ goal, suggestedGoal, suggestion }) {

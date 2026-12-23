@@ -1,23 +1,9 @@
 // Today tab: everything that is worked out from `summary` before drawing. Pure (no DOM, no JSX), so node:test covers it.
 // Every function accepts null or partial input and returns something drawable (or null). Nothing here throws on missing data.
-import { buildSchedule, schedState, sessionTitle } from "../../lib/schedule.js";
-import { actTime, actDate, dist, dur, humanize, nz, num, pace, paceUnit } from "../../lib/util.js";
+import { SCHEDULE_TYPE } from "../../lib/icons.js";
+import { sessionTitle } from "../../lib/schedule.js";
+import { actDate, actTime, addDays, dist, dur, fmtDay, hasDayData, humanize, mondayOf, nz, num, pace, paceUnit, relDay } from "../../lib/util.js";
 import { planLine } from "../../lib/today-copy.js";
-
-/** The load ratio bands (summary.recovery.load.status: < 0.7 light, > 1.2 heavy). Same numbers as fetch/calc_config.py. */
-export const LOAD_BAND = { low: 0.7, high: 1.2 };
-/** Sleep counts as "in range" between these shares of the sleep need (fetch/calc_config.py). */
-export const SLEEP_BAND = { low: 0.85, high: 1.15 };
-
-/** Where the normal range sits on the little track, in percent. Fixed, so "in range" always looks the same. */
-export const TRACK = { from: 28, to: 72 };
-
-/** Position (percent) of a reading on the track, or null. The band edges sit at TRACK.from and TRACK.to. */
-export function trackPosition(value, low, high) {
-  if (![value, low, high].every(nz) || high <= low) return null;
-  const at = TRACK.from + ((value - low) / (high - low)) * (TRACK.to - TRACK.from);
-  return Math.round(Math.max(3, Math.min(97, at)) * 10) / 10;
-}
 
 const STATUS_WORD = { "below range": "Below range", "in range": "In range", "above range": "Above range", light: "Light", usual: "Usual", heavy: "Heavy" };
 // The unfavourable end of each reading. Green = inside the usual range, amber = the unfavourable side, grey = unusual but not a warning.
@@ -38,57 +24,25 @@ const range = (a, b) => {
   const whole = Number.isInteger(a) && Number.isInteger(b);
   return `${num(a, whole ? 0 : 1)} to ${num(b, whole ? 0 : 1)}`;
 };
-const NEEDS_HISTORY = "No range yet. It needs about two weeks of readings.";
 
-function reading(kind, label, value, unit, status, track, lines) {
-  return { kind, label, value, unit, status: status ? STATUS_WORD[status] : null, level: statusLevel(kind, status), track, lines: lines.filter(Boolean) };
+/** One fact beside the dial: short label, value with its unit, the status in words, and what a screen reader hears. */
+function reading(kind, label, name, value, status, note = null) {
+  const word = status ? STATUS_WORD[status] : null;
+  return { kind, label, value: value ?? "–", status: note || word || (value === null ? "No reading" : ""), level: statusLevel(kind, status), name: [name, value ?? "no reading", note, word && word.toLowerCase()].filter(Boolean).join(", ") };
 }
 
-function hrvReading(h) {
-  h = h || {};
-  const value = nz(h.avg_3night) ? h.avg_3night : h.last_night;
-  const status = h.status || rangeStatus(value, h.baseline_low, h.baseline_high);
-  const label = nz(h.avg_3night) ? "HRV, 3-night average" : "HRV, last night";
-  const hasRange = nz(h.baseline_low) && nz(h.baseline_high);
-  return reading("hrv", label, nz(value) ? num(value, Number.isInteger(value) ? 0 : 1) : "–", nz(value) ? "ms" : "", nz(value) ? status : null,
-    nz(value) && hasRange ? { pct: trackPosition(value, h.baseline_low, h.baseline_high) } : null,
-    [!nz(value) ? "No reading for this night." : null,
-      nz(h.avg_3night) && nz(h.last_night) ? `Last night ${num(h.last_night)} ms` : null,
-      nz(value) ? (hasRange ? `Your range ${range(h.baseline_low, h.baseline_high)} ms` : NEEDS_HISTORY) : null]);
+/** The four facts of one recovery object: HRV, resting heart rate, sleep, training load (any part may be null). */
+export function readings(rec) {
+  if (!rec) return [];
+  const h = rec.hrv || {}, r = rec.resting_hr || {}, sl = rec.sleep || {}, l = rec.load || {};
+  const avg = nz(h.avg_3night), hrv = avg ? h.avg_3night : h.last_night;
+  return [
+    reading("hrv", "HRV", avg ? "HRV, 3-night average" : "HRV, last night", nz(hrv) ? `${num(hrv, Number.isInteger(hrv) ? 0 : 1)} ms` : null, nz(hrv) ? h.status || rangeStatus(hrv, h.baseline_low, h.baseline_high) : null),
+    reading("rhr", "Resting HR", "Resting heart rate", nz(r.today) ? `${num(r.today)} bpm` : null, nz(r.today) ? r.status || rangeStatus(r.today, r.baseline_low, r.baseline_high) : null),
+    reading("sleep", "Sleep", "Sleep", nz(sl.duration_s) ? dur(sl.duration_s) : null, sl.status, nz(sl.score) ? `Score ${num(sl.score)}` : null),
+    reading("load", "Load", "Training load against usual", nz(l.ratio) ? `${num(l.ratio, 2)}×` : null, nz(l.ratio) ? l.status : null),
+  ];
 }
-
-function rhrReading(r) {
-  r = r || {};
-  const has = nz(r.today);
-  const hasRange = nz(r.baseline_low) && nz(r.baseline_high);
-  const status = r.status || rangeStatus(r.today, r.baseline_low, r.baseline_high);
-  return reading("rhr", "Resting heart rate", has ? num(r.today) : "–", has ? "bpm" : "", has ? status : null,
-    has && hasRange ? { pct: trackPosition(r.today, r.baseline_low, r.baseline_high) } : null,
-    [!has ? "No reading for this day." : null, has ? (hasRange ? `Your range ${range(r.baseline_low, r.baseline_high)} bpm` : NEEDS_HISTORY) : null]);
-}
-
-function sleepReading(sl) {
-  sl = sl || {};
-  const has = nz(sl.duration_s);
-  const needs = nz(sl.need_s) && sl.need_s > 0;
-  const quality = sl.quality ? humanize(sl.quality).toLowerCase() : "";
-  return reading("sleep", "Sleep", has ? dur(sl.duration_s) : "–", "", has || nz(sl.score) ? sl.status : null,
-    has && needs ? { pct: trackPosition(sl.duration_s, sl.need_s * SLEEP_BAND.low, sl.need_s * SLEEP_BAND.high) } : null,
-    [!has && !nz(sl.score) ? "No sleep recorded." : null,
-      nz(sl.score) ? `Score ${num(sl.score)}${quality ? `, ${quality}` : ""}` : null,
-      needs ? `Need ${dur(sl.need_s)}${nz(sl.duration_pct_of_need) ? `, you slept ${num(sl.duration_pct_of_need)}% of it` : ""}` : null]);
-}
-
-function loadReading(l) {
-  l = l || {};
-  const has = nz(l.ratio);
-  return reading("load", "Training load, last 10 days", has ? num(l.ratio, 2) : "–", has ? "× usual" : "", has ? l.status : null,
-    has ? { pct: trackPosition(l.ratio, LOAD_BAND.low, LOAD_BAND.high) } : null,
-    [!has ? "Not enough training history yet." : null, has ? `Usual range ${LOAD_BAND.low} to ${LOAD_BAND.high}` : null]);
-}
-
-/** The four readings of one recovery object (any part may be null). */
-export const readings = (rec) => (rec ? [hrvReading(rec.hrv), rhrReading(rec.resting_hr), sleepReading(rec.sleep), loadReading(rec.load)] : []);
 
 /** True when the object holds at least one real reading. */
 export const hasReadings = (rec) => !!rec && [rec.hrv?.avg_3night, rec.hrv?.last_night, rec.resting_hr?.today, rec.sleep?.duration_s, rec.sleep?.score, rec.load?.ratio].some(nz);
@@ -121,36 +75,51 @@ export function trendSeries(recDays, day, n = 14) {
     rhr: mk((r) => r.resting_hr?.today, (r) => r.resting_hr?.baseline_low, (r) => r.resting_hr?.baseline_high),
   };
 }
-/** One-line range text for a chart heading from the newest day that has a band, or "". */
+/** "usual 44 to 66 ms" for a chart heading from the newest day that has a band, or "". */
 export function bandText(s, unit) {
-  for (let i = s.lo.length - 1; i >= 0; i--) if (s.lo[i] !== null && s.hi[i] !== null) return `Your range ${range(s.lo[i], s.hi[i])} ${unit}`;
+  for (let i = s.lo.length - 1; i >= 0; i--) if (s.lo[i] !== null && s.hi[i] !== null) return `usual ${range(s.lo[i], s.hi[i])} ${unit}`;
   return "";
 }
 
-/** This week against last week: rows of { label, now, before } (strings), or null when the summary has no week block. */
-export function weekRows(acts) {
-  const a = acts?.this_week, b = acts?.last_week;
-  if (!a && !b) return null;
-  const pick = (w, f) => (w ? f(w) : "–");
-  return [
-    { label: "Workouts", now: pick(a, (w) => num(w.workouts)), before: pick(b, (w) => num(w.workouts)) },
-    { label: "Time", now: pick(a, (w) => dur(w.seconds)), before: pick(b, (w) => dur(w.seconds)) },
-    { label: "Training load", now: pick(a, (w) => num(w.load)), before: pick(b, (w) => num(w.load)) },
-  ];
-}
-export const weekIsEmpty = (acts) => !(acts?.this_week?.workouts || acts?.last_week?.workouts);
+const minutes = (a) => Math.round(actTime(a) / 60);
+/** Garmin records some climbs and the plan expects a tick: a recorded climb counts as the planned one. */
+const recorded = (it, acts) => it.kind === "climb" && acts.some((a) => /climb|bould/.test(a.type));
 
-/** One workout as a row: name, a line of numbers, and the Garmin type key for the badge. */
+/** Monday to Sunday for the board: what was done, and from today on what is still planned. null when there is nothing at all. */
+export function weekBoard(activities, plan, today) {
+  const monday = mondayOf(today);
+  const days = [...Array(7).keys()].map((i) => {
+    const date = addDays(monday, i);
+    const acts = (activities || []).filter((a) => a?.startTimeLocal && actDate(a) === date).sort((x, y) => x.startTimeLocal.localeCompare(y.startTimeLocal));
+    const items = (date >= today && plan?.days.find((d) => d.date === date)?.items) || [];
+    const left = items.filter((it) => !it.skipped && (!it.done || it.done.manual) && !recorded(it, acts));
+    const blocks = [
+      ...acts.map((a) => ({ type: a.type, minutes: minutes(a), done: true, name: humanize(a.type) })),
+      ...left.map((it) => ({ type: SCHEDULE_TYPE[it.kind], minutes: it.done?.minutes || it.minutes || 0, done: !!it.done, name: sessionTitle(it) })),
+    ];
+    const words = blocks.map((b) => `${b.name} ${b.minutes} minutes${b.done ? "" : ", planned"}`);
+    return { key: date, name: fmtDay(date, { weekday: "short" }), today: date === today, blocks, total: blocks.reduce((n, b) => n + b.minutes, 0), label: `${fmtDay(date)}: ${words.join("; ") || "rest"}` };
+  });
+  return days.some((d) => d.blocks.length) ? days : null;
+}
+
+/** "4h 39m done, 8h 24m last week", or "" without a week block. */
+export function weekLine(acts) {
+  const a = acts?.this_week, b = acts?.last_week;
+  return [a && `${dur(a.seconds || 0)} done`, b && `${dur(b.seconds || 0)} last week`].filter(Boolean).join(", ");
+}
+
+/** One workout as a row: name, a line of numbers, its time, and the Garmin type key for the badge. */
 export function workoutRow(a, stats, { withDate = false } = {}) {
   const st = stats?.[String(a.activityId)] || {};
-  const parts = [nz(actTime(a)) && actTime(a) > 0 ? dur(actTime(a)) : null, a.distance > 0 ? dist(a.distance) : null];
   const detail = [
-    nz(st.swim_pace_100m_s) ? `Pace ${dur(st.swim_pace_100m_s, "clock")} /100 m` : null,
-    nz(st.pace_s_per_km) && st.pace_s_per_km > 0 ? `Pace ${pace(1000 / st.pace_s_per_km)} ${paceUnit()}` : null,
-    nz(a.averageHR) ? `Average heart rate ${num(a.averageHR)} bpm` : null,
+    withDate ? fmtDay(actDate(a)) : null,
+    a.distance > 0 ? dist(a.distance) : null,
+    nz(st.swim_pace_100m_s) ? `${dur(st.swim_pace_100m_s, "clock")} /100 m` : null,
+    nz(st.pace_s_per_km) && st.pace_s_per_km > 0 ? `${pace(1000 / st.pace_s_per_km)} ${paceUnit()}` : null,
+    nz(a.averageHR) ? `${num(a.averageHR)} bpm` : null,
   ].filter(Boolean);
-  return { id: a.activityId ?? `${a.startTimeLocal}`, type: a.type, name: a.activityName || humanize(a.type) || "Workout", date: withDate ? actDate(a) : null,
-    meta: parts.filter(Boolean).join(", "), detail: detail.join(", ") };
+  return { id: a.activityId ?? `${a.startTimeLocal}`, type: a.type, name: a.activityName || humanize(a.type) || "Workout", time: actTime(a) > 0 ? dur(actTime(a)) : "", detail: detail.join(", ") };
 }
 
 /** Workouts on `day`, or (none) the newest earlier one. Works on any order of the list. */
@@ -161,20 +130,40 @@ export function workoutsFor(activities, day) {
   return { today: sameDay, latest: sameDay.length ? null : earlier[0] || null };
 }
 
-/** Today's sessions from the Schedule planner (never throws: a planner problem hides the card, nothing else). */
-export function todaysPlan(day, level) {
-  try {
-    const plan = buildSchedule({ state: schedState(), today: day });
-    const d = plan.days.find((x) => x.i === 0);
-    if (!d) return null;
-    const items = d.items.filter((it) => !it.skipped);
-    const need = items.filter((it) => !it.optional);
-    const line = planLine(level, {
-      required: need.length, remaining: need.filter((it) => !it.done).length,
-      hasHard: need.some((it) => !it.done && (it.hard || it.role === "quality" || String(it.kind).startsWith("lift"))),
-    });
-    return { items: items.map((it) => ({ kind: it.kind, title: sessionTitle(it), minutes: (it.done && it.done.minutes) || it.minutes || 0, done: !!it.done, optional: !!it.optional })), line };
-  } catch {
-    return null;
-  }
+/** Today's sessions that are not among the day's recorded workouts, and a line of advice. `plan` = state/plan.js; null without one. */
+export function todaysPlan(plan, level, acts = []) {
+  const d = plan?.days.find((x) => x.i === 0);
+  if (!d) return null;
+  const items = d.items.filter((it) => !it.skipped);
+  const isDone = (it) => !!it.done || recorded(it, acts);
+  const need = items.filter((it) => !it.optional), open = need.filter((it) => !isDone(it));
+  const line = planLine(level, { required: need.length, remaining: open.length, hasHard: open.some((it) => it.hard || it.role === "quality" || String(it.kind).startsWith("lift")) });
+  return {
+    items: items.filter((it) => (!it.done || it.done.manual) && !recorded(it, acts)).map((it) => ({ kind: it.kind, title: sessionTitle(it), minutes: it.done?.minutes || it.minutes || 0, done: !!it.done, optional: !!it.optional })),
+    line: level === "go" && open.length ? "" : line, // the verdict above already says "train as planned"
+  };
+}
+
+/** The verdict as a big closing sentence and the reason before it: "HRV is below your range." + "Take it easy." */
+export function splitVerdict(text) {
+  const parts = String(text || "").trim().split(/(?<=\.)\s+/).filter(Boolean);
+  return { say: parts.pop() || "", why: parts.join(" ") };
+}
+
+/** Which day the tab shows, with its recovery record: { dates, viewDay, rec }. */
+export function pickDay(d, wanted) {
+  const sum = d?.summary;
+  const recDays = Array.isArray(sum?.recovery_days) ? sum.recovery_days : [];
+  const dates = recDays.length ? recDays.map((r) => r.date) : (d?.days || []).filter(hasDayData).map((x) => x.date);
+  const viewDay = dates.includes(wanted) ? wanted : dates[dates.length - 1] || null;
+  const rec = recDays.find((r) => r.date === viewDay) || (sum?.recovery && sum.recovery.date === viewDay ? sum.recovery : null);
+  return { recDays, dates, viewDay, rec };
+}
+
+/** The header: weekday, date, and the field colour that follows the verdict. */
+export function todayHead(d, wanted) {
+  const { viewDay, rec } = pickDay(d, wanted);
+  if (!viewDay) return { title: "Today", sub: "", field: "unknown" };
+  const date = fmtDay(viewDay, { day: "numeric", month: "long" });
+  return { title: fmtDay(viewDay, { weekday: "long" }), sub: relDay(viewDay) === "Yesterday" ? `Yesterday, ${date}` : date, field: hasReadings(rec) ? verdictView(rec).level : "unknown" };
 }

@@ -2,7 +2,7 @@
 // Reads `summary.recovery_days` (facts per day) and the raw `days` rows (stages, breathing, charts).
 // Any piece can be null: every function returns null / [] instead of throwing.
 import { sleepNote } from "../../lib/today-copy.js";
-import { clockLocal, fmtDay } from "../../lib/util.js";
+import { clockLocal, fmtDay, humanize, num, relDay } from "../../lib/util.js";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const n = (v) => (isNum(v) ? v : null);
@@ -14,10 +14,10 @@ export const RANGES_SLEEP = [{ value: 14, label: "14 days" }, { value: 30, label
 export const RANGES_RHYTHM = [{ value: 14, label: "14 days" }, { value: 30, label: "30 days" }];
 
 export const STAGES = [
-  { key: "deep", label: "Deep", color: "--s1" },
-  { key: "light", label: "Light", color: "--s2" },
-  { key: "rem", label: "REM", color: "--s3" },
-  { key: "awake", label: "Awake", color: "--s4" },
+  { key: "deep", label: "Deep", color: "--st-deep" },
+  { key: "light", label: "Light", color: "--st-light" },
+  { key: "rem", label: "REM", color: "--st-rem" },
+  { key: "awake", label: "Awake", color: "--st-awake" },
 ];
 
 const days = (data) => (data && Array.isArray(data.days) ? data.days : []);
@@ -33,29 +33,32 @@ export function nightDates(data) {
 /** The selected night if it is in the list, else the newest one (null with no nights). */
 export const pickNight = (dates, wanted) => (dates.includes(wanted) ? wanted : dates[dates.length - 1] || null);
 
+// Bedtime and wake time as hours counted from the noon before, so a night never wraps around midnight (24 = 00:00, 30 = 06:00).
+function inHours(sl) {
+  if (!isNum(sl?.start) || !isNum(sl?.end) || sl.end <= sl.start) return { bed: null, wake: null };
+  const h = (sl.start / 3600000) % 24, bed = h < 12 ? h + 24 : h;
+  return { bed, wake: bed + (sl.end - sl.start) / 3600000 };
+}
+/** The hours the night bars span: whole hours around every night, at least 23:00 to 07:00. null without any times. */
+export function nightSpan(nights) {
+  const timed = nights.filter((x) => x.bed !== null);
+  return timed.length ? { from: Math.floor(Math.min(23, ...timed.map((x) => x.bed))), to: Math.ceil(Math.max(31, ...timed.map((x) => x.wake))) } : null;
+}
+
 const STRIP_TONE = { "below range": "warning", "in range": "good", "above range": "above" };
 
-/** The strip of recent nights: the newest `count` of `dates`, each { date, score, status, tone, label } (label = the button's name). */
+/** The strip of recent nights: the newest `count` of `dates`, each { date, score, status, bed, wake, tone, label } (label = the button's name). */
 export function stripNights(data, dates, count = 14) {
   const byDate = new Map(recDays(data).map((r) => [r.date, r]));
+  const raw = new Map(days(data).map((d) => [d.date, d.sleep]));
   return dates.slice(-count).map((date) => {
     const sl = byDate.get(date)?.sleep;
     const score = n(sl ? sl.score : null);
     const status = score !== null && sl.status in STRIP_TONE ? sl.status : null;
     const when = fmtDay(date);
-    return { date, score, status, tone: status ? STRIP_TONE[status] : "none", label: score === null ? `${when}, no sleep score` : `${when}, sleep score ${Math.round(score)}${status ? `, ${status}` : ""}` };
+    return { date, score, status, ...inHours(raw.get(date)), tone: status ? STRIP_TONE[status] : "none", label: score === null ? `${when}, no sleep score` : `${when}, sleep score ${Math.round(score)}${status ? `, ${status}` : ""}` };
   });
 }
-
-/** Where a value sits in a range, for the range indicator: the range fills the middle half of the scale. */
-export function rangeScale(value, low, high) {
-  if (![value, low, high].every(isNum) || high <= low) return null;
-  const w = high - low, min = low - w / 2, max = high + w / 2;
-  const at = (v) => Math.max(0, Math.min(1, (v - min) / (max - min)));
-  return { pos: at(value), lo: at(low), hi: at(high), clamped: value < min || value > max };
-}
-
-const STATUS_HRV = { "in range": "within", "below range": "below", "above range": "above" };
 
 function hrvModel(rec, day) {
   const h = rec && rec.hrv, raw = day && day.hrv;
@@ -68,7 +71,6 @@ function hrvModel(rec, day) {
     last, avg3, nights: h ? h.nights_used || 0 : 0, low: hasBand ? low : null, high: hasBand ? high : null,
     source: hasBand ? h.baseline_source : null, status: hasBand && h && h.status ? h.status : null,
     focus, focusIsAvg: avg3 !== null,
-    scale: hasBand ? rangeScale(focus, low, high) : null,
     weekly: n(h ? h.weekly_avg : null) ?? n(raw ? raw.weekly : null),
     garmin: (h && h.garmin_status) || (raw && raw.status) || null,
     high5: n(raw ? raw.high5 : null),
@@ -83,7 +85,6 @@ function rhrModel(rec, day) {
   return {
     today, mean: n(r ? r.baseline_mean : null), low: hasBand ? low : null, high: hasBand ? high : null,
     diff: n(r ? r.diff : null), status: hasBand && r && r.status ? r.status : null,
-    scale: hasBand ? rangeScale(today, low, high) : null,
   };
 }
 
@@ -183,30 +184,21 @@ export function consistencyModel(data, range) {
   };
 }
 
-export const NEEDS_HISTORY = "Needs 4 weeks of data for a range.";
+/** The line under a measurement: status, a second fact, the usual range. "In range, last night 56, usual 44 to 66" */
+const note = (...parts) => { const s = parts.filter(Boolean).join(", "); return s ? s[0].toUpperCase() + s.slice(1) : ""; };
+const usual = (x) => (x.low ? `usual ${Math.round(x.low)} to ${Math.round(x.high)}` : "needs 4 weeks of data for a range");
 
-/** Plain-English lines. Every string on the tab that depends on data is made here (and tested). */
-export function hrvCopy(h) {
-  if (h.focus === null) return { headline: "No HRV reading for this night.", detail: "" };
-  const who = h.focusIsAvg ? "Your 3-night average" : "Last night's reading";
-  if (!h.low) return { headline: `${who} is ${Math.round(h.focus)} ms.`, detail: NEEDS_HISTORY };
-  const range = `${Math.round(h.low)} to ${Math.round(h.high)} ms`;
-  const k = STATUS_HRV[h.status];
-  if (k === "below") return { headline: `${who} is below your usual range of ${range}.`, detail: "" };
-  if (k === "above") return { headline: `${who} is above your usual range of ${range}.`, detail: "" };
-  if (k === "within") return { headline: `${who} is within your usual range of ${range}.`, detail: "" };
-  return { headline: `Your usual range is ${range}.`, detail: "" };
+export function hrvNote(h) {
+  if (h.focus === null) return "No reading for this night";
+  return note(statusWord("hrv", h.status)?.[0], h.focusIsAvg && h.last !== null && `last night ${Math.round(h.last)}`, usual(h));
+}
+export function rhrNote(r) {
+  if (r.today === null) return "No reading for this day";
+  return note(statusWord("rhr", r.status)?.[0], r.mean !== null && `average ${num(r.mean, 1)}`, usual(r));
 }
 
-export function rhrCopy(r) {
-  if (r.today === null) return { headline: "No resting heart rate for this day.", detail: "" };
-  if (!r.low) return { headline: `Resting heart rate is ${Math.round(r.today)} bpm.`, detail: NEEDS_HISTORY };
-  const range = `${Math.round(r.low)} to ${Math.round(r.high)} bpm`;
-  const diff = r.diff === null || r.diff === 0 ? "" : `${Math.abs(Math.round(r.diff * 10) / 10)} bpm ${r.diff > 0 ? "above" : "below"} your average.`;
-  if (r.status === "above range") return { headline: `Higher than your usual range of ${range}.`, detail: diff };
-  if (r.status === "below range") return { headline: `Lower than your usual range of ${range}.`, detail: diff };
-  return { headline: `Within your usual range of ${range}.`, detail: diff };
-}
+/** "Score 78, fair" for the line under the time asleep. */
+export const scoreLine = (sl) => (sl.score === null ? "" : `Score ${num(sl.score)}${sl.quality ? `, ${humanize(sl.quality).toLowerCase()}` : ""}.`);
 
 /** Status word and colour level for the HRV and resting-HR statuses. */
 export function statusWord(kind, status) {
@@ -222,3 +214,12 @@ export const FACTOR_LABELS = { totalDuration: "Duration", deepPercentage: "Deep 
 
 export { isolated, withAlpha } from "../../lib/util.js";
 
+
+/** The header: which night, and from when to when. */
+export function recoveryHead(data, wanted) {
+  const date = pickNight(nightDates(data), wanted);
+  if (!date) return { title: "Recovery", sub: "" };
+  const sl = days(data).find((d) => d.date === date)?.sleep;
+  const at = (ms) => clockLocal(ms).replace(/^(\d):/, "0$1:");
+  return { title: dayLabel(relDay(date), fmtDay(date)), sub: isNum(sl?.start) && isNum(sl?.end) ? `${at(sl.start)} to ${at(sl.end)}` : "" };
+}

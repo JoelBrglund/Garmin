@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { useData } from "./helpers.mjs";
 import { setData } from "../src/lib/state.js";
 import {
-  clockMin, consistencyModel, hrvCopy, hrvSeries, isolated, withAlpha, nightDates, nightModel, pickNight, rangeScale, rhrCopy, rhrSeries, sleepTrend, statusWord, stripNights,
+  clockMin, consistencyModel, hrvNote, hrvSeries, isolated, withAlpha, nightDates, nightModel, nightSpan, pickNight, recoveryHead, rhrNote, rhrSeries, sleepTrend, statusWord, stripNights,
 } from "../src/tabs/recovery/model.js";
 
 const day = (date, extra = {}) => ({ date, rhr: 52, hrv: { avg: 55, low: 44, high: 66 }, sleep: { score: 80, total: 27000, deep: 4000, light: 15000, rem: 8000, awake: 1800, needMinutes: 480 }, ...extra });
@@ -23,14 +24,6 @@ test("night dates come from the summary, else from raw days", () => {
   assert.equal(pickNight([], null), null);
 });
 
-test("rangeScale puts the range in the middle half", () => {
-  const r = rangeScale(55, 44, 66);
-  assert.ok(Math.abs(r.lo - 0.25) < 1e-9 && Math.abs(r.hi - 0.75) < 1e-9 && Math.abs(r.pos - 0.5) < 1e-9);
-  assert.equal(rangeScale(500, 44, 66).pos, 1);
-  assert.equal(rangeScale(null, 44, 66), null);
-  assert.equal(rangeScale(5, 10, 10), null);
-});
-
 test("nightModel merges summary and raw day", () => {
   const m = nightModel(data, "2026-12-02");
   assert.equal(m.sleep.total, 28013);
@@ -45,30 +38,35 @@ test("nightModel never throws on missing pieces", () => {
   assert.equal(nightModel(null, null), null);
   const bare = nightModel({ days: [{ date: "2026-12-02" }], summary: null }, "2026-12-02");
   assert.equal(bare.empty, true);
-  assert.equal(bare.hrv.scale, null);
   const noBand = nightModel({ days: [day("2026-12-02")], summary: { recovery_days: [rec("2026-12-02", { hrv: { last_night: 50, avg_3night: null, nights_used: 1, baseline_low: null, baseline_high: null, status: null } })] } }, "2026-12-02");
   assert.equal(noBand.hrv.low, null);
   assert.equal(noBand.hrv.focus, 50);
   assert.equal(noBand.hrv.focusIsAvg, false);
 });
 
-test("copy: plain sentences for each case", () => {
+test("notes: status, a second fact and the usual range on one line", () => {
   const m = nightModel(data, "2026-12-02");
-  assert.match(hrvCopy(m.hrv).headline, /within your usual range of 44 to 66 ms/);
-  assert.match(hrvCopy({ ...m.hrv, status: "below range" }).headline, /below your usual range/);
-  assert.match(hrvCopy({ ...m.hrv, low: null, high: null }).detail, /Needs 4 weeks of data for a range/);
-  assert.match(hrvCopy({ ...m.hrv, focus: null }).headline, /No HRV reading/);
-  assert.match(rhrCopy({ ...m.rhr, status: "above range" }).headline, /Higher than your usual range of 50 to 53 bpm/);
-  assert.match(rhrCopy({ ...m.rhr, low: null }).detail, /Needs 4 weeks/);
+  assert.equal(hrvNote(m.hrv), "In range, last night 56, usual 44 to 66");
+  assert.match(hrvNote({ ...m.hrv, status: "below range" }), /^Below range, /);
+  assert.match(hrvNote({ ...m.hrv, low: null, high: null }), /needs 4 weeks of data for a range$/);
+  assert.equal(hrvNote({ ...m.hrv, focus: null }), "No reading for this night");
+  assert.equal(rhrNote({ ...m.rhr, status: "above range" }), "Higher than usual, average 51.6, usual 50 to 53");
+  assert.match(rhrNote({ ...m.rhr, low: null }), /needs 4 weeks/);
   assert.deepEqual(statusWord("rhr", "above range"), ["Higher than usual", "warning"]);
   assert.deepEqual(statusWord("hrv", "below range"), ["Below range", "warning"]);
   assert.equal(statusWord("hrv", null), null);
 });
 
-test("copy has no banned punctuation", () => {
-  const m = nightModel(data, "2026-12-02");
-  const all = [hrvCopy(m.hrv), rhrCopy(m.rhr), hrvCopy({ ...m.hrv, status: "above range" })].flatMap((c) => [c.headline, c.detail]).join(" ");
-  assert.doesNotMatch(all, /[!→·—]/);
+test("night bars: hours never wrap at midnight, and the span covers every night", () => {
+  const at = (s) => Date.parse(s);
+  const d = { ...data, days: [day("2026-12-01", { sleep: { start: at("2026-11-30T23:30:00Z"), end: at("2026-12-01T07:00:00Z") } }), day("2026-12-02", { sleep: { start: at("2026-12-02T01:15:00Z"), end: at("2026-12-02T08:30:00Z") } })] };
+  useData(d);
+  const n = stripNights(d, ["2026-12-01", "2026-12-02"]);
+  assert.deepEqual(n.map((x) => [x.bed, x.wake]), [[23.5, 31], [25.25, 32.5]]);
+  assert.deepEqual(nightSpan(n), { from: 23, to: 33 });
+  assert.equal(nightSpan(stripNights(data, ["2026-12-01"])), null);
+  assert.deepEqual(recoveryHead(d, "2026-12-02").sub, "01:15 to 08:30");
+  assert.deepEqual(recoveryHead(null, null), { title: "Recovery", sub: "" });
 });
 
 test("series: windows end at the selected night; band falls back to the flat range", () => {

@@ -1,6 +1,12 @@
-.picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.picker button { width: 44px; height: 44px; border-radius: 14px; border: 0; background: var(--surface-2); font-size: 1.25rem; line-height: 1; }
+/* The row lets taps through (on Today the corner facts reach under it); only the buttons take them. */
+.picker { display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.picker button { pointer-events: auto; flex: none; width: 44px; height: 44px; border-radius: var(--r-ctl); border: 0; background: transparent; display: grid; place-items: center; }
+.picker > button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .picker button:disabled { opacity: 0.35; }
-.day { text-align: center; font: 600 1.25rem/1.1 var(--font-display); letter-spacing: 0.01em; }
-@media (hover: hover) and (pointer: fine) { .picker button:not(:disabled):hover { background: var(--surface-3); } }
+.picker > button:first-child { margin-left: -10px; }
+.picker > button:last-child { margin-right: -10px; }
+.mid { flex: 1 1 auto; min-width: 0; }
+.atEnd .mid { order: -1; }
+.atEnd > button:first-child { margin-left: 0; }
+@media (hover: hover) and (pointer: fine) { .picker button:not(:disabled):hover { background: var(--hover); } }
 .picker button:active { background-color: var(--press); }

@@ -39,18 +39,19 @@ Without a summary (`null`) the planner uses the standard week and the fallback t
 
 ## Layout (top to bottom)
 
-1. **Training plan**: tiles (cardio load planned with a thin bar against the target, training time), the **week strip** (the one memorable element: seven columns with weekday, date numeral, a badge per session, a load bar and number; today ringed in chalk; ringed badge = done, dimmed = skipped; each column jumps to and focuses its day), the goal segment (Improve, Maintain, Recover; a dot marks the suggested goal), and "Suggested now ... Switch to X" when the suggestion differs. An "Easier week" chip sits by the title.
+0. **Header** (`scheduleHead`): "Next 7 days", planned time and cardio load against the target ("Easier week" in front when it is one).
+1. **The field:** the goal (Improve, Maintain, Recover; a dot marks the suggested one, with "Switch to X" when it differs) and the week as a board (`weekDays`, `components/Board.jsx`): a block per session, height by minutes, filled when done, faded when skipped. Each day is a button that jumps to and focuses its section.
 2. **Worth a look**: only when the planner has a warning (a `Banner`).
-3. **Seven day sections**: weekday in the display face, date, "Today" pill, Add. Today is the raised card (spans both columns from 1100 px). One row per session: badge, title (ellipsis), status chip (Done, Skipped, Optional; a check only on phones), minutes, and a "More options" button (Move, Remove for standard sessions; Skip for extra cardio; Restore for skipped; Mark not done for a ticked climb). Climbing shows a native `select` for the length (90 to 240 min, 15 min steps, `aria-label` "Climbing length, N minutes", focus kept after the change) and a Mark done button (a check on phones).
+3. **Seven day sections**: weekday, date, Add. One row per session: badge, title, status chip (Done, Skipped, Optional; a check only on phones), minutes, and a "More options" button (Move, Remove for standard sessions; Skip for extra cardio; Restore for skipped; Mark not done for a ticked climb). Climbing shows a native `select` for the length (90 to 240 min, 15 min steps, `aria-label` "Climbing length, N minutes", focus kept after the change) and a check button named "Mark done".
 4. **Last 7 days** (fold): done and missed counts, rows with status; a missed row offers Skip, Mark done (climbing) and "Add on Sat" for recent swims and lifts; a done climb has its length picker.
 5. **Reset plan** (fold, `How.jsx`): only the "Reset to the standard week" button. The "How the plan is made" notes, the goal sentences (`SCH.text`) and `plan.why` were cut on 2026-12-03.
 6. **Google Calendar** (fold, `CalendarCard.jsx`, unchanged): every save goes through `schedSave()`, which calls `calendarSyncSoon("edit")`.
 
-Two columns from 1100 px (the summary is capped at 760 px; days sit in two columns). Add and Move are `Sheet`s (focus trap, Escape, focus back to the opener).
+The days sit in two columns from 1180 px. Add and Move are `Sheet`s (focus trap, Escape, focus back to the opener).
 
 ## State
 
-localStorage key `garmin-schedule-v1`, same shape as before (`goal, moves, done, skip, custom, improveSince, capSince`); loading fills missing fields, falls back for an unknown goal or broken JSON, and drops entries older than 14 days. `tests/schedule-state.test.mjs` pins the key, the shape, an old saved plan and the edits (`lib/schedule-actions.js`: `setGoal`, `toggleSkip`, `toggleDone`, `setClimbLength`, `resetWeek`, `catchUp`, `trackProgress`, plus the old move/add/remove). The tab redraws through a tab-local counter (`state.js`, `edit()`), because localStorage is not reactive.
+localStorage key `garmin-schedule-v1`, same shape as before (`goal, moves, done, skip, custom, improveSince, capSince`); loading fills missing fields, falls back for an unknown goal or broken JSON, and drops entries older than 14 days. `tests/schedule-state.test.mjs` pins the key, the shape, an old saved plan and the edits (`lib/schedule-actions.js`: `setGoal`, `toggleSkip`, `toggleDone`, `setClimbLength`, `resetWeek`, `catchUp`, `trackProgress`, plus the old move/add/remove). The tab redraws through a counter in `state/plan.js` (`edit()`), which Today's board and the header follow too, because localStorage is not reactive.
 
 ## Decisions
 
@@ -65,6 +66,5 @@ localStorage key `garmin-schedule-v1`, same shape as before (`goal, moves, done,
 
 ## Open issues
 
-- `Button` has `min-height: 36px`; local rules (`.menu .act`, `.row > .tick`) raise it to 44 px. The shared button should do it for fine pointers too.
 - After Move the sheet closes and focus returns to the old "More" button, which is gone; focus lands on the page. The destination day could take focus.
 - The `#demo-hevy` preview is not ported (see strength.md).

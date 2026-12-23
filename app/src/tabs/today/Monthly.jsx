@@ -1,7 +1,6 @@
 // The monthly summary: a sheet that opens by itself once on the first open during days 1 to 3 of a month, and a button on
 // Today for those days. All numbers come from `summary.monthly` (Python); this file only draws them.
 import { useEffect } from "preact/hooks";
-import { Button } from "../../components/Button.jsx";
 import { openSheet } from "../../components/Sheet.jsx";
 import { Tile, Tiles } from "../../components/Tile.jsx";
 import { gapNote, markSeen, monthlyDue, monthlyRows, monthlyShown, readSeen } from "../../lib/monthly.js";
@@ -37,5 +36,5 @@ export function MonthlyEntry({ monthly }) {
     open(monthly);
   }, [key]);
   if (!monthlyShown(localToday(), monthly)) return null;
-  return <div class={s.entry}><Button onClick={() => open(monthly)}>{monthly.label} summary</Button></div>;
+  return <button type="button" class={s.entry} onClick={() => open(monthly)}><b>{monthly.label} summary</b><span>Open</span></button>;
 }

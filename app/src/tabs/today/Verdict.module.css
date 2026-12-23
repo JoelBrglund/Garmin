@@ -1,0 +1,17 @@
+/* The facts sit in the four corners beside the round dial and reach a little into its box; at larger text sizes that overlap closes. */
+.around { margin-top: 24px; --lap: min(0px, 2.125rem - 68px); }
+.facts { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.facts:first-child { margin-bottom: var(--lap); }
+.facts:last-child { margin-top: var(--lap); }
+.fact { pointer-events: auto; display: flex; flex-direction: column; min-width: 44px; padding: 0; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 0.9375rem; line-height: 1.27; }
+.fact:last-child { text-align: right; align-items: flex-end; }
+.fact b { font-size: 1.5rem; line-height: 1.17; font-weight: 700; letter-spacing: -0.01em; }
+.status::first-letter { text-transform: lowercase; }
+.off .status { font-weight: 700; color: var(--on); }
+.score { font-size: 48cqw; font-weight: 700; line-height: 1; letter-spacing: -0.05em; margin-right: 0.05em; }
+.long { font-size: 36cqw; }
+.word { font-size: min(1.5rem, 14cqw); font-weight: 700; line-height: 1.15; max-width: 62cqw; }
+.say { margin: 24px 0 0; font: 700 min(2.125rem, 12vw)/1.12 var(--font); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.why { margin: 8px 0 0; }
+@media (max-width: 359px) { .around { --lap: min(0px, 2.125rem - 54px); } }
+@media (hover: hover) and (pointer: fine) { .fact:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } }

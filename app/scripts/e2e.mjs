@@ -110,8 +110,8 @@ for (const width of [390, 1280]) {
   const { ctx, page } = await newPage({}, width);
   await unlock(page);
   await waitApp(page);
-  const sidebar = await page.evaluate(() => getComputedStyle(document.querySelector("nav")).position === "fixed" && document.querySelector("nav").getBoundingClientRect().width < 400 && document.querySelector("nav").getBoundingClientRect().height > 400);
-  ok(sidebar === (width >= 900), `${width}px: navigation is a ${width >= 900 ? "sidebar" : "bottom bar"}`);
+  const onTop = await page.evaluate(() => getComputedStyle(document.querySelector("nav")).position === "static" && document.querySelector("nav").getBoundingClientRect().top < 100);
+  ok(onTop === (width >= 900), `${width}px: navigation is a ${width >= 900 ? "row at the top" : "bottom bar"}`);
   for (const [id, label] of TABS) {
     await page.click(`nav button[data-tab="${id}"]`);
     ok((await title(page)) === label && (await page.getAttribute(`nav button[data-tab="${id}"]`, "aria-current")) === "page", `${width}px: click opens ${label}`);

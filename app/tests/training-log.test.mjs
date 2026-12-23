@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { fixture, tinyData, useData } from "./helpers.mjs";
-import { filterActs, groupByWeek, keyStats, periodTotals, rowModel, sheetModel, statsOf, typeCounts, weekLabel, weeklyHours, weeklyLoad, zoneRows } from "../src/tabs/training/log-model.js";
+import { loadBySport, filterActs, groupByWeek, keyStats, periodTotals, rowModel, sheetModel, statsOf, typeCounts, weekLabel, weeklyHours, weeklyLoad, zoneRows } from "../src/tabs/training/log-model.js";
 
 const read = (f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
 const SUM = JSON.parse(read("./fixtures/training-summary.json"));
@@ -155,17 +155,13 @@ describe("detail sheet", () => {
   });
 });
 
-describe("glance layout CSS", () => {
-  const css = read("../src/tabs/training/Glance.module.css");
-  test("two large tiles sit side by side from 340 px and a lone one spans the row", () => {
-    assert.match(css, /@media \(min-width: 340px\)[^@]*repeat\(2,[^@]*\.tile:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
-    assert.doesNotMatch(css, /auto-fit|auto-fill/);
+describe("loadBySport", () => {
+  test("eight weeks, split by sport, parts add up to the week's load", () => {
+    const d = data(), m = loadBySport(d.summary, d.activities);
+    assert.equal(m.weeks.length, 8);
+    assert.ok(m.sports.length > 1);
+    for (const w of m.weeks) assert.ok(Math.abs(w.parts.reduce((n, p) => n + p.load, 0) - w.load) < 2, w.date);
+    assert.equal(m.max, Math.max(...m.weeks.map((w) => w.load)));
   });
-  test("the other figures are plain rows: no card border, fill or radius", () => {
-    const row = css.match(/\.row \{[^}]*\}/)[0];
-    assert.match(row, /border: 0/);
-    assert.match(row, /background: none/);
-    assert.doesNotMatch(row, /radius/);
-    assert.match(row, /min-height: 44px/);
-  });
+  test("null without any load", () => assert.equal(loadBySport(null, []), null));
 });

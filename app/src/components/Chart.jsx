@@ -8,13 +8,13 @@
 // kind "line" (default): series = [{ label, values, color, mode: "line" | "dots", connect, format }]
 //   mode "dots" draws each value as a dot (single readings); "line" joins them. Lines show dots only where a reading has
 //   no neighbour (a line cannot draw it), or on every point with `dots`. `connect` joins across gaps.
-//   band={{ lows, highs }}: a flat tinted range (for example the usual HRV range) in the first line's colour.
+//   band={{ lows, highs }}: a flat range (for example the usual HRV range) in the --band colour.
 //   area: a very light flat fill under the first line. invert: a smaller number is better (pace), so the axis runs down.
 //   yIncrs: allowed gaps between y ticks (for example [0.5, 1, 2] hours for clock times).
 //   marks: [{ x: "2026-12-01", kind, label }]: small neutral ticks along the bottom of the plot for days worth a note (a hard
 //   session, a poor night). Each kind gets its own lane and shape (first kind a tick, second a dot), shows in the hover
 //   readout, in a "Notes" column of the table, and in a tiny key under the chart. Pass a memoised array; line charts only.
-//   endLabel (default on): a dot and the value at the latest reading.
+//   endLabel (default on): a dot and the value at the latest reading; "dot" leaves the value out (the heading shows it).
 // kind "bars": one series, one bar per date (weeks).
 // kind "stack": series from the bottom stage up, values added on top of each other (hours of sleep stages).
 // tableCols: replaces the table columns ([{ label, values, format }]); readout(i): replaces the hover text.
@@ -28,8 +28,7 @@ import s from "./Chart.module.css";
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const DAY = 86400;
-const SYSTEM_FONT = "system-ui, -apple-system, sans-serif";
-const NUM_FONT = '"Barlow Condensed", system-ui, sans-serif';
+const FONT = '"Familjen Grotesk", system-ui, sans-serif';
 const dateAxis = (_u, splits) => splits.map((v) => new Date(v * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
 const lastIdx = (vals) => { for (let i = vals.length - 1; i >= 0; i--) if (isNum(vals[i])) return i; return -1; };
 
@@ -50,7 +49,7 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
   const bg = tok("--bg") || "black", text = tok("--text"), axis = tok("--axis"), muted = tok("--muted"), grid = tok("--grid");
   const main = Math.max(0, series.findIndex((x) => x.mode !== "dots"));
   const mainColor = tok(series[main].color || "--s1");
-  const font = `${px}px ${SYSTEM_FONT}`;
+  const font = `${px}px ${FONT}`;
   const steps = xs.slice(1).map((x, i) => x - xs[i]).filter((d) => d > 600);
   const step = steps.length ? Math.min(...steps) : DAY;
 
@@ -72,7 +71,7 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
       return o;
     });
     if (band) {
-      const edge = { stroke: axis, width: 1, dash: [3, 4], spanGaps: true, points: { show: false } };
+      const edge = { stroke: "transparent", width: 0, spanGaps: true, points: { show: false } };
       uSeries.push({ ...edge, label: "Range low" }, { ...edge, label: "Range high" });
     }
     scaleY = (_u, min, max) => {
@@ -105,7 +104,7 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
     series: [{}, ...uSeries],
     bands: [], hooks: {},
   };
-  if (band) opts.bands.push({ series: [uSeries.length, uSeries.length - 1], fill: withAlpha(mainColor, 0.16) });
+  if (band) opts.bands.push({ series: [uSeries.length, uSeries.length - 1], fill: tok("--band") });
   if (kind === "line" && endLabel) {
     opts.hooks.draw = [(u) => {
       const v = series[main].values, i = lastIdx(v);
@@ -115,7 +114,8 @@ function build({ el, kind, series, band, xs, width, height, invert, yMax, yIncrs
       ctx.save();
       ctx.beginPath(); ctx.arc(x, y, 5.5 * r, 0, Math.PI * 2);
       ctx.fillStyle = mainColor; ctx.fill(); ctx.lineWidth = 2 * r; ctx.strokeStyle = bg; ctx.stroke();
-      ctx.font = `700 ${px * 1.3 * r}px ${NUM_FONT}`; ctx.fillStyle = text; ctx.textAlign = "right";
+      if (endLabel === "dot") { ctx.restore(); return; }
+      ctx.font = `700 ${px * 1.3 * r}px ${FONT}`; ctx.fillStyle = text; ctx.textAlign = "right";
       const above = y - px * 1.8 * r > u.bbox.top;
       ctx.textBaseline = above ? "bottom" : "top";
       ctx.lineJoin = "round"; ctx.lineWidth = 4 * r; ctx.strokeStyle = bg; // page-coloured outline keeps the number readable over the line

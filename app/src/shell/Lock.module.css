@@ -1,12 +1,13 @@
-/* the old style.css (removed, in git history) section 4 */
-.lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
-.card { width: 100%; max-width: 380px; padding: 0; display: grid; gap: 14px; text-align: center; }
-.card h1 { font-size: 2rem; }
+/* The lock screen is one whole field. */
+.lock { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; justify-items: center; padding: 24px 16px; }
+.card { width: 100%; max-width: 380px; display: grid; gap: 14px; }
 .card p { margin: 0; }
-.icon { margin: 0 auto 4px; border-radius: 18px; }
-.card input[type="password"] { font-size: 1rem; min-height: 52px; padding: 12px 16px; border-radius: var(--r-ctl); border: 1px solid var(--axis); background: var(--page); color: var(--text); width: 100%; }
-.check { display: flex; gap: 10px; align-items: center; justify-content: center; color: var(--text-2); font-size: 0.9375rem; min-height: 44px; }
-.check input { width: 20px; height: 20px; accent-color: var(--text); }
-.submit { background: var(--text); color: var(--ink); border: 0; border-radius: var(--r-ctl); min-height: 52px; padding: 12px; font-weight: 650; font-size: 1rem; }
+.icon { margin: 0 0 6px -4px; border-radius: 16px; }
+.card input[type="password"] { font: inherit; min-height: 52px; padding: 12px 16px; border-radius: var(--r-ctl); border: 0; background: var(--text); color: var(--field); width: 100%; }
+.card input[type="password"]::placeholder { color: var(--field); opacity: 0.8; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--on); }
+.submit { background: var(--on); color: var(--field); border: 0; border-radius: var(--r-ctl); min-height: 52px; padding: 12px; font-weight: 700; }
 .submit:disabled { opacity: 0.6; }
-@media (hover: hover) and (pointer: fine) { .submit:hover:not(:disabled) { opacity: 0.88; } }
+@media (hover: hover) and (pointer: fine) { .submit:hover:not(:disabled) { background: var(--text); } }
+@media (forced-colors: active) { .submit, .card input[type="password"] { border: 1px solid CanvasText; } }

@@ -3,7 +3,7 @@
 //   npm run build && PYTHON=... node scripts/e2e-training.mjs [--shots DIR]
 // For each fixture variant (full, no-swims, no-weight, no-running, short-history, no-activities, bare, no-summary) and width
 // (390, 320, 1280): opens the tab, then checks no console errors, no sideways scroll (also at 200 % text), controls >= 44 px,
-// axe, and keeps a full-page screenshot. Also: the large glance tiles fill their row, the rest are plain rows, the sheet traps focus, filters work.
+// axe, and keeps a full-page screenshot. Also: the sheet traps focus, filters work.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -88,19 +88,6 @@ async function open(variant, width, extra = {}) {
 }
 
 
-async function covered(page) { // every row of the glance grid starts at the left edge and ends at the right edge
-  return page.evaluate(() => {
-    const grid = document.querySelector('[data-testid="glance-grid"]');
-    if (!grid) return [];
-    const g = grid.getBoundingClientRect();
-    const rows = new Map();
-    [...grid.children].forEach((t) => { const b = t.getBoundingClientRect(); const k = Math.round(b.top); (rows.get(k) || rows.set(k, []).get(k)).push(b); });
-    const bad = [];
-    rows.forEach((r) => { const l = Math.min(...r.map((b) => b.left)), rt = Math.max(...r.map((b) => b.right)); if (Math.abs(l - g.left) > 1 || Math.abs(rt - g.right) > 1) bad.push(`row of ${r.length}: ${Math.round(l - g.left)}..${Math.round(rt - g.right)}`); });
-    return bad;
-  });
-}
-
 for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-history", "no-activities", "bare", "no-summary"]) {
   dataEnc = JSON.stringify(await encryptJson(variantData(variant)));
   for (const width of [390, 320, 1280]) {
@@ -113,10 +100,9 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
     ok(tiny.length === 0, `${tag}: no text under 12 px${tiny.length ? ` (${tiny.join(", ")})` : ""}`);
     const text = await page.textContent("#view");
     ok(!/NaN|undefined|null|Infinity/.test(text), `${tag}: no NaN or undefined in the text`);
-    const tiles = await page.locator('[data-testid="glance-tile"]').count();
-    const expect = { full: 7, "no-swims": 5, "no-weight": 6, "no-running": null, "short-history": null, "no-activities": null, bare: 0, "no-summary": null }[variant];
-    if (expect !== null) ok(tiles === expect, `${tag}: ${expect} glance tiles (${tiles})`);
-    if (await page.locator('[data-testid="glance-grid"]').count()) ok((await covered(page)).length === 0, `${tag}: large glance tiles fill their row (${tiles} tiles)`);
+    const tiles = await page.locator('[data-testid="fitness-row"]').count();
+    const expect = { full: 6, "no-swims": 4, "no-weight": 5, "no-running": null, "short-history": null, "no-activities": null, bare: 0, "no-summary": null }[variant];
+    if (expect !== null) ok(tiles === expect, `${tag}: ${expect} fitness rows (${tiles})`);
     if (variant === "full") {
       ok((await page.locator('#view [data-testid="activity-row"]').count()) >= 3, `${tag}: log rows drawn (this week open)`);
       ok((await page.locator("#view canvas").count()) === 0, `${tag}: charts are in closed folds (hours, weekly load)`);
@@ -140,7 +126,6 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
       ok(await noSideways(page), `${tag}: no sideways scroll at 200% text`);
       const rowOver = await page.evaluate(() => [...document.querySelectorAll('[data-testid="activity-row"]')].filter((r) => r.scrollWidth > r.clientWidth + 1).length);
       ok(rowOver === 0, `${tag}: log rows do not overflow at 200% text`);
-      ok((await covered(page)).length === 0, `${tag}: glance grid has no hole at 200% text`);
       await page.screenshot({ path: path.join(SHOTS, `training-${variant}-${width}-200pct.png`), fullPage: true });
       await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
     }
@@ -151,21 +136,6 @@ for (const variant of ["full", "no-swims", "no-weight", "no-running", "short-his
 
 /* behaviour on the full fixture */
 dataEnc = JSON.stringify(await encryptJson(variantData("full")));
-for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side from 340 px, a lone one spans the row; rows have no card
-  const { ctx, page } = await open("full", width);
-  const lay = await page.evaluate(() => {
-    const g = document.querySelector('[data-testid="glance-grid"]');
-    const [a, b] = [...g.children].map((e) => e.getBoundingClientRect());
-    const row = document.querySelector('[data-testid="glance-list"] button');
-    const cs = getComputedStyle(row);
-    return { sideBySide: Math.abs(a.top - b.top) < 1, rowBorder: cs.borderLeftWidth, rowFill: cs.backgroundColor };
-  });
-  ok(lay.sideBySide === (width >= 340), `glance: large tiles ${width >= 340 ? "side by side" : "stacked"} at ${width}px`);
-  ok(lay.rowBorder === "0px" && lay.rowFill === "rgba(0, 0, 0, 0)", `glance: rows have no card border or fill at ${width}px`);
-  await page.evaluate(() => document.querySelector('[data-testid="glance-grid"]').lastElementChild.remove());
-  ok((await covered(page)).length === 0, `glance: a lone large tile spans the row at ${width}px`);
-  await ctx.close();
-}
 {
   const { ctx, page, problems } = await open("full", 390);
   // filter chips
@@ -187,7 +157,7 @@ for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side fr
   ok((await older.locator('[data-testid="activity-row"]:visible').count()) > 0, "older weeks: rows after opening one week");
   const wk = page.locator("details[id^=tr-wk-]");
   ok((await wk.first().getAttribute("open")) !== null && (await wk.nth(1).getAttribute("open")) === null, "log: this week open, last week closed");
-  ok((await page.locator('[data-testid="answer"]').count()) === 1 && /Estimate/.test(await page.textContent('[data-testid="answer"]')) && /usual/.test(await page.textContent('[data-testid="answer-ratio"]')), "answer block: verdict, Estimate and the load ratio");
+  ok((await page.locator('[data-testid="answer"]').count()) === 1 && /Estimate/.test(await page.textContent("header")) && /usual/.test(await page.textContent('[data-testid="answer-ratio"]')), "answer block: verdict, Estimate and the load ratio");
   // the sheet
   await page.locator('[data-testid="activity-row"]').first().click();
   await page.waitForSelector('[role="dialog"]');
@@ -210,11 +180,12 @@ for (const width of [320, 390, 800, 1280]) { // the large tiles: side by side fr
     if (name === "Stockholm Running") await page.screenshot({ path: path.join(SHOTS, "training-sheet-run-390.png") });
     await page.keyboard.press("Escape");
   }
-  // glance tile opens its fold
-  await page.locator('[data-testid="glance-tile"]', { hasText: "Running VO2 max" }).click();
-  ok(await page.evaluate(() => document.getElementById("tr-run-vo2").open), "glance: tile opens its chart fold");
+  // a fitness row opens its chart
+  await page.evaluate(() => { document.getElementById("tr-run-vo2").open = false; }); // the step above opened every fold
+  await page.locator('[data-testid="fitness-row"]', { hasText: "Running VO2 max" }).click();
+  ok(await page.evaluate(() => document.getElementById("tr-run-vo2").open), "fitness: row opens its chart fold");
   await page.waitForSelector("#tr-run-vo2 canvas");
-  ok(true, "glance: chart drawn after opening");
+  ok(true, "fitness: chart drawn after opening");
   // range chips
   await page.locator('[role="group"][aria-label="Chart range"] button', { hasText: "30 days" }).click();
   ok((await page.locator('[role="group"][aria-label="Chart range"] button[aria-pressed="true"]').textContent()) === "30 days", "range: 30 days selected");

@@ -1,5 +1,5 @@
-// Card = a flush section with a hairline above it (the default surface). raised = the one filled object per screen area.
-// SectionTitle = the display-face header between groups of cards (sentence case, space above instead of a label style).
+// Card = a section of the page (heading, content, space above). raised = the same on a white panel.
+// SectionTitle = a heading between groups of cards. head = a short note or control on the right of the heading.
 import s from "./Card.module.css";
 
 export function Card({ raised = false, title, head, class: cls = "", children, ...rest }) {

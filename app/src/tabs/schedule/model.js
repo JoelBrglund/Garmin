@@ -1,30 +1,32 @@
 // Schedule tab model: everything the view shows that depends on the plan, as plain data. Pure: no DOM, no storage writes.
 // The plan itself comes from lib/schedule.js (buildSchedule); the saved edits from lib/schedule-actions.js.
 import { SCH } from "../../lib/config.js";
+import { SCHEDULE_TYPE } from "../../lib/icons.js";
 import { baseKinds, climbMinutes, scheduleAdherence, sessionTitle } from "../../lib/schedule.js";
 import { dayDate, dur, fmtDay, num } from "../../lib/util.js";
 
 export const weekday = (date) => fmtDay(date, { weekday: "short" });
 export const dayNumber = (date) => fmtDay(date, { day: "numeric" });
 
-/** The week strip: one entry per day with its badges, cardio load and a bar height (share of the busiest day). */
-export function weekStrip(plan) {
-  const live = (d) => d.items.filter((it) => !it.skipped);
-  const loads = plan.days.map((d) => Math.round(live(d).reduce((s, it) => s + (it.load || 0), 0)));
-  const top = Math.max(1, ...loads);
-  return plan.days.map((d, k) => {
-    const names = live(d).map((it) => `${sessionTitle(it)}${it.done ? " (done)" : ""}`), load = loads[k];
+/** The seven days for the board: a block per session, the minutes, and the day in words (the name of its button). */
+export function weekDays(plan) {
+  return plan.days.map((d) => {
+    const live = d.items.filter((it) => !it.skipped);
+    const mins = (it) => it.done?.minutes || it.minutes || 0;
+    const total = live.reduce((n, it) => n + mins(it), 0), load = Math.round(live.reduce((n, it) => n + (it.load || 0), 0));
+    const names = live.map((it) => `${sessionTitle(it)}${it.done ? " (done)" : ""}`);
     return {
-      date: d.date, today: d.i === 0, name: weekday(d.date), num: dayNumber(d.date), load, pct: Math.round((load / top) * 100),
-      badges: d.items.map((it) => ({ kind: it.kind, done: !!it.done, skipped: !!it.skipped })),
-      label: `${fmtDay(d.date)}${d.i === 0 ? ", today" : ""}: ${names.length ? names.join(", ") : "rest day"}${load ? `, cardio load ${num(load)}` : ""}. Show this day.`,
+      key: d.date, today: d.i === 0, name: weekday(d.date), num: dayNumber(d.date), total,
+      blocks: d.items.map((it) => ({ type: SCHEDULE_TYPE[it.kind], minutes: mins(it), done: !!it.done, skipped: !!it.skipped })),
+      label: `${fmtDay(d.date)}${d.i === 0 ? ", today" : ""}: ${names.length ? `${names.join(", ")}, ${total} minutes` : "rest day"}${load ? `, cardio load ${num(load)}` : ""}. Show this day.`,
     };
   });
 }
 
-/** The tiles above the strip: planned cardio load against the target, and training time. */
-export function planTiles(plan) {
-  return { planned: plan.planned, target: plan.target, share: plan.target > 0 ? Math.min(1, plan.planned / plan.target) : 0, time: dur(plan.minutes * 60) };
+/** The header: planned time, and cardio load against the target. */
+export function scheduleHead(plan) {
+  if (!plan) return { title: "Next 7 days", sub: "" };
+  return { title: "Next 7 days", sub: `${plan.deload ? "Easier week, " : ""}${dur(plan.minutes * 60)}, cardio load ${num(plan.planned)} of ${num(plan.target)}` };
 }
 
 /** One session row. `it` is a plan item; `date` its day. */

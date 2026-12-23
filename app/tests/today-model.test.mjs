@@ -1,28 +1,15 @@
-// Today tab model: readings, verdict, tracks, trend, week, workouts, plan. Pure logic on the synthetic summary fixture and hand-built edge cases.
+// Today tab model: readings, verdict, trend, week board, workouts, plan. Pure logic on the synthetic summary fixture and hand-built edge cases.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { TODAY, fixture, useData } from "./helpers.mjs";
-import { bandText, hasReadings, rangeStatus, readings, statusLevel, todaysPlan, trackPosition, trendSeries, verdictView, weekIsEmpty, weekRows, workoutRow, workoutsFor, TRACK } from "../src/tabs/today/model.js";
+import { bandText, hasReadings, pickDay, rangeStatus, readings, statusLevel, splitVerdict, todayHead, todaysPlan, trendSeries, verdictView, weekBoard, weekLine, workoutRow, workoutsFor } from "../src/tabs/today/model.js";
+
+import { buildSchedule, schedState } from "../src/lib/schedule.js";
 
 const SUM = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/today-summary.json", import.meta.url)), "utf8"));
 const rec = () => structuredClone(SUM.recovery);
-
-describe("trackPosition", () => {
-  test("band edges sit at the fixed track positions, a reading in the middle is in the middle", () => {
-    assert.equal(trackPosition(44, 44, 66), TRACK.from);
-    assert.equal(trackPosition(66, 44, 66), TRACK.to);
-    assert.equal(trackPosition(55, 44, 66), 50);
-  });
-  test("far outside the range clamps to the ends; missing input gives null", () => {
-    assert.equal(trackPosition(1000, 44, 66), 97);
-    assert.equal(trackPosition(-5, 44, 66), 3);
-    assert.equal(trackPosition(null, 44, 66), null);
-    assert.equal(trackPosition(50, 66, 44), null);
-    assert.equal(trackPosition(50, 44, undefined), null);
-  });
-});
 
 describe("status words and colours", () => {
   test("green inside the range, amber on the unfavourable side, grey otherwise", () => {
@@ -46,58 +33,50 @@ describe("status words and colours", () => {
 
 describe("readings on the fixture day", () => {
   const r = readings(rec());
-  test("four readings in the agreed order", () => assert.deepEqual(r.map((x) => x.kind), ["hrv", "rhr", "sleep", "load"]));
-  test("HRV shows the 3-night average, last night and the range as text", () => {
-    assert.equal(r[0].label, "HRV, 3-night average");
-    assert.equal(r[0].value, "55.7");
-    assert.equal(r[0].unit, "ms");
-    assert.equal(r[0].status, "In range");
-    assert.deepEqual(r[0].lines, ["Last night 56 ms", "Your range 44 to 66 ms"]);
-    assert.ok(r[0].track.pct > TRACK.from && r[0].track.pct < TRACK.to);
+  test("four facts in the agreed order, value with unit, status in words", () => {
+    assert.deepEqual(r.map((x) => [x.kind, x.value, x.status]), [["hrv", "55.7 ms", "In range"], ["rhr", "53 bpm", "In range"], ["sleep", "7h 46m", "Score 78"], ["load", "1.09×", "Usual"]]);
   });
-  test("resting HR uses one decimal in the range when the band is not whole", () => {
-    assert.equal(r[1].value, "53");
-    assert.deepEqual(r[1].lines, ["Your range 50.1 to 53.1 bpm"]);
-  });
-  test("sleep: hours, score and need", () => {
-    assert.equal(r[2].value, "7h 46m");
-    assert.equal(r[2].lines[0], "Score 78, fair");
-    assert.match(r[2].lines[1], /^Need 8h 00m, you slept 97% of it$/);
-  });
-  test("load: ratio against the usual band", () => {
-    assert.equal(r[3].value, "1.09");
-    assert.equal(r[3].status, "Usual");
-    assert.match(r[3].lines[0], /Usual range 0\.7 to 1\.2/);
-  });
+  test("the spoken name says what the short label leaves out", () => assert.equal(r[0].name, "HRV, 3-night average, 55.7 ms, in range"));
   test("no text says NaN or undefined", () => assert.doesNotMatch(JSON.stringify(r), /NaN|undefined/));
 });
 
 describe("readings degrade", () => {
+  const none = { hrv: null, resting_hr: null, sleep: null, load: null };
   test("null recovery gives no readings", () => { assert.deepEqual(readings(null), []); assert.equal(hasReadings(null), false); });
-  test("all parts null: dashes and plain reasons, no tracks, no throw", () => {
-    const r = readings({ hrv: null, resting_hr: null, sleep: null, load: null });
-    assert.equal(r.length, 4);
-    for (const x of r) { assert.equal(x.value, "–"); assert.equal(x.track, null); assert.equal(x.status, null); assert.ok(x.lines.length >= 1); }
-    assert.equal(hasReadings({ hrv: null, resting_hr: null, sleep: null, load: null }), false);
+  test("all parts null: dashes and a plain reason, no throw", () => {
+    for (const x of readings(none)) assert.deepEqual([x.value, x.status, x.level], ["–", "No reading", ""]);
+    assert.equal(hasReadings(none), false);
   });
-  test("last night only (one night): labelled as last night, judged against the range locally", () => {
+  test("last night only (one night): named as last night, judged against the range locally", () => {
     const x = rec(); x.hrv = { last_night: 40, avg_3night: null, baseline_low: 44, baseline_high: 66, status: null };
     const h = readings(x)[0];
-    assert.equal(h.label, "HRV, last night");
-    assert.equal(h.status, "Below range");
+    assert.equal(h.name, "HRV, last night, 40 ms, below range");
     assert.equal(h.level, "warning");
   });
-  test("short history: reading without a range says so", () => {
+  test("a reading without a range has no status word", () => {
     const x = rec(); x.resting_hr = { today: 53, baseline_low: null, baseline_high: null, status: null };
-    const h = readings(x)[1];
-    assert.equal(h.status, null);
-    assert.equal(h.track, null);
-    assert.match(h.lines[0], /No range yet/);
+    assert.deepEqual([readings(x)[1].value, readings(x)[1].status], ["53 bpm", ""]);
   });
   test("sleep with a score but no duration still counts as a reading", () => {
     const x = rec(); x.sleep = { score: 70, quality: null, duration_s: null, need_s: null, status: null };
     assert.equal(hasReadings({ sleep: x.sleep }), true);
     assert.equal(readings(x)[2].value, "–");
+  });
+});
+
+describe("the verdict sentence and the header", () => {
+  test("the last sentence is the big one", () => {
+    assert.deepEqual(splitVerdict("Recovery looks normal. Train as planned."), { say: "Train as planned.", why: "Recovery looks normal." });
+    assert.deepEqual(splitVerdict("HRV is 40.5 ms. Rest."), { say: "Rest.", why: "HRV is 40.5 ms." });
+    assert.deepEqual(splitVerdict(null), { say: "", why: "" });
+  });
+  test("weekday, date and the verdict's colour; an unknown day falls back to the newest", () => {
+    const d = { ...fixture(), summary: SUM };
+    useData(d);
+    assert.deepEqual(todayHead(d, null), { title: "Wednesday", sub: "2 December", field: verdictView(rec()).level });
+    assert.equal(todayHead(d, "2026-12-01").sub, "Yesterday, 1 December");
+    assert.equal(pickDay(d, "1999-01-01").viewDay, TODAY);
+    assert.deepEqual(todayHead(null, null), { title: "Today", sub: "", field: "unknown" });
   });
 });
 
@@ -145,27 +124,32 @@ describe("trendSeries", () => {
     assert.equal(trendSeries([], null).hrv.count, 0);
   });
   test("bandText uses the newest day that has a band", () => {
-    assert.equal(bandText({ lo: [40, null], hi: [60, null] }, "ms"), "Your range 40 to 60 ms");
+    assert.equal(bandText({ lo: [40, null], hi: [60, null] }, "ms"), "usual 40 to 60 ms");
     assert.equal(bandText({ lo: [null], hi: [null] }, "ms"), "");
   });
 });
 
-describe("weekRows", () => {
-  test("three rows, this week against last week", () => {
-    const rows = weekRows(SUM.activities);
-    assert.deepEqual(rows.map((x) => x.label), ["Workouts", "Time", "Training load"]);
-    assert.equal(rows[0].now, "4");
-    assert.equal(rows[0].before, "8");
-    assert.equal(rows[1].now, "4h 39m");
+describe("weekBoard", () => {
+  const lift = { type: "strength_training", activityName: "Lift", startTimeLocal: "2026-12-01 07:00:00", duration: 3600 };
+  const item = (kind, over = {}) => ({ kind, minutes: 45, done: null, skipped: false, ...over });
+  const plan = (items) => ({ days: [{ i: 0, date: TODAY, items }] });
+  test("Monday to Sunday: workouts done, planned sessions from today on", () => {
+    const w = weekBoard([lift], plan([item("bike"), item("swim", { skipped: true })]), TODAY);
+    assert.deepEqual(w.map((d) => d.name), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    assert.deepEqual(w.map((d) => d.total), [0, 60, 45, 0, 0, 0, 0]);
+    assert.deepEqual([w[1].blocks[0].done, w[2].blocks[0].done, w[2].today], [true, false, true]);
+    assert.match(w[1].label, /Strength training 60 minutes$/);
+    assert.match(w[2].label, /45 minutes, planned$/);
+    assert.match(w[0].label, /rest$/);
   });
-  test("null or partial blocks", () => {
-    assert.equal(weekRows(null), null);
-    assert.equal(weekRows({}), null);
-    assert.equal(weekRows({ this_week: { workouts: 1, seconds: 60, load: 3 } })[0].before, "–");
-    assert.equal(weekIsEmpty(SUM.activities), false);
-    assert.equal(weekIsEmpty({ this_week: { workouts: 0 }, last_week: { workouts: 0 } }), true);
-    assert.equal(weekIsEmpty(null), true);
+  test("a climb ticked by hand counts as done; a recorded climb replaces the planned one", () => {
+    const climb = item("climb", { done: { manual: true, minutes: 90 } });
+    assert.deepEqual(weekBoard([], plan([climb]), TODAY)[2].blocks.map((b) => [b.minutes, b.done]), [[90, true]]);
+    const act = { ...lift, type: "bouldering", startTimeLocal: `${TODAY} 07:00:00` };
+    assert.deepEqual(weekBoard([act], plan([climb]), TODAY)[2].blocks.map((b) => [b.minutes, b.done]), [[60, true]]);
   });
+  test("nothing at all gives null", () => { assert.equal(weekBoard([], null, TODAY), null); assert.equal(weekBoard(null, null, TODAY), null); });
+  test("weekLine", () => { assert.equal(weekLine(SUM.activities), "4h 39m done, 8h 24m last week"); assert.equal(weekLine(null), ""); });
 });
 
 describe("workouts", () => {
@@ -183,34 +167,34 @@ describe("workouts", () => {
     assert.equal(workoutsFor(acts, "2026-11-01").latest, null);
     assert.deepEqual(workoutsFor(null, "2026-12-02"), { today: [], latest: null });
   });
-  test("row text: time and distance, then pace and heart rate from the stats", () => {
+  test("row text: distance, pace and heart rate from the stats", () => {
     useData(fixture());
     const r = workoutRow(acts[0], { 1: { swim_pace_100m_s: 120.3 } });
     assert.equal(r.name, "Swim");
-    assert.equal(r.meta, "1h 00m, 2.00\u00a0km");
-    assert.equal(r.detail, "Pace 2:00 /100 m, Average heart rate 120 bpm");
+    assert.equal(r.time, "1h 00m");
+    assert.equal(r.detail, "2.00\u00a0km, 2:00 /100 m, 120 bpm");
     const run = workoutRow(acts[2], { 3: { pace_s_per_km: 360 } });
-    assert.equal(run.detail, "Pace 6:00 /km");
+    assert.equal(run.detail, "5.00\u00a0km, 6:00 /km");
   });
   test("a workout with almost nothing in it still gives a row", () => {
     const r = workoutRow({ startTimeLocal: "2026-12-02 07:00:00", type: "walking" }, undefined, { withDate: true });
     assert.equal(r.name, "Walking");
-    assert.equal(r.date, "2026-12-02");
-    assert.equal(r.meta, "");
+    assert.equal(r.detail, "Wed 2 Dec");
+    assert.equal(r.time, "");
   });
 });
 
 describe("todaysPlan", () => {
-  test("lists today's sessions and a line that follows the verdict", () => {
+  test("lists what is still planned today and a line that follows the verdict", () => {
     useData(fixture());
-    const p = todaysPlan(TODAY, "go");
-    assert.ok(p && Array.isArray(p.items));
+    const plan = buildSchedule({ state: schedState() });
+    const p = todaysPlan(plan, "go");
+    assert.ok(p.items.length);
     for (const it of p.items) assert.ok(it.title && typeof it.minutes === "number");
-    if (p.items.length) assert.match(p.line, /Good to go|Today's sessions are done/);
-    assert.match(todaysPlan(TODAY, "unknown").line, /^$|Rest day|done/);
+    assert.equal(p.line, "");
+    assert.ok(todaysPlan(plan, "easy").line);
+    const climbed = todaysPlan(plan, "go", [{ type: "bouldering" }]);
+    assert.ok(!climbed.items.some((it) => it.kind === "climb"));
   });
-  test("never throws: broken data hides the card", () => {
-    useData({ days: null, activities: null });
-    assert.equal(todaysPlan(TODAY, "go"), null);
-  });
+  test("no plan, no rows", () => assert.equal(todaysPlan(null, "go"), null));
 });

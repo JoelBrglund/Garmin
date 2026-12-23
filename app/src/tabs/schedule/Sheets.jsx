@@ -9,7 +9,7 @@ import { addSession, moveSession } from "../../lib/schedule-actions.js";
 import { buildSchedule, schedState } from "../../lib/schedule.js";
 import { fmtDay } from "../../lib/util.js";
 import { ADD_LENGTHS, addChoices, moveChoices } from "./model.js";
-import { edit } from "./state.js";
+import { edit } from "../../state/plan.js";
 import s from "./Sheets.module.css";
 
 function AddBody({ date }) {

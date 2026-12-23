@@ -23,7 +23,7 @@ for (const variant of ["full", "no-hevy", "short-history", "no-activities", "bar
     const tag = `${variant} ${width}px`;
     const { ctx, page, problems } = await open("schedule", width);
     ok(await noSideways(page), `${tag}: no sideways scroll`);
-    ok((await page.locator("#view h2", { hasText: "Training plan" }).count()) === 1, `${tag}: plan summary shown`);
+    ok((await page.innerText("header")).includes("Next 7 days"), `${tag}: plan summary shown`);
     ok((await page.locator('#view [role="group"][aria-label="Week overview"] button').count()) === 7, `${tag}: seven strip columns`);
     ok((await page.locator('#view [id^="sched-day-"]').count()) === 7, `${tag}: seven day sections`);
     const small = await smallTargets(page);
@@ -56,7 +56,7 @@ for (const variant of ["full", "no-hevy", "short-history", "no-activities", "bar
 await setDataEnc(variantData("full"));
 {
   const { ctx, page, problems } = await open("schedule", 390);
-  const planned = () => page.locator("#view").getByText("Training time").locator("xpath=following-sibling::div[1]").textContent();
+  const planned = () => page.textContent("#updated");
   // climbing length picker: first climb is today's
   const sel = page.locator(`select[data-len-id="${TODAY}:climb"]`);
   ok((await sel.getAttribute("aria-label")) === "Climbing length, 105 minutes", "climb: picker label says the length");

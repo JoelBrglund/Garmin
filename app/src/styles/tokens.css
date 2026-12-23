@@ -1,51 +1,76 @@
-/* Design tokens (dark only) and the self-hosted display font. Copied unchanged from the old style.css (removed, in git history) sections 1 and 2.
-   Rules and contrast table: docs/DESIGN.md "Visual foundation". */
-/* ---------- 1. Tokens ---------- */
+/* Design tokens. One light page, one colour field per tab, one type family. Rules and contrast numbers: docs/DESIGN.md "Visual foundation".
+   This is the only file with hex colours (tests/shell.test.mjs). */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* surfaces, lowest to highest: page (true black, OLED) < surface (raised object) < surface-2 (controls) < surface-3 (pressed, selected) */
-  --page: #000000; --surface: #121214; --surface-2: #1c1c20; --surface-3: #2a2a30; --sheet: #17171a;
-  --fill: var(--surface-2); --fill-2: var(--surface-3);
-  --bg: var(--page); /* the surface the current block sits on; cards and raised cards redefine it (chart dots use it) */
+  /* surfaces: page < surface (controls, tab bar, sheet choices) */
+  --page: #eaf0f1; --surface: #ffffff; --surface-2: #ffffff; --surface-3: #d9e2e3; --sheet: var(--page);
+  --bg: var(--page); /* the surface the current block sits on (chart dots use it) */
+  --seg: #d3dedf; /* the trough of a segmented control */
 
-  /* text */
-  --text: #f3f3f0; --text-2: #cbcbd1; --muted: #9d9da6; --ink: #0b0b0d; /* ink = text on chalk or on an activity-colour tile */
+  /* text; ink = text on a --text coloured fill */
+  --text: #10201d; --text-2: #3d4c49; --muted: #4f5f5b; --ink: #ffffff;
 
   /* lines */
-  --line: rgba(255, 255, 255, 0.12); --border: var(--line); --grid: rgba(255, 255, 255, 0.08);
-  --axis: rgba(255, 255, 255, 0.40); --track: rgba(255, 255, 255, 0.14);
+  --line: #c9d5d6; --grid: #d5dfe0; --axis: #7b8a87; --track: #cbd6d7; --band: rgba(23, 130, 80, 0.13);
+  --accent: var(--text); /* focus ring */
 
-  /* the one interface colour is chalk: focus ring, "today" marker, selected chip */
-  --accent: #f3f3f0; --accent-wash: rgba(255, 255, 255, 0.08);
+  /* the colour field of each tab; --on = the bright colour drawn on it (dial, load scale) */
+  --field-go: #0b5a45; --field-steady: #7a4b00; --field-easy: #9c3322; --field-unknown: #33453f;
+  --field-recovery: #252a6b; --field-training: #1546c7; --field-schedule: #ffc933;
 
-  /* chart series (fixed order; validated with the dataviz palette validator, dark band) */
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
-  /* heart-rate zones: one hue, lightness rises with effort (ordinal) */
-  --o1: #2b5f9e; --o2: #3f78bf; --o3: #5a93d6; --o4: #7fb0ea; --o5: #a9cdf7;
+  /* chart series on the page (fixed order) */
+  --s1: #1f62c9; --s2: #c2500c; --s3: #0c7d6c; --s4: #96680a;
+  /* heart-rate zones: one hue, darker with effort (ordinal) */
+  --o1: #6d92da; --o2: #4f79cc; --o3: #315fba; --o4: #1f489a; --o5: #142f69;
+  /* sleep stages */
+  --st-deep: #2b3a9e; --st-rem: #0c7d6c; --st-light: #7580dd; --st-awake: #b36b00;
 
-  /* status (always shown with a label) */
-  --good: #46d67f; --warning: #ffb340; --serious: #ff8a4c; --critical: #ff6b66;
-  --good-text: #6ee7a0; --critical-text: #ff8a85;
+  /* status (always shown with a word) */
+  --good: #178250; --warning: #995600; --serious: #c2410c; --critical: #c0271b;
+  --good-text: #126b41; --critical-text: #a82015;
 
-  /* activity colours: strength yellow, run red, swim blue, bike green (Garmin's), climbing and walking chosen; --act-other = no colour */
-  --act-strength: #f5c431; --act-run: #ff6a5c; --act-swim: #4a95f2; --act-bike: #86e39a; --act-climb: #d48cf2; --act-walk: #29c0c8; --act-other: #9d9da6;
+  /* activity colours, and the glyph on them */
+  --act-climb: #8a4bd1; --act-swim: #1f74d1; --act-strength: #efae00; --act-bike: #178250; --act-run: #db4027; --act-walk: #0e7c86; --act-other: #5d6d69;
+  --on-act: #ffffff; --on-act-strength: #10201d;
 
-  /* type */
-  --font-ui: "Instrument Sans", "Instrument Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-  --font-num: var(--font-display);
+  --font: "Familjen Grotesk", "Familjen Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* shape */
-  --radius: 20px; --r-hero: 24px; --r-tile: 14px; --r-ctl: 12px; --tabbar-h: 60px; --sidebar-w: 248px;
-  --hover: rgba(255, 255, 255, 0.07); --press: var(--surface-3);
+  --r-ctl: 12px; --r-tile: 14px; --r-hero: 16px; --tabbar-h: 68px;
+  --gut-l: max(16px, env(safe-area-inset-left)); --gut-r: max(16px, env(safe-area-inset-right));
+  --hover: #dfe8e9; --press: #cfdadb;
 }
 
-/* ---------- 2. Fonts (latin subset, OFL; see public/fonts/OFL.txt and assets/fonts/OFL-instrument-sans.txt) ---------- */
-@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/barlow-condensed-600.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/barlow-condensed-700.woff2") format("woff2"); }
-/* Body text: Instrument Sans, variable weight 400 to 700, latin + latin-ext (fontsource 5.3.0). */
-@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-/* Arial resized to Instrument Sans' width and line metrics, so text does not jump when the font arrives. */
-@font-face { font-family: "Instrument Sans Fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 104.5%; ascent-override: 92.8%; descent-override: 23.9%; line-gap-override: 0%; }
+/* Which field is on: <html data-field="..."> is set by shell/App.jsx. */
+[data-field] { --field: var(--field-unknown); --on: #ffffff; }
+[data-field="go"] { --field: var(--field-go); --on: #a9efcb; }
+[data-field="steady"] { --field: var(--field-steady); --on: #ffd27a; }
+[data-field="easy"] { --field: var(--field-easy); --on: #ffc4b5; }
+[data-field="recovery"] { --field: var(--field-recovery); --on: #8f97f0; }
+[data-field="training"] { --field: var(--field-training); --on: #a9c2ff; }
+[data-field="schedule"] { --field: var(--field-schedule); --on: var(--text); }
+
+/* Everything on a field: the same token names, with values that read on the colour. */
+.on-field {
+  background: var(--field); color: var(--text); --bg: var(--field);
+  --text: #ffffff; --text-2: #ffffff; --muted: #ffffff; --ink: var(--field);
+  --line: rgba(255, 255, 255, 0.3); --axis: #ffffff; --track: rgba(255, 255, 255, 0.24); --seg: rgba(255, 255, 255, 0.18); --accent: #ffffff;
+  --surface: rgba(255, 255, 255, 0.16); --surface-2: rgba(255, 255, 255, 0.16); --surface-3: rgba(255, 255, 255, 0.28);
+  --hover: rgba(255, 255, 255, 0.14); --press: rgba(255, 255, 255, 0.26);
+  --good: #a9efcb; --warning: #ffd27a; --serious: #ffc4b5; --critical: #ffc4b5; --good-text: #a9efcb; --critical-text: #ffd9cf;
+  --st-deep: #5b8df6; --st-rem: #5fd0c4; --st-light: #b9c0ff; --st-awake: #ffc36b;
+  --act-climb: #d3b0ff; --act-swim: #7fb6ff; --act-strength: #ffd34d; --act-bike: #7fe0ae; --act-run: #ff9d8a; --act-walk: #8fe3ea; --act-other: #cfd8f5;
+}
+[data-field="schedule"] .on-field {
+  --text: #10201d; --text-2: #10201d; --muted: #10201d; --ink: #ffffff; --accent: #10201d;
+  --line: #b98a00; --axis: #10201d; --track: #b98a00; --seg: #e5ac00; --surface: #ffffff; --surface-2: #ffffff; --surface-3: #fff1c7;
+  --hover: #f2ba14; --press: #e5ac00; --critical-text: #7a1207;
+  --act-climb: #8a4bd1; --act-swim: #1f74d1; --act-strength: #a87400; --act-bike: #178250; --act-run: #db4027; --act-walk: #0e7c86; --act-other: #5d6d69;
+}
+
+/* Familjen Grotesk, variable weight 400 to 700, latin + latin-ext (fontsource; OFL, see public/fonts/OFL.txt). */
+@font-face { font-family: "Familjen Grotesk"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/familjen-grotesk-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Familjen Grotesk"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Arial narrowed to about the same width, so text barely moves when the font arrives. */
+@font-face { font-family: "Familjen Fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 94%; }

@@ -2,7 +2,7 @@
 .group { display: grid; gap: 2px; min-width: 0; }
 .swatch { height: 4px; border-radius: 2px; margin-bottom: 8px; }
 .name { font-size: 0.8125rem; color: var(--muted); }
-.num { font: 700 2.25rem/1 var(--font-num); }
+.num { font: 700 2.25rem/1 var(--font); }
 .stack { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; margin: 12px 0 8px; }
 .stack > span { display: block; height: 100%; min-width: 3px; }
 .muscle { padding: 6px 0; }

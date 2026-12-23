@@ -1,5 +1,5 @@
-// Load: how much training in the last 7 days against your weekly average, the load ratio, load by activity type, load focus
-// and the weekly load chart. Load is Garmin's training load number for each workout, added up.
+// Load: how much training in the last 7 days against your weekly average, load by activity type, load focus
+// and the weekly load chart. The load ratio is in the field at the top (Answer.jsx). Load is Garmin's training load number for each workout, added up.
 import { Card, Grid2 } from "../../components/Card.jsx";
 import { Fold } from "../../components/Fold.jsx";
 import { StackBar } from "../../components/Meter.jsx";
@@ -9,7 +9,6 @@ import { VO } from "../../lib/config.js";
 import { dist, num } from "../../lib/util.js";
 import { Chart, WhenOpen } from "./Lazy.jsx";
 import { RangeBar } from "./RangeBar.jsx";
-import { RATIO_BAND } from "./model.js";
 import s from "./Load.module.css";
 
 export function Load({ load, verdict, weeks }) {
@@ -22,14 +21,6 @@ export function Load({ load, verdict, weeks }) {
             {load.last7 !== null && <Tile label="Last 7 days" value={load.last7} sub={load.last7Cardio !== null ? <><b>{load.last7Cardio}</b> of it from cardio</> : null} />}
             {load.avg !== null && <Tile label="Weekly average, 4 weeks" value={load.avg} sub={load.avgCardio !== null ? <><b>{load.avgCardio}</b> of it from cardio</> : null} />}
           </Tiles>
-          {load.ratio !== null && (
-            <div class={s.ratio}>
-              <div class={s.ratioTop}><span>Cardio load ratio</span><b>{load.ratioText}</b></div>
-              <RangeBar value={load.ratio} lo={RATIO_BAND.lo} hi={RATIO_BAND.hi} max={RATIO_BAND.max} color="--s1"
-                label={`Cardio load ratio ${num(load.ratio, 2)} times your average. The usual range is ${RATIO_BAND.lo} to ${RATIO_BAND.hi}.`} />
-              {load.word && <p class="small"><StatusDot level={load.word.level}>{load.word.text}</StatusDot></p>}
-            </div>
-          )}
         </Card>
       )}
 

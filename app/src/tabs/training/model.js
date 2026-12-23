@@ -100,7 +100,7 @@ export function glanceTiles(data) {
     const ls = f?.last_swim;
     tiles.push({
       id: "tr-swim-pace", label: "Swim pace", value: dur(lastSwim.pace, "clock"), unit: swimUnit(), trend: null,
-      notes: lines(lastSwim.swolf ? `SWOLF ${num(lastSwim.swolf)}` : "", `Last swim ${fmtDay(ls?.date || lastSwim.date, { day: "numeric", month: "short" })}`),
+      notes: lines(lastSwim.swolf ? `SWOLF ${num(lastSwim.swolf)}` : "", `last swim ${fmtDay(ls?.date || lastSwim.date, { day: "numeric", month: "short" })}`),
       spark: { values: tail(swims.map((x) => 100 / x.pace), 24), name: "Swim pace, faster is higher", kind: "pace" },
     });
   }
@@ -220,3 +220,9 @@ export function ageRows(fa) {
 
 /** Smallest and largest of a list (ignoring gaps) for the sparkline's screen-reader text. */
 export const spread = (vals) => { const v = vals.filter(isNum); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+
+/** The header: the training status as the title. */
+export function trainingHead(sum) {
+  const v = verdictModel(sum);
+  return v ? { title: v.label, sub: `Estimate. ${v.line}`.replace(/\.? ?$/, "") } : { title: "Training", sub: "" };
+}

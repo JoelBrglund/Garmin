@@ -21,8 +21,8 @@ test("every glyph is well-formed solid SVG content", () => {
 });
 
 test("badge geometry is unchanged", () => {
-  assert.equal(GLYPH_SCALE, 0.74);
-  assert.equal(GLYPH_OFFSET, 3.12);
+  assert.equal(GLYPH_SCALE, 0.62);
+  assert.equal(GLYPH_OFFSET, 4.56);
 });
 
 test("typeKeys map to the expected icons", () => {

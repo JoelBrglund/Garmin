@@ -1,21 +1,12 @@
-.hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-hero); padding: 22px 20px 20px; --bg: var(--surface); min-width: 0; }
-@media (prefers-contrast: more) { .hero { border-width: 2px; } }
-@media (forced-colors: active) { .hero { border: 2px solid CanvasText; } }
-.kicker { font: 500 0.9375rem/1.2 var(--font-ui); letter-spacing: 0; color: var(--muted); }
-.big { margin: 2px 0 0; font: 700 clamp(4.25rem, 24vw, 7.25rem)/0.92 var(--font-num); letter-spacing: 0.005em; overflow-wrap: anywhere; }
-.big small { font-size: 0.4em; font-weight: 600; color: var(--muted); margin: 0 0.12em 0 0.04em; letter-spacing: 0.02em; }
-.when { margin: 8px 0 0; font-size: 0.875rem; }
-.bar { display: flex; gap: 3px; height: 26px; margin: 18px 0 20px; border-radius: 9px; overflow: hidden; }
-.bar > span { display: block; height: 100%; min-width: 4px; }
-.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 16px 12px; margin: 0; }
-.figs > div { min-width: 0; }
-.figs dt { font-size: 0.8125rem; color: var(--muted); }
-.figs dd { margin: 2px 0 0; font: 700 2.25rem/1 var(--font-num); overflow-wrap: anywhere; }
-.figs dd small { font: 500 0.8125rem var(--font-ui); color: var(--muted); margin-left: 0.2em; }
-.figs dd.q { font: inherit; margin-top: 6px; }
-.note { margin: 16px 0 0; font-size: 1rem; color: var(--text-2); line-height: 1.45; }
-@media (prefers-reduced-motion: no-preference) {
-  .bar { animation: sweep 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  @keyframes sweep { from { clip-path: inset(0 100% 0 0 round 9px); } to { clip-path: inset(0 0 0 0 round 9px); } }
-}
-@media (forced-colors: active) { .bar > span { forced-color-adjust: none; } }
+.big { margin: 18px 0 0; font: 700 min(7rem, 28vw)/0.95 var(--font); letter-spacing: -0.05em; white-space: nowrap; }
+.big small { font-size: 0.36em; letter-spacing: 0; margin-left: 0.04em; }
+.say { margin: 8px 0 0; font-size: 1.1875rem; font-weight: 500; line-height: 1.3; }
+.bar { display: flex; gap: 3px; height: 28px; margin: 22px 0 10px; }
+.bar > span { flex-basis: 0; min-width: 4px; border-radius: 5px; }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); gap: 10px 6px; margin: 0; }
+.stages i { display: block; width: 22px; height: 5px; border-radius: 3px; margin-bottom: 4px; }
+.stages dt { font-size: 0.9375rem; line-height: 1.25; }
+.stages dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.stages dd.share { font-size: 0.9375rem; font-weight: 400; }
+@media (min-width: 900px) { .big { font-size: min(6.5rem, 9.4vw); } }
+@media (forced-colors: active) { .bar > span, .stages i { forced-color-adjust: none; } }

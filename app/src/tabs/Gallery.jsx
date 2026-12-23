@@ -3,15 +3,18 @@
 // and CSP checks in scripts/e2e.mjs run against this page too.
 import { useState } from "preact/hooks";
 import { Banner } from "../components/Banner.jsx";
+import { Board } from "../components/Board.jsx";
 import { Button } from "../components/Button.jsx";
 import { Card, SectionTitle } from "../components/Card.jsx";
 import { Chart } from "../components/Chart.jsx";
 import { Chip, ChipRow } from "../components/Chip.jsx";
+import { Dial } from "../components/Dial.jsx";
 import { Empty } from "../components/Empty.jsx";
 import { DayPicker } from "../components/DayPicker.jsx";
 import { Fold } from "../components/Fold.jsx";
 import { ActivityTile, Icon } from "../components/Icon.jsx";
 import { Meter, StackBar } from "../components/Meter.jsx";
+import { Metric } from "../components/Metric.jsx";
 import { Rows } from "../components/Rows.jsx";
 import { Skeleton } from "../components/Skeleton.jsx";
 import { Segmented } from "../components/Segmented.jsx";
@@ -34,10 +37,16 @@ export default function Gallery() {
         <Hero label="Resting heart rate" value="52" unit="bpm" />
         <Tiles><Tile label="HRV" value="58" unit="ms" sub={<><b>+4</b> vs your normal</>} /><Tile label="Sleep" value="7:12" sub="Score 82" /></Tiles>
       </Card>
+      <Card title="Dial, board, metric">
+        <div class="on-field" style={{ padding: "16px" }}><Dial value={80} zones={[40, 70]} label="Score 80 out of 100"><b>80</b></Dial></div>
+        <p />
+        <Board label="A week" days={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name, i) => ({ key: name, name, today: i === 2, total: i % 3 ? 45 + i * 10 : 0, label: name, blocks: i % 3 ? [{ type: ["running", "lap_swimming", "strength_training"][i % 3], minutes: 45 + i * 10, done: i < 3 }] : [] }))} />
+        <Metric title="HRV" value="58" unit="ms" note="In range, usual 44 to 66 ms" />
+      </Card>
       <Card title="Controls">
         <Segmented label="Range" value={range} onChange={setRange} options={[{ value: 7, label: "7 days" }, { value: 30, label: "30 days" }, { value: 90, label: "90 days" }]} />
         <ChipRow label="Activity type">{["run", "swim", "bike"].map((k) => <Chip key={k} active={chip === k} onClick={() => setChip(k)}>{k}</Chip>)}</ChipRow>
-        <DayPicker dates={DAYS} value={day} onChange={setDay} labelFn={(d) => d} />
+        <DayPicker dates={DAYS} value={day} onChange={setDay}>{day}</DayPicker>
         <p class="note"><Button onClick={() => openSheet("A sheet", () => <p>Focus is trapped here. Escape closes it.</p>)}>Open sheet</Button></p>
       </Card>
       <Card title="Status, meter, rows">

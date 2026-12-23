@@ -1,16 +1,20 @@
-"""Draws the app icons and the iPhone start-up (splash) images: a chalk pulse line on true black, the same mark as the Training tab.
+"""Draws the app icons and the iPhone start-up (splash) images: the readiness dial of the Today tab (Dial.jsx) on its green.
 
     python tools/ui/make_icons.py        # writes app/public/icons/*.png and app/public/splash/*.png
 
-Needs Pillow (a build-time tool only; the app has no new dependency). Colours are the tokens --page and --accent from
+Needs Pillow (a build-time tool only; the app has no new dependency). Colours are --field-go and its --on from
 app/src/styles/tokens.css. The mark stays inside the middle 60 % of the icon, so the maskable icon needs no extra padding.
 """
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-PAGE, CHALK = (0, 0, 0), (243, 243, 240)  # --page, --accent
-PULSE = [(2, 12.5), (7, 12.5), (9.5, 5.5), (14, 19), (16.5, 12.5), (22, 12.5)]  # 24 x 24 grid, as in TabBar.jsx
+GREEN, MINT, WHITE = (11, 90, 69), (169, 239, 203), (255, 255, 255)
+REST = tuple(round(g + (255 - g) * 0.3) for g in GREEN)  # the other zones: white at 30 %
+# degrees, clockwise from the right: the arc runs from 135 (lower left) over the top to 405 (lower right), with gaps at 40 and 70
+ARCS = [(135, 239, REST), (247, 320, REST), (328, 405, MINT)]
+VALUE = 366
 ROOT = Path(__file__).resolve().parents[2] / "app" / "public"
 SS = 4  # draw 4x larger, then shrink: smooth edges
 
@@ -23,15 +27,17 @@ SPLASH = [
 
 
 def draw(w, h, mark):
-    """A w x h black image with the pulse centred, `mark` pixels wide."""
-    img = Image.new("RGB", (w * SS, h * SS), PAGE)
+    """A w x h green image with the dial centred, `mark` pixels wide."""
+    img = Image.new("RGB", (w * SS, h * SS), GREEN)
     d = ImageDraw.Draw(img)
-    k = mark * SS / 20  # 20 grid units between the first and last point
-    pts = [((w * SS) / 2 + (x - 12) * k, (h * SS) / 2 + (y - 12) * k) for x, y in PULSE]
-    r = 1.4 * k  # half the 2.8 unit stroke
-    d.line(pts, fill=CHALK, width=round(2 * r), joint="curve")
-    for x, y in pts[:1] + pts[-1:]:
-        d.ellipse([x - r, y - r, x + r, y + r], fill=CHALK)
+    r, line = mark * SS / 2, mark * SS * 0.15
+    cx, cy = w * SS / 2, h * SS / 2 + r * 0.12  # the open bottom makes the dial look high when it is centred exactly
+    for start, end, colour in ARCS:
+        d.arc([cx - r, cy - r, cx + r, cy + r], start, end, fill=colour, width=round(line))
+    mid, a = r - line / 2, math.radians(VALUE)
+    x, y = cx + mid * math.cos(a), cy + mid * math.sin(a)
+    for size, colour in [(line * 1.05, GREEN), (line * 0.72, WHITE)]:
+        d.ellipse([x - size, y - size, x + size, y + size], fill=colour)
     return img.resize((w, h), Image.LANCZOS)
 
 

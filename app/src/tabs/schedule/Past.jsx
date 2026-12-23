@@ -5,7 +5,7 @@ import { ActivityBadge } from "../../components/Icon.jsx";
 import { SCHEDULE_TYPE } from "../../lib/icons.js";
 import { catchUp, toggleDone, toggleSkip } from "../../lib/schedule-actions.js";
 import { LengthPicker, StatusChip } from "./Session.jsx";
-import { edit } from "./state.js";
+import { edit } from "../../state/plan.js";
 import s from "./Past.module.css";
 
 export function Past({ model }) {
